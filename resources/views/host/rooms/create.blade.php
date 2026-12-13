@@ -352,13 +352,12 @@
                             height: 52px;
                         ">
 
-                    <option value="available">Sẵn sàng</option>
-
-                    <option value="booked">Đã đặt</option>
-
-                    <option value="occupied">Đang sử dụng</option>
-
-                    <option value="cleaning">Đang dọn dẹp</option>
+                    {{-- Danh sách trạng thái lấy từ App\Enums\RoomStatus để luôn khớp với validate --}}
+                    @foreach (\App\Enums\RoomStatus::cases() as $roomStatus)
+                        <option value="{{ $roomStatus->value }}" @selected(old('status', 'available') === $roomStatus->value)>
+                            {{ $roomStatus->label() }}
+                        </option>
+                    @endforeach
 
                 </select>
 

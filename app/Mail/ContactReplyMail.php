@@ -16,13 +16,12 @@ class ContactReplyMail extends Mailable
     public function __construct(
         public ContactMessage $contactMessage,
         public string $replyMessage,
-    ) {
-    }
+    ) {}
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Phản hồi từ khách sạn - ' . config('app.name', 'Dolphins Hotel'),
+            subject: 'Phản hồi từ khách sạn - '.config('app.name', 'Dolphins Hotel'),
         );
     }
 

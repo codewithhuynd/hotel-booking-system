@@ -45,7 +45,7 @@ class ReviewController extends Controller
         );
 
         if ($review->wasRecentlyCreated) {
-            notifyRole('host', 'Đánh giá mới', 'Khách ' . Auth::user()->full_name . ' đã đánh giá ' . $review->rating . ' sao cho booking #' . $booking->booking_code . '.', 'info', [
+            notifyRole('host', 'Đánh giá mới', 'Khách '.Auth::user()->full_name.' đã đánh giá '.$review->rating.' sao cho booking #'.$booking->booking_code.'.', 'info', [
                 'booking_id' => $booking->id,
                 'url' => route('host.reviews.index'),
             ]);

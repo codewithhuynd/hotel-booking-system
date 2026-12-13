@@ -20,7 +20,7 @@ class ReviewController extends Controller
 
         $reviews = Review::with(['user:id,full_name,email', 'room:id,room_name,room_code', 'booking:id,booking_code'])
             ->when($filters['q'] ?? null, function ($query, string $keyword) {
-                $like = '%' . $keyword . '%';
+                $like = '%'.$keyword.'%';
 
                 $query->where(function ($query) use ($like) {
                     $query->where('comment', 'like', $like)

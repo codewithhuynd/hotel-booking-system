@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Host;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 
@@ -47,13 +46,13 @@ class HostRegisterController extends Controller
             ]);
         }
 
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        $response = redirect()->route('verification.notice');
+        // Không gọi Auth::login($user): người đang thao tác là host hiện tại,
+        // họ phải tiếp tục đăng nhập bằng tài khoản của mình. Host mới sẽ tự
+        // đăng nhập sau khi xác minh email.
+        $response = redirect()->route('host.users.index');
 
         return $verificationEmailSent
-            ? $response
-            : $response->with('error', 'Tài khoản đã được tạo nhưng chưa gửi được email xác minh. Vui lòng kiểm tra SMTP và gửi lại.');
+            ? $response->with('success', "Đã tạo tài khoản host {$user->email}. Email xác minh đã được gửi tới host mới.")
+            : $response->with('error', "Đã tạo tài khoản host {$user->email} nhưng chưa gửi được email xác minh. Host mới có thể đăng nhập rồi bấm \"Gửi lại email xác minh\".");
     }
 }

@@ -23,7 +23,7 @@ return new class extends Migration
 
             $table->enum('role', [
                 'host',
-                'guest'
+                'guest',
             ])->default('guest');
 
             $table->rememberToken();

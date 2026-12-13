@@ -182,13 +182,13 @@
                                font-size: 14px;
                                color: #0f172a;">
 
-                    <option value="maintenance" {{ $room->status == 'maintenance' ? 'selected' : '' }}>
-                        Đang bảo trì
-                    </option>
-
-                    <option value="cleaning" {{ $room->status == 'cleaning' ? 'selected' : '' }}>
-                        Đang dọn dẹp
-                    </option>
+                    {{-- Phải có đủ mọi trạng thái, nếu thiếu trạng thái hiện tại thì trình duyệt
+                         tự chọn mục đầu tiên và phòng bị đổi trạng thái ngoài ý muốn khi lưu. --}}
+                    @foreach (\App\Enums\RoomStatus::cases() as $roomStatus)
+                        <option value="{{ $roomStatus->value }}" @selected(old('status', $room->status) === $roomStatus->value)>
+                            {{ $roomStatus->label() }}
+                        </option>
+                    @endforeach
 
                 </select>
             </div>

@@ -210,7 +210,7 @@ class BookingSeeder extends Seeder
             ];
 
             if (Schema::hasColumn('payments', 'transaction_code') && $paymentData['status'] === 'paid') {
-                $paymentAttributes['transaction_code'] = 'TXN-' . $item['code'];
+                $paymentAttributes['transaction_code'] = 'TXN-'.$item['code'];
             }
 
             Payment::create($paymentAttributes);

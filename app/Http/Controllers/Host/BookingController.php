@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Host;
 
+use App\Enums\BookingStatus;
+use App\Enums\PaymentStatus;
+use App\Enums\PaymentType;
+use App\Enums\RoomStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\ProofFileController;
 use App\Mail\RefundCompletedMail;
@@ -16,18 +20,16 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
+/**
+ * Host quản lý booking: xem danh sách, duyệt, check-in, check-out, huỷ và hoàn tiền cọc.
+ *
+ * Vòng đời một booking (xem thêm App\Enums\BookingStatus):
+ *   pending → (host duyệt) awaiting_deposit → (host xác nhận cọc) confirmed
+ *           → (check-in) checked_in → (check-out) checked_out → completed
+ *   Bất kỳ lúc nào trước khi check-in đều có thể chuyển sang cancelled.
+ */
 class BookingController extends Controller
 {
-    public const STATUS_OPTIONS = [
-        'pending' => 'Chờ xác nhận',
-        'awaiting_deposit' => 'Chờ đặt cọc',
-        'confirmed' => 'Đã xác nhận',
-        'checked_in' => 'Đã check-in',
-        'checked_out' => 'Đã check-out',
-        'completed' => 'Hoàn tất',
-        'cancelled' => 'Đã hủy',
-    ];
-
     public function index(Request $request, BookingExpiryService $expiryService)
     {
         // Áp dụng quy tắc tự huỷ ngay khi host mở danh sách (phòng khi scheduler chưa chạy).
@@ -35,7 +37,7 @@ class BookingController extends Controller
 
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::in(array_keys(self::STATUS_OPTIONS))],
+            'status' => ['nullable', Rule::in(array_keys(BookingStatus::options()))],
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
         ], [
@@ -50,7 +52,7 @@ class BookingController extends Controller
             'finalPayment',
         ])
             ->when($filters['q'] ?? null, function ($query, string $keyword) {
-                $like = '%' . $keyword . '%';
+                $like = '%'.$keyword.'%';
 
                 $query->where(function ($query) use ($like) {
                     $query->where('booking_code', 'like', $like)
@@ -69,7 +71,7 @@ class BookingController extends Controller
 
         return view('host.bookings.index', [
             'bookings' => $bookings,
-            'statusOptions' => self::STATUS_OPTIONS,
+            'statusOptions' => BookingStatus::options(),
         ]);
     }
 
@@ -87,33 +89,34 @@ class BookingController extends Controller
         return view('host.bookings.show', compact('booking'));
     }
 
+    /** Host duyệt booking: chuyển sang chờ cọc và tạo sẵn khoản thanh toán cọc cho khách. */
     public function confirm(Booking $booking)
     {
-        if ($booking->status !== 'pending') {
-            return back()->with('error', 'Booking không hợp lệ.');
+        if (! $booking->hasStatus(BookingStatus::Pending)) {
+            return back()->with('error', 'Chỉ xác nhận được booking đang chờ duyệt.');
         }
 
         DB::transaction(function () use ($booking) {
             $booking->update([
-                'status' => 'awaiting_deposit',
+                'status' => BookingStatus::AwaitingDeposit->value,
             ]);
 
             Payment::firstOrCreate(
                 [
                     'booking_id' => $booking->id,
-                    'type' => 'deposit',
+                    'type' => PaymentType::Deposit->value,
                 ],
                 [
-                    'transaction_code' => 'DEP-' . strtoupper(Str::random(10)),
+                    'transaction_code' => 'DEP-'.strtoupper(Str::random(10)),
                     'deposit_amount' => $booking->deposit_amount,
                     'payment_method' => 'banking',
-                    'status' => 'unpaid',
+                    'status' => PaymentStatus::Unpaid->value,
                     'deposit_deadline' => now()->addHours(config('hotel.deposit_deadline_hours', 24)),
                 ]
             );
         });
 
-        notifyUser($booking->user, 'Booking đã được xác nhận', 'Host đã xác nhận booking #' . $booking->booking_code . '. Vui lòng thanh toán cọc.', 'success', [
+        notifyUser($booking->user, 'Booking đã được xác nhận', 'Host đã xác nhận booking #'.$booking->booking_code.'. Vui lòng thanh toán cọc.', 'success', [
             'booking_id' => $booking->id,
             'booking_code' => $booking->booking_code,
             'url' => route('guest.bookings.show', ['booking' => $booking->id]),
@@ -122,35 +125,34 @@ class BookingController extends Controller
         return back()->with('success', 'Đã xác nhận booking. Chờ khách đặt cọc.');
     }
 
+    /** Khách đến nhận phòng: chỉ cho phép khi đã đặt cọc và đã tới ngày nhận phòng. */
     public function checkIn(Booking $booking)
     {
-        if ($booking->status !== 'confirmed') {
+        if (! $booking->hasStatus(BookingStatus::Confirmed)) {
             return back()->with('error', 'Booking chưa được xác nhận.');
         }
 
-        $depositPaid = $booking->depositPayment?->status === 'paid';
-
-        if (! $depositPaid) {
+        if (! $booking->depositPayment?->isPaid()) {
             return back()->with('error', 'Khách chưa thanh toán cọc.');
         }
 
         if ($booking->check_in_date->isFuture()) {
-            return back()->with('error', 'Chưa đến ngày nhận phòng (' . $booking->check_in_date->format('d/m/Y') . ').');
+            return back()->with('error', 'Chưa đến ngày nhận phòng ('.$booking->check_in_date->format('d/m/Y').').');
         }
 
-        if ($booking->room?->status === 'occupied') {
+        if ($booking->room?->status === RoomStatus::Occupied->value) {
             return back()->with('error', 'Phòng đang có khách khác lưu trú, chưa thể check-in.');
         }
 
         $booking->update([
-            'status' => 'checked_in',
+            'status' => BookingStatus::CheckedIn->value,
         ]);
 
         $booking->room->update([
-            'status' => 'occupied',
+            'status' => RoomStatus::Occupied->value,
         ]);
 
-        notifyUser($booking->user, 'Đã check-in thành công', 'Host đã xác nhận bạn đã check-in cho booking #' . $booking->booking_code . '.', 'success', [
+        notifyUser($booking->user, 'Đã check-in thành công', 'Host đã xác nhận bạn đã check-in cho booking #'.$booking->booking_code.'.', 'success', [
             'booking_id' => $booking->id,
             'booking_code' => $booking->booking_code,
             'url' => route('guest.bookings.show', ['booking' => $booking->id]),
@@ -159,23 +161,27 @@ class BookingController extends Controller
         return back()->with('success', 'Khách đã nhận phòng thành công.');
     }
 
+    /**
+     * Khách trả phòng: phòng chuyển sang "Đang dọn", đồng thời tạo khoản thanh toán cuối
+     * (tổng tiền - tiền cọc đã trả) nếu khách vẫn còn nợ.
+     */
     public function checkOut(Booking $booking)
     {
-        if ($booking->status !== 'checked_in') {
+        if (! $booking->hasStatus(BookingStatus::CheckedIn)) {
             return back()->with('error', 'Booking chưa check-in.');
         }
 
         $booking->update([
-            'status' => 'checked_out',
+            'status' => BookingStatus::CheckedOut->value,
         ]);
 
         $booking->room->update([
-            'status' => 'cleaning',
+            'status' => RoomStatus::Cleaning->value,
         ]);
 
         $depositPaid = (float) $booking->payments()
-            ->where('type', 'deposit')
-            ->where('status', 'paid')
+            ->deposit()
+            ->where('status', PaymentStatus::Paid->value)
             ->sum('deposit_amount');
 
         $remaining = max((float) $booking->total_price - $depositPaid, 0);
@@ -184,19 +190,19 @@ class BookingController extends Controller
             Payment::firstOrCreate(
                 [
                     'booking_id' => $booking->id,
-                    'type' => 'final',
+                    'type' => PaymentType::Final->value,
                 ],
                 [
-                    'transaction_code' => 'FIN-' . strtoupper(Str::random(10)),
+                    'transaction_code' => 'FIN-'.strtoupper(Str::random(10)),
                     'deposit_amount' => $remaining,
                     'payment_method' => 'cash',
-                    'status' => 'unpaid',
+                    'status' => PaymentStatus::Unpaid->value,
                     'deposit_deadline' => now()->addHours(config('hotel.final_deadline_hours', 24)),
                 ]
             );
         }
 
-        notifyUser($booking->user, 'Đã checkout thành công', 'Host đã xác nhận bạn đã checkout cho booking #' . $booking->booking_code . '.', 'info', [
+        notifyUser($booking->user, 'Đã checkout thành công', 'Host đã xác nhận bạn đã checkout cho booking #'.$booking->booking_code.'.', 'info', [
             'booking_id' => $booking->id,
             'booking_code' => $booking->booking_code,
             'url' => route('guest.bookings.show', ['booking' => $booking->id]),
@@ -205,14 +211,13 @@ class BookingController extends Controller
         return back()->with('success', 'Check-out thành công. Phòng đã được chuyển sang trạng thái dọn phòng.');
     }
 
+    /**
+     * Host huỷ booking (khách chưa nhận phòng).
+     * Nếu khách đã chuyển cọc thì đánh dấu "chưa hoàn tiền" để host xử lý ở bước refund().
+     */
     public function cancel(Request $request, Booking $booking)
     {
-        if (in_array($booking->status, [
-            'checked_in',
-            'checked_out',
-            'completed',
-            'cancelled',
-        ], true)) {
+        if (! $booking->isCancellable()) {
             return back()->with('error', 'Không thể hủy booking ở trạng thái hiện tại.');
         }
 
@@ -220,9 +225,7 @@ class BookingController extends Controller
             'reason' => ['required', 'string', 'max:1000'],
         ]);
 
-        $hasTransferredDeposit =
-            $booking->depositPayment &&
-            in_array($booking->depositPayment->status, ['pending', 'paid'], true);
+        $hasTransferredDeposit = $booking->hasTransferredDeposit();
 
         DB::transaction(function () use ($booking, $validated, $hasTransferredDeposit) {
             BookingCancellation::create([
@@ -230,24 +233,21 @@ class BookingController extends Controller
                 'cancelled_by_user_id' => Auth::id(),
                 'cancelled_by_type' => 'host',
                 'reason' => $validated['reason'],
-                'refund_completed' => $hasTransferredDeposit ? false : true,
+                'refund_completed' => ! $hasTransferredDeposit,
                 'cancelled_at' => now(),
             ]);
 
             $booking->update([
-                'status' => 'cancelled',
+                'status' => BookingStatus::Cancelled->value,
             ]);
 
-            foreach ($booking->payments as $payment) {
-                if ($payment->status === 'unpaid') {
-                    $payment->update([
-                        'status' => 'expired',
-                    ]);
-                }
-            }
+            // Khoản nào khách chưa trả thì không cần trả nữa.
+            $booking->payments()
+                ->where('status', PaymentStatus::Unpaid->value)
+                ->update(['status' => PaymentStatus::Expired->value]);
         });
 
-        notifyUser($booking->user, 'Booking đã bị hủy', 'Host đã hủy booking #' . $booking->booking_code . '. Vui lòng kiểm tra lý do.', 'warning', [
+        notifyUser($booking->user, 'Booking đã bị hủy', 'Host đã hủy booking #'.$booking->booking_code.'. Vui lòng kiểm tra lý do.', 'warning', [
             'booking_id' => $booking->id,
             'booking_code' => $booking->booking_code,
             'url' => route('guest.bookings.show', ['booking' => $booking->id]),
@@ -256,10 +256,11 @@ class BookingController extends Controller
         return back()->with('success', 'Đã hủy booking.');
     }
 
+    /** Host hoàn cọc cho khách sau khi huỷ: lưu mã giao dịch + ảnh minh chứng, rồi gửi mail báo khách. */
     public function refund(Request $request, BookingCancellation $cancellation)
     {
         if ($cancellation->refund_completed) {
-            return back()->with('error', 'Refund đã được xử lý rồi.');
+            return back()->with('error', 'Khoản hoàn tiền này đã được xử lý.');
         }
 
         if (
@@ -286,15 +287,9 @@ class BookingController extends Controller
                 'refund_completed_at' => now(),
             ]);
 
-            $booking = $cancellation->booking;
-
-            foreach ($booking->payments as $payment) {
-                if (in_array($payment->status, ['pending', 'paid'], true)) {
-                    $payment->update([
-                        'status' => 'refunded',
-                    ]);
-                }
-            }
+            $cancellation->booking->payments()
+                ->whereIn('status', PaymentStatus::transferredValues())
+                ->update(['status' => PaymentStatus::Refunded->value]);
         });
 
         try {
@@ -303,7 +298,8 @@ class BookingController extends Controller
                     ->send(new RefundCompletedMail($cancellation->fresh()));
             }
         } catch (\Throwable $e) {
-            // Keep refund completion logic intact even if email delivery fails.
+            // Gửi mail lỗi không được làm hỏng việc hoàn tiền đã lưu ở trên.
+            report($e);
         }
 
         return back()->with('success', 'Đã hoàn tiền thành công.');

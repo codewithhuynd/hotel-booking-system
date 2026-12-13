@@ -153,10 +153,9 @@
                 <div class="form-group">
                     <label for="type">Loại thanh toán</label>
                     <select name="type" id="type" class="form-control">
-                        <option value="bank_transfer">Chuyển khoản ngân hàng</option>
-                        <option value="momo">MoMo</option>
-                        <option value="vnpay">VNPay</option>
-                        <option value="cash">Tiền mặt</option>
+                        @foreach (\App\Models\PaymentMethod::TYPES as $value => $label)
+                            <option value="{{ $value }}" @selected(old('type') === $value)>{{ $label }}</option>
+                        @endforeach
                     </select>
                 </div>
 

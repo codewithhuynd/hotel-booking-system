@@ -60,20 +60,7 @@
         </div>
 
         <div class="ntf-footer">
-            @php
-                $notificationUrl = $latestNotification->data['url'] ?? null;
-                if (! $notificationUrl && auth()->check()) {
-                    if (! empty($latestNotification->data['booking_id'])) {
-                        $notificationUrl = auth()->user()->role === 'host'
-                            ? route('admin.bookings.show', ['booking' => $latestNotification->data['booking_id']])
-                            : route('guest.bookings.show', ['booking' => $latestNotification->data['booking_id']]);
-                    } elseif (! empty($latestNotification->data['payment_id'])) {
-                        $notificationUrl = auth()->user()->role === 'host'
-                            ? route('admin.payments.show', ['payment' => $latestNotification->data['payment_id']])
-                            : route('guest.payments.show', ['payment' => $latestNotification->data['payment_id']]);
-                    }
-                }
-            @endphp
+            @php($notificationUrl = notificationUrl($latestNotification->data, auth()->user()))
             <a href="{{ route('notifications.index') }}" class="ntf-btn ntf-btn-secondary">Xem tất cả</a>
             @if($notificationUrl)
                 <a id="notification-go-btn" href="{{ $notificationUrl }}" class="ntf-btn ntf-btn-primary">Đi đến thông báo</a>

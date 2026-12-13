@@ -16,8 +16,7 @@ class PasswordChangeConfirmationMail extends Mailable
         public User $user,
         public PasswordChangeRequest $request,
         public string $token,
-    ) {
-    }
+    ) {}
 
     public function build(): self
     {

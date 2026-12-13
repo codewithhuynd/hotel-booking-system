@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Host;
 
+use App\Enums\BookingStatus;
+use App\Enums\PaymentStatus;
+use App\Enums\PaymentType;
 use App\Http\Controllers\Controller;
 use App\Mail\PaymentConfirmedMail;
 use App\Models\Payment;
@@ -10,49 +13,32 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
+/**
+ * Host xem và xác nhận các khoản thanh toán (cọc + thanh toán cuối) của khách.
+ */
 class PaymentController extends Controller
 {
     public function __construct(
         protected DepositPaymentService $depositPaymentService
     ) {}
 
-    /*
-    |--------------------------------------------------------------------------
-    | LIST PAYMENTS
-    |--------------------------------------------------------------------------
-    */
-
-    public const STATUS_OPTIONS = [
-        'unpaid' => 'Chờ thanh toán',
-        'pending' => 'Chờ xác nhận',
-        'pending_cash' => 'Chờ thanh toán tiền mặt',
-        'cash_on_arrival' => 'Thanh toán khi nhận phòng',
-        'paid' => 'Đã thanh toán',
-        'expired' => 'Hết hạn',
-        'refunded' => 'Đã hoàn tiền',
-    ];
-
-    public const TYPE_OPTIONS = [
-        'deposit' => 'Đặt cọc',
-        'final' => 'Thanh toán cuối',
-    ];
-
     public function index(Request $request)
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::in(array_keys(self::STATUS_OPTIONS))],
-            'type' => ['nullable', Rule::in(array_keys(self::TYPE_OPTIONS))],
+            'status' => ['nullable', Rule::in(array_keys(PaymentStatus::options()))],
+            'type' => ['nullable', Rule::in(array_keys(PaymentType::options()))],
         ]);
 
+        // Huỷ các khoản cọc quá hạn ngay khi host mở trang (phòng khi scheduler chưa chạy).
         $expiredCount = $this->depositPaymentService->expireOverduePayments();
 
         $payments = Payment::with([
-                'booking.user',
-                'booking.room',
-            ])
+            'booking.user',
+            'booking.room',
+        ])
             ->when($filters['q'] ?? null, function ($query, string $keyword) {
-                $like = '%' . $keyword . '%';
+                $like = '%'.$keyword.'%';
 
                 $query->where(function ($query) use ($like) {
                     $query->where('transaction_code', 'like', $like)
@@ -72,16 +58,10 @@ class PaymentController extends Controller
         return view('host.payments.index', [
             'payments' => $payments,
             'expiredCount' => $expiredCount,
-            'statusOptions' => self::STATUS_OPTIONS,
-            'typeOptions' => self::TYPE_OPTIONS,
+            'statusOptions' => PaymentStatus::options(),
+            'typeOptions' => PaymentType::options(),
         ]);
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | SHOW PAYMENT DETAIL
-    |--------------------------------------------------------------------------
-    */
 
     public function show(Payment $payment)
     {
@@ -97,12 +77,11 @@ class PaymentController extends Controller
         );
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | CONFIRM PAYMENT
-    |--------------------------------------------------------------------------
-    */
-
+    /**
+     * Host xác nhận đã nhận tiền:
+     * - Khoản cọc  → booking chuyển sang "Đã xác nhận".
+     * - Khoản cuối → booking chuyển sang "Hoàn tất".
+     */
     public function confirm(Request $request, Payment $payment)
     {
         $request->validate([
@@ -110,34 +89,34 @@ class PaymentController extends Controller
         ]);
 
         if ($payment->isPaid()) {
-            return back()->with('error', 'Payment đã được xác nhận rồi.');
+            return back()->with('error', 'Khoản thanh toán này đã được xác nhận trước đó.');
         }
 
-        if ($payment->isDeposit() && $payment->booking->status !== 'awaiting_deposit') {
-            return back()->with('error', 'Booking chưa sẵn sàng cho deposit.');
+        if ($payment->isDeposit() && ! $payment->booking->hasStatus(BookingStatus::AwaitingDeposit)) {
+            return back()->with('error', 'Booking chưa ở bước chờ đặt cọc.');
         }
 
-        if ($payment->isFinal() && $payment->booking->status !== 'checked_out') {
-            return back()->with('error', 'Booking chưa checkout để xác nhận final payment.');
+        if ($payment->isFinal() && ! $payment->booking->hasStatus(BookingStatus::CheckedOut)) {
+            return back()->with('error', 'Booking chưa check-out nên chưa thể xác nhận thanh toán cuối.');
         }
 
         $payment->loadMissing(['booking.user', 'booking.room']);
 
         $payment->update([
-            'status' => 'paid',
+            'status' => PaymentStatus::Paid->value,
             'paid_at' => now(),
             'transaction_code' => $request->transaction_code ?? $payment->transaction_code,
         ]);
 
         if ($payment->isDeposit()) {
             $payment->booking->update([
-                'status' => 'confirmed',
+                'status' => BookingStatus::Confirmed->value,
             ]);
         }
 
         if ($payment->isFinal()) {
             $payment->booking->update([
-                'status' => 'completed',
+                'status' => BookingStatus::Completed->value,
             ]);
         }
 
@@ -146,15 +125,16 @@ class PaymentController extends Controller
                 Mail::to($payment->booking->user->email)->send(new PaymentConfirmedMail($payment));
             }
         } catch (\Throwable $e) {
-            // Keep payment confirmation logic intact even if mail delivery fails.
+            // Gửi mail lỗi không được làm hỏng việc xác nhận thanh toán đã lưu ở trên.
+            report($e);
         }
 
-        notifyUser($payment->booking->user, 'Thanh toán đã được xác nhận', 'Payment #' . $payment->transaction_code . ' đã được xác nhận.', 'success', [
+        notifyUser($payment->booking->user, 'Thanh toán đã được xác nhận', 'Khoản thanh toán #'.$payment->transaction_code.' đã được xác nhận.', 'success', [
             'payment_id' => $payment->id,
             'booking_id' => $payment->booking_id,
             'url' => route('guest.payments.show', ['payment' => $payment->id]),
         ]);
 
-        return back()->with('success', 'Payment confirmed successfully.');
+        return back()->with('success', 'Đã xác nhận thanh toán.');
     }
 }

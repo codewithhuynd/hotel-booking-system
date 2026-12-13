@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\Review;
 use Illuminate\Database\Seeder;
@@ -23,7 +24,7 @@ class ReviewSeeder extends Seeder
         $ratings = [5, 5, 5, 4, 4, 4, 3, 2];
 
         Booking::query()
-            ->whereIn('status', Review::REVIEWABLE_BOOKING_STATUSES)
+            ->whereIn('status', BookingStatus::reviewableValues())
             ->whereDoesntHave('review')
             ->whereNotNull('room_id')
             ->get()

@@ -6,21 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Models\Room;
 use App\Models\RoomImage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * Host quản lý ảnh phòng. Mỗi phòng luôn có đúng 1 ảnh chính (is_main = true) nếu còn ảnh.
+ */
 class RoomImageController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | UPLOAD IMAGE
-    |--------------------------------------------------------------------------
-    */
-
     public function store(Request $request, Room $room)
     {
         $request->validate([
-            'images' => 'required|array|max:10',
-            'images.*' => 'image|max:5120',
+            'images' => ['required', 'array', 'max:10'],
+            'images.*' => ['image', 'max:5120'],
         ], [
             'images.required' => 'Vui lòng chọn ít nhất một ảnh.',
             'images.max' => 'Mỗi lần chỉ tải tối đa 10 ảnh.',
@@ -32,38 +30,21 @@ class RoomImageController extends Controller
         $needsMain = ! $room->images()->where('is_main', true)->exists();
 
         foreach ($request->file('images') as $file) {
-
-            $path = $file->store(
-                'rooms',
-                'public'
-            );
-
             RoomImage::create([
                 'room_id' => $room->id,
-                'image_path' => $path,
+                'image_path' => $file->store('rooms', 'public'),
                 'is_main' => $needsMain,
             ]);
 
             $needsMain = false;
         }
 
-        return back()->with(
-            'success',
-            'Images uploaded successfully.'
-        );
+        return back()->with('success', 'Đã tải ảnh phòng lên.');
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | DELETE IMAGE
-    |--------------------------------------------------------------------------
-    */
 
     public function destroy(RoomImage $roomImage)
     {
-        Storage::disk('public')->delete(
-            $roomImage->image_path
-        );
+        Storage::disk('public')->delete($roomImage->image_path);
 
         $wasMain = $roomImage->is_main;
         $roomId = $roomImage->room_id;
@@ -75,34 +56,17 @@ class RoomImageController extends Controller
             RoomImage::where('room_id', $roomId)->orderBy('id')->first()?->update(['is_main' => true]);
         }
 
-        return back()->with(
-            'success',
-            'Image deleted successfully.'
-        );
+        return back()->with('success', 'Đã xoá ảnh.');
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | SET MAIN IMAGE
-    |--------------------------------------------------------------------------
-    */
 
     public function setMain(RoomImage $roomImage)
     {
-        RoomImage::where(
-            'room_id',
-            $roomImage->room_id
-        )->update([
-            'is_main' => false
-        ]);
+        // Bỏ ảnh chính cũ rồi đặt ảnh mới; gói trong transaction để không bao giờ có 2 ảnh chính.
+        DB::transaction(function () use ($roomImage) {
+            RoomImage::where('room_id', $roomImage->room_id)->update(['is_main' => false]);
+            $roomImage->update(['is_main' => true]);
+        });
 
-        $roomImage->update([
-            'is_main' => true
-        ]);
-
-        return back()->with(
-            'success',
-            'Main image updated.'
-        );
+        return back()->with('success', 'Đã đặt làm ảnh đại diện của phòng.');
     }
 }

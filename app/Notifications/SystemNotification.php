@@ -14,8 +14,7 @@ class SystemNotification extends Notification
         public string $message,
         public string $type = 'info',
         public array $data = [],
-    ) {
-    }
+    ) {}
 
     public function via(object $notifiable): array
     {

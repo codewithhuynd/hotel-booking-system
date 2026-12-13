@@ -27,7 +27,7 @@ class ContactMessageController extends Controller
         // auto mark as read
         if ($contactMessage->status === 'unread') {
             $contactMessage->update([
-                'status' => 'read'
+                'status' => 'read',
             ]);
         }
 

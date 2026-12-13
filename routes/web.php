@@ -1,31 +1,31 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\Host\HostRegisterController;
-use App\Http\Controllers\Host\RoomController;
-use App\Http\Controllers\Host\RoomImageController;
-use App\Http\Controllers\Host\BookingController;
-use App\Http\Controllers\Host\PaymentController;
-use App\Http\Controllers\Guest\RoomController as GuestRoomController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\Guest\BookingController as GuestBookingController;
 use App\Http\Controllers\Guest\PaymentController as GuestPaymentController;
-use App\Http\Controllers\Host\HotelSettingController;
-use App\Http\Controllers\Host\AboutSectionController;
-use App\Http\Controllers\Host\ServiceController;
-use App\Http\Controllers\ContactMessageController;
-use App\Http\Controllers\Host\ContactMessageController as HostContactMessageController;
 use App\Http\Controllers\Guest\ProfileController;
-use App\Http\Controllers\Host\UserController;
-use App\Http\Controllers\Host\PaymentMethodController;
+use App\Http\Controllers\Guest\ReviewController as GuestReviewController;
+use App\Http\Controllers\Guest\RoomController as GuestRoomController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Host\AboutSectionController;
+use App\Http\Controllers\Host\BookingController;
+use App\Http\Controllers\Host\ContactMessageController as HostContactMessageController;
 use App\Http\Controllers\Host\DashboardController;
-use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\Host\HostRegisterController;
+use App\Http\Controllers\Host\HotelSettingController;
+use App\Http\Controllers\Host\PaymentController;
+use App\Http\Controllers\Host\PaymentMethodController;
+use App\Http\Controllers\Host\ReviewController as HostReviewController;
+use App\Http\Controllers\Host\RoomController;
+use App\Http\Controllers\Host\RoomImageController;
+use App\Http\Controllers\Host\ServiceController;
+use App\Http\Controllers\Host\UserController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProofFileController;
-use App\Http\Controllers\Guest\ReviewController as GuestReviewController;
-use App\Http\Controllers\Host\ReviewController as HostReviewController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -139,7 +139,7 @@ Route::middleware('auth')->group(function () {
                 Route::post('/register-host', [HostRegisterController::class, 'store'])
                     ->name('register-host.store');
 
-                Route::resource('rooms', RoomController::class);
+                Route::resource('rooms', RoomController::class)->except(['show']);
 
                 Route::post('/rooms/{room}/available', [RoomController::class, 'markAvailable'])
                     ->name('rooms.available');
@@ -214,15 +214,11 @@ Route::middleware('auth')->group(function () {
                 )->except(['show']);
             });
 
-        Route::middleware('host')
-            ->prefix('admin')
-            ->name('admin.')
-            ->group(function () {
-                Route::get('/bookings/{booking}', [BookingController::class, 'show'])
-                    ->name('bookings.show');
-
-                Route::get('/payments/{payment}', [PaymentController::class, 'show'])
-                    ->name('payments.show');
-            });
+        // Link cũ dạng /admin/... (còn lưu trong các thông báo trước đây)
+        // được chuyển hướng sang trang quản trị /host/... tương ứng.
+        Route::middleware('host')->prefix('admin')->group(function () {
+            Route::get('/bookings/{booking}', fn (string $booking) => redirect()->route('host.bookings.show', $booking));
+            Route::get('/payments/{payment}', fn (string $payment) => redirect()->route('host.payments.show', $payment));
+        });
     });
 });

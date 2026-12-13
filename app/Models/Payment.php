@@ -2,12 +2,24 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Enums\PaymentStatus;
+use App\Enums\PaymentType;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Một khoản thanh toán của booking: tiền cọc (deposit) hoặc phần còn lại (final).
+ *
+ * Lưu ý về tên cột (giữ nguyên để không phải đổi dữ liệu cũ):
+ *  - deposit_amount   : số tiền của khoản thanh toán (cả cọc lẫn thanh toán cuối).
+ *                       Nên đọc qua thuộc tính $payment->amount cho dễ hiểu.
+ *  - deposit_deadline : hạn thanh toán của khoản này.
+ */
 class Payment extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'booking_id',
         'type',
@@ -20,97 +32,72 @@ class Payment extends Model
         'deposit_deadline',
     ];
 
-    /*
-    |--------------------------------------------------------------------------
-    | CASTS
-    |--------------------------------------------------------------------------
-    */
-
     protected $casts = [
         'paid_at' => 'datetime',
         'deposit_deadline' => 'datetime',
     ];
-
-    /*
-    |--------------------------------------------------------------------------
-    | RELATIONSHIPS
-    |--------------------------------------------------------------------------
-    */
 
     public function booking()
     {
         return $this->belongsTo(Booking::class);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | SCOPES
-    |--------------------------------------------------------------------------
-    */
+    /** Số tiền của khoản thanh toán (tên dễ hiểu cho cột deposit_amount). */
+    protected function amount(): Attribute
+    {
+        return Attribute::get(fn () => (float) $this->deposit_amount);
+    }
 
     public function scopeDeposit($query)
     {
-        return $query->where('type', 'deposit');
+        return $query->where('type', PaymentType::Deposit->value);
     }
 
     public function scopeFinal($query)
     {
-        return $query->where('type', 'final');
+        return $query->where('type', PaymentType::Final->value);
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | HELPERS
-    |--------------------------------------------------------------------------
-    */
 
     public function isDeposit(): bool
     {
-        return $this->type === 'deposit';
+        return $this->type === PaymentType::Deposit->value;
     }
 
     public function isFinal(): bool
     {
-        return $this->type === 'final';
+        return $this->type === PaymentType::Final->value;
     }
 
     public function isPaid(): bool
     {
-        return $this->status === 'paid';
+        return $this->status === PaymentStatus::Paid->value;
     }
 
     public function isExpired(): bool
     {
-        return $this->status === 'expired';
+        return $this->status === PaymentStatus::Expired->value;
+    }
+
+    /** Khách vẫn còn được gửi (hoặc gửi lại) minh chứng thanh toán. */
+    public function canReceiveProof(): bool
+    {
+        return in_array($this->status, PaymentStatus::awaitingProofValues(), true);
     }
 
     public function isOverdue(): bool
     {
-        return $this->status !== 'paid'
+        return ! $this->isPaid()
             && $this->deposit_deadline
             && now()->greaterThan($this->deposit_deadline);
     }
 
     public function displayTypeLabel(): string
     {
-        return match ($this->type) {
-            'deposit' => 'Đặt cọc',
-            'final' => 'Thanh toán cuối',
-            default => 'Không xác định',
-        };
+        return PaymentType::tryFrom((string) $this->type)?->label() ?? 'Không xác định';
     }
 
     public function displayStatusLabel(): string
     {
-        return match ($this->status) {
-            'unpaid' => 'Chờ đặt cọc',
-            'pending' => 'Đang chờ',
-            'pending_cash' => 'Chờ thanh toán tiền mặt',
-            'cash_on_arrival' => 'Thanh toán khi nhận phòng',
-            'paid' => 'Đã thanh toán',
-            'expired' => 'Hết hạn',
-            'refunded' => 'Đã hoàn tiền',
-            default => 'Không xác định',
-        };
+        return PaymentStatus::labelOf($this->status);
     }
 }

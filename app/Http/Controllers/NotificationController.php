@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
 class NotificationController extends Controller
 {
     public function index()
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
 
         $notifications = $user
@@ -23,7 +24,7 @@ class NotificationController extends Controller
 
     public function markAsRead(string $id)
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
 
         $notification = $user->notifications()->findOrFail($id);
@@ -37,7 +38,7 @@ class NotificationController extends Controller
 
     public function markAllAsRead()
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
 
         $user->unreadNotifications->markAsRead();
@@ -47,7 +48,7 @@ class NotificationController extends Controller
 
     public function unreadCount()
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
 
         return response()->json([

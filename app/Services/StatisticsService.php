@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Enums\BookingStatus;
+use App\Enums\PaymentStatus;
 use App\Models\Booking;
 use App\Models\Payment;
 use App\Models\Room;
@@ -23,7 +25,7 @@ class StatisticsService
         }
 
         $payments = Payment::query()
-            ->where('status', 'paid')
+            ->where('status', PaymentStatus::Paid->value)
             ->whereBetween('paid_at', [$periodStart, $periodEnd])
             ->get(['deposit_amount', 'paid_at']);
 
@@ -35,7 +37,10 @@ class StatisticsService
         $bookings = Booking::query()
             ->whereBetween('booked_at', [$periodStart, $periodEnd]);
         $periodBookings = (clone $bookings)->with('room')->get();
+        // Chỉ tính booking đã chắc chắn giữ phòng (đã cọc trở đi); booking đang
+        // chờ duyệt / chờ cọc có thể bị huỷ nên không làm tăng công suất.
         $occupancyBookings = Booking::query()
+            ->whereIn('status', BookingStatus::occupyingValues())
             ->overlapping($periodStart->toDateString(), $exclusiveEnd->toDateString())
             ->with('room')
             ->get();
@@ -63,9 +68,9 @@ class StatisticsService
         return [
             'totalRevenue' => array_sum($monthlyRevenue),
             'bookingCount' => (clone $bookings)->count(),
-            'cancelledCount' => (clone $bookings)->where('status', 'cancelled')->count(),
+            'cancelledCount' => (clone $bookings)->where('status', BookingStatus::Cancelled->value)->count(),
             'refundTotal' => (float) Payment::query()
-                ->where('payments.status', 'refunded')
+                ->where('payments.status', PaymentStatus::Refunded->value)
                 ->whereHas('booking.cancellation', fn ($query) => $query
                     ->where('refund_completed', true)
                     ->whereBetween('refund_completed_at', [$periodStart, $periodEnd]))
@@ -74,7 +79,7 @@ class StatisticsService
             'statusCounts' => $statusCounts,
             'occupancyRate' => $roomCount && $daysInPeriod
                 ? round($bookedNights / ($roomCount * $daysInPeriod) * 100, 2)
-                : 0,
+                : 0.0,
             'topRooms' => $topRooms,
         ];
     }

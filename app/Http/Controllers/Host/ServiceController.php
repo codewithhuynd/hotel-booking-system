@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Host;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\TitleDescriptionRequest;
 use App\Models\Service;
-use Illuminate\Http\Request;
 
+/**
+ * Host quản lý danh sách dịch vụ hiển thị ở trang chủ.
+ */
 class ServiceController extends Controller
 {
     public function index()
@@ -20,18 +23,15 @@ class ServiceController extends Controller
         return view('host.services.create');
     }
 
-    public function store(Request $request)
+    public function store(TitleDescriptionRequest $request)
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-        ]);
+        $validated = $request->validated();
 
         Service::create($validated);
 
         return redirect()
             ->route('host.services.index')
-            ->with('success', 'Service đã được tạo.');
+            ->with('success', 'Đã thêm dịch vụ.');
     }
 
     public function edit(Service $service)
@@ -39,24 +39,21 @@ class ServiceController extends Controller
         return view('host.services.edit', compact('service'));
     }
 
-    public function update(Request $request, Service $service)
+    public function update(TitleDescriptionRequest $request, Service $service)
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $service->update($validated);
 
         return redirect()
             ->route('host.services.index')
-            ->with('success', 'Service đã được cập nhật.');
+            ->with('success', 'Đã cập nhật dịch vụ.');
     }
 
     public function destroy(Service $service)
     {
         $service->delete();
 
-        return back()->with('success', 'Service đã được xóa.');
+        return back()->with('success', 'Đã xoá dịch vụ.');
     }
 }

@@ -11,56 +11,17 @@ class HotelSettingController extends Controller
 {
     public function index()
     {
-        $setting = HotelSetting::firstOrCreate(
-            [],
-            [
-                'deposit_percent' => 30,
-                'hero_title' => 'Tìm khách sạn phù hợp cho bạn',
-                'hero_description' => 'Đặt phòng nhanh chóng, dễ dàng và tiện lợi.',
-                'hotline' => '+84 123 456 789',
-                'email' => 'support@hotelbooking.com',
-                'address' => 'TP. Hồ Chí Minh, Việt Nam',
-                'working_hours' => 'Hỗ trợ khách hàng 24/7',
-                'facebook_link' => '#',
-                'google_map_link' => '#',
-                'hotel_address' => '123 Nguyễn Huệ, Quận 1, TP.HCM',
-
-                'google_map_embed' => '<iframe src="..."></iframe>',
-
-            ]
-        );
-
-        return view('host.hotel-settings.index', compact('setting'));
+        return view('host.hotel-settings.index', ['setting' => HotelSetting::current()]);
     }
 
     public function edit()
     {
-        $setting = HotelSetting::firstOrCreate(
-            [],
-            [
-                'deposit_percent' => 30,
-                'hero_title' => 'Tìm khách sạn phù hợp cho bạn',
-                'hero_description' => 'Đặt phòng nhanh chóng, dễ dàng và tiện lợi.',
-                'hotline' => '+84 123 456 789',
-                'email' => 'support@hotelbooking.com',
-                'address' => 'TP. Hồ Chí Minh, Việt Nam',
-                'working_hours' => 'Hỗ trợ khách hàng 24/7',
-
-                'facebook_link' => '#',
-                'google_map_link' => '#',
-
-                'hotel_address' => '123 Nguyễn Huệ, Quận 1, TP.HCM',
-
-                'google_map_embed' => '<iframe src=""></iframe>',
-            ]
-        );
-
-        return view('host.hotel-settings.edit', compact('setting'));
+        return view('host.hotel-settings.edit', ['setting' => HotelSetting::current()]);
     }
 
     public function update(Request $request)
     {
-        $setting = HotelSetting::firstOrCreate([]);
+        $setting = HotelSetting::current();
 
         $validated = $request->validate([
             'deposit_percent' => ['required', 'numeric', 'between:1,99'],
@@ -94,6 +55,6 @@ class HotelSettingController extends Controller
 
         return redirect()
             ->route('host.hotel-settings.index')
-            ->with('success', 'Hotel settings đã được cập nhật.');
+            ->with('success', 'Đã lưu cài đặt khách sạn.');
     }
 }

@@ -1,0 +1,406 @@
+/* CSS riêng của trang resources/views/guest/bookings/create.blade.php (tách ra từ thẻ <style> trong view). */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+
+    background:
+        radial-gradient(circle at top left,
+            rgba(16, 185, 129, 0.12),
+            transparent 30%),
+
+        radial-gradient(circle at bottom right,
+            rgba(59, 130, 246, 0.10),
+            transparent 30%),
+
+        #f8fafc;
+
+    color: #0f172a;
+
+    min-height: 100vh;
+
+    padding-top: 110px;
+}
+
+.font-serif-luxury {
+    font-family: 'Cormorant Garamond', serif;
+}
+
+
+
+/* ===============================
+   MAIN LAYOUT
+=============================== */
+
+.main-wrapper {
+    width: 100%;
+    max-width: 1400px;
+
+    margin: auto;
+
+    padding: 0 24px 50px;
+}
+
+.booking-grid {
+    display: grid;
+
+    grid-template-columns: 420px 1fr;
+
+    gap: 34px;
+
+    align-items: start;
+}
+
+/* ===============================
+   LUXURY CARD
+=============================== */
+
+.luxury-card {
+    background:
+        rgba(255, 255, 255, 0.72);
+
+    backdrop-filter: blur(18px);
+
+    border:
+        1px solid rgba(255, 255, 255, 0.8);
+
+    box-shadow:
+        0 24px 60px rgba(15, 23, 42, 0.08);
+
+    border-radius: 34px;
+}
+
+/* ===============================
+   SIDEBAR
+=============================== */
+
+.sidebar-card {
+    position: sticky;
+
+    top: 130px;
+
+    overflow: hidden;
+}
+
+.room-preview {
+    position: relative;
+
+    aspect-ratio: 16/10;
+
+    overflow: hidden;
+}
+
+.room-preview img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transition: 0.5s ease;
+}
+
+.room-preview:hover img {
+    transform: scale(1.05);
+}
+
+.room-overlay {
+    position: absolute;
+    inset: 0;
+
+    background:
+        linear-gradient(to top,
+            rgba(15, 23, 42, 0.7),
+            transparent 50%);
+}
+
+.floating-price {
+    position: absolute;
+
+    left: 24px;
+    bottom: 24px;
+
+    z-index: 20;
+}
+
+.floating-price p:first-child {
+    font-size: 11px;
+
+    text-transform: uppercase;
+
+    letter-spacing: 2px;
+
+    color: rgba(255, 255, 255, 0.8);
+
+    margin-bottom: 4px;
+}
+
+.floating-price p:last-child {
+    font-size: 30px;
+
+    font-weight: 800;
+
+    color: white;
+}
+
+.meta-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 14px 16px;
+
+    border-radius: 18px;
+
+    background:
+        rgba(248, 250, 252, 0.9);
+
+    border:
+        1px solid rgba(15, 23, 42, 0.05);
+}
+
+/* ===============================
+   FORM
+=============================== */
+
+.form-card {
+    padding: 42px;
+}
+
+.section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 14px;
+
+    color: #059669;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+
+    letter-spacing: 2px;
+}
+
+.section-tag span {
+    width: 28px;
+    height: 1px;
+
+    background: #10b981;
+}
+
+.form-title {
+    font-size: 52px;
+
+    line-height: 1;
+
+    color: #0f172a;
+
+    margin-bottom: 34px;
+
+    font-weight: 700;
+}
+
+.input-group {
+    margin-bottom: 24px;
+}
+
+.input-label {
+    display: block;
+
+    margin-bottom: 10px;
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    letter-spacing: 1.5px;
+
+    text-transform: uppercase;
+
+    color: #64748b;
+}
+
+.glass-input {
+    width: 100%;
+
+    height: 58px;
+
+    padding: 0 18px;
+
+    border-radius: 20px;
+
+    border:
+        1px solid rgba(148, 163, 184, 0.25);
+
+    background:
+        rgba(255, 255, 255, 0.85);
+
+    color: #0f172a;
+
+    font-size: 15px;
+
+    transition: 0.3s ease;
+}
+
+.glass-input:focus {
+    outline: none;
+
+    border-color:
+        rgba(16, 185, 129, 0.5);
+
+    box-shadow:
+        0 0 0 5px rgba(16, 185, 129, 0.08);
+
+    transform:
+        translateY(-2px);
+}
+
+textarea.glass-input {
+    min-height: 140px;
+
+    padding-top: 18px;
+
+    resize: vertical;
+}
+
+/* ===============================
+   PRICE ESTIMATOR
+=============================== */
+
+.estimate-box {
+    margin-top: 28px;
+
+    padding: 24px;
+
+    border-radius: 28px;
+
+    background:
+        linear-gradient(135deg,
+            rgba(16, 185, 129, 0.08),
+            rgba(255, 255, 255, 0.85));
+
+    border:
+        1px solid rgba(16, 185, 129, 0.14);
+}
+
+.estimate-total {
+    font-size: 38px;
+
+    font-weight: 800;
+
+    color: #059669;
+
+    line-height: 1;
+}
+
+/* ===============================
+   BUTTON
+=============================== */
+
+.btn-shimmer {
+    position: relative;
+
+    overflow: hidden;
+
+    transition: 0.35s ease;
+}
+
+.btn-shimmer::after {
+    content: "";
+
+    position: absolute;
+
+    top: -50%;
+    left: -60%;
+
+    width: 40%;
+    height: 200%;
+
+    background:
+        rgba(255, 255, 255, 0.28);
+
+    transform: rotate(30deg);
+}
+
+.btn-shimmer:hover::after {
+    left: 160%;
+
+    transition: 0.8s ease;
+}
+
+.btn-shimmer:hover {
+    transform: translateY(-3px);
+}
+
+.submit-btn {
+    height: 60px;
+
+    border: none;
+
+    border-radius: 22px;
+
+    padding: 0 34px;
+
+    cursor: pointer;
+
+    background:
+        linear-gradient(135deg,
+            #10b981,
+            #059669);
+
+    color: white;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    box-shadow:
+        0 18px 34px rgba(16, 185, 129, 0.25);
+}
+
+.submit-btn:hover {
+    box-shadow:
+        0 22px 44px rgba(16, 185, 129, 0.34);
+}
+
+/* ===============================
+   MOBILE
+=============================== */
+
+@media (max-width: 1100px) {
+
+    .booking-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar-card {
+        position: relative;
+        top: 0;
+    }
+}
+
+@media (max-width: 768px) {
+
+    body {
+        padding-top: 170px;
+    }
+
+
+    .form-card {
+        padding: 28px;
+    }
+
+    .form-title {
+        font-size: 38px;
+    }
+}

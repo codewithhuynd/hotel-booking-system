@@ -51,7 +51,7 @@ class ProfileController extends Controller
             'birthday' => $request->birthday,
         ]);
 
-        return back()->with('success', 'Cập nhật thông tin thành công');
+        return back()->with('success', 'Đã cập nhật thông tin cá nhân.');
     }
 
     public function changePassword(Request $request)
@@ -99,7 +99,7 @@ class ProfileController extends Controller
             ]);
 
             $message = config('app.debug')
-                ? 'Không thể gửi email xác nhận. Chi tiết: ' . $e->getMessage()
+                ? 'Không thể gửi email xác nhận. Chi tiết: '.$e->getMessage()
                 : 'Không thể gửi email xác nhận. Vui lòng thử lại sau.';
 
             return back()->with('error', $message)->withInput();

@@ -7,9 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class Review extends Model
 {
-    /** Trạng thái booking được phép đánh giá (khách đã ở xong). */
-    public const REVIEWABLE_BOOKING_STATUSES = ['checked_out', 'completed'];
-
     protected $fillable = [
         'booking_id',
         'user_id',

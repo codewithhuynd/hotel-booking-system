@@ -24,7 +24,7 @@ return new class extends Migration
                 'available',
                 'occupied',
                 'cleaning',
-                'maintenance'
+                'maintenance',
             ])->default('available');
 
             $table->timestamps();

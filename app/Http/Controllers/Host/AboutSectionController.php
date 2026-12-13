@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Host;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\TitleDescriptionRequest;
 use App\Models\AboutSection;
-use Illuminate\Http\Request;
 
+/**
+ * Host quản lý các mục "Giới thiệu" hiển thị ở trang chủ.
+ */
 class AboutSectionController extends Controller
 {
     public function index()
@@ -20,18 +23,15 @@ class AboutSectionController extends Controller
         return view('host.about-sections.create');
     }
 
-    public function store(Request $request)
+    public function store(TitleDescriptionRequest $request)
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-        ]);
+        $validated = $request->validated();
 
         AboutSection::create($validated);
 
         return redirect()
             ->route('host.about-sections.index')
-            ->with('success', 'About section đã được tạo.');
+            ->with('success', 'Đã thêm mục giới thiệu.');
     }
 
     public function edit(AboutSection $about_section)
@@ -39,24 +39,21 @@ class AboutSectionController extends Controller
         return view('host.about-sections.edit', compact('about_section'));
     }
 
-    public function update(Request $request, AboutSection $about_section)
+    public function update(TitleDescriptionRequest $request, AboutSection $about_section)
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $about_section->update($validated);
 
         return redirect()
             ->route('host.about-sections.index')
-            ->with('success', 'About section đã được cập nhật.');
+            ->with('success', 'Đã cập nhật mục giới thiệu.');
     }
 
     public function destroy(AboutSection $about_section)
     {
         $about_section->delete();
 
-        return back()->with('success', 'About section đã được xóa.');
+        return back()->with('success', 'Đã xoá mục giới thiệu.');
     }
 }

@@ -8,7 +8,6 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-
 class UserController extends Controller
 {
     public function index(Request $request)
@@ -20,7 +19,7 @@ class UserController extends Controller
 
         $users = User::withCount(['bookings' => fn ($query) => $query->withTrashed()])
             ->when($filters['q'] ?? null, function ($query, string $keyword) {
-                $like = '%' . $keyword . '%';
+                $like = '%'.$keyword.'%';
 
                 $query->where(function ($query) use ($like) {
                     $query->where('full_name', 'like', $like)
@@ -32,6 +31,7 @@ class UserController extends Controller
             ->latest()
             ->paginate(10)
             ->withQueryString();
+
         return view('host.users.index', compact('users'));
     }
 
@@ -73,25 +73,25 @@ class UserController extends Controller
         ]);
 
         return redirect()->route('host.users.index')
-            ->with('success', 'Cập nhật user thành công');
+            ->with('success', 'Đã cập nhật thông tin người dùng.');
     }
 
     public function destroy(User $user)
     {
         if (Auth::id() === $user->id) {
-            return back()->withErrors('Bạn không thể xoá chính mình');
+            return back()->withErrors('Bạn không thể xoá tài khoản của chính mình.');
         }
 
         if ($user->role === 'host') {
-            return back()->withErrors('Bạn không thể xoá tài khoản quản trị viên khác');
+            return back()->withErrors('Không thể xoá tài khoản host.');
         }
 
         if (Booking::withTrashed()->where('user_id', $user->id)->exists()) {
-            return back()->withErrors('Không thể xoá user đã có lịch sử đặt phòng vì sẽ mất dữ liệu booking và thanh toán.');
+            return back()->withErrors('Không thể xoá người dùng đã có lịch sử đặt phòng vì sẽ mất dữ liệu booking và thanh toán.');
         }
 
         $user->delete();
 
-        return back()->with('success', 'Xoá user thành công');
+        return back()->with('success', 'Đã xoá người dùng.');
     }
 }

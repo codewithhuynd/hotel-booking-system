@@ -4,23 +4,25 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Chỉ cho tài khoản khách (role = guest) đi tiếp, ví dụ các trang đặt phòng, thanh toán.
+ * Đăng ký alias "guest.role" trong bootstrap/app.php.
+ *
+ * Lưu ý: không đặt alias là "guest" vì Laravel đã dùng "guest" cho "người CHƯA đăng nhập".
+ */
 class EnsureUserIsGuest
 {
-    public function handle(
-        Request $request,
-        Closure $next
-    ): Response {
+    /**
+     * @param  Closure(Request): (Response)  $next
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        $user = $request->user();
 
-        if (
-            !Auth::check()
-            || Auth::user()->role !== 'guest'
-        ) {
-
+        if (! $user || $user->role !== 'guest') {
             abort(403);
-
         }
 
         return $next($request);

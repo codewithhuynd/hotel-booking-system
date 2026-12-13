@@ -188,7 +188,7 @@
                     <tr>
                         <td class="col-id">#{{ $method->id }}</td>
                         <td class="col-name">{{ $method->name }}</td>
-                        <td class="col-type">{{ $method->type }}</td>
+                        <td class="col-type">{{ $method->typeLabel() }}</td>
 
                         <td class="col-qr">
                             @if($method->qr_image)

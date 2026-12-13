@@ -2,10 +2,10 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\View;
 use App\Models\HotelSetting;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
 use Symfony\Component\Mailer\Bridge\Brevo\Transport\BrevoTransportFactory;
 use Symfony\Component\Mailer\Transport\Dsn;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -30,12 +30,10 @@ class AppServiceProvider extends ServiceProvider
             );
         });
 
-        try {
-            $hotelSetting = HotelSetting::query()->first();
-        } catch (\Throwable $e) {
-            $hotelSetting = null;
-        }
-
-        View::share('hotelSetting', $hotelSetting);
+        // Chia sẻ cấu hình khách sạn cho mọi view (navbar, footer...).
+        // Dùng composer để chỉ truy vấn khi thực sự render view, không chạy ở lệnh artisan.
+        View::composer('*', function ($view) {
+            $view->with('hotelSetting', HotelSetting::current());
+        });
     }
 }

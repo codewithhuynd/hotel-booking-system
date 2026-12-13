@@ -1,0 +1,102 @@
+{{--
+    Navbar dùng chung cho các trang của khách (layouts/guest.blade.php tự include).
+    CSS: public/css/components/guest-navbar.css
+
+    Mục ứng với trang đang mở được gắn class "is-active" (dùng request()->routeIs()).
+--}}
+@php
+    $user = auth()->user();
+    $isGuest = $user?->role === 'guest';
+    $isHost = $user?->role === 'host';
+
+    // Danh sách mục menu: [tên route, class màu, icon, nhãn, các route được coi là "đang ở mục này"]
+    $menuItems = array_filter([
+        ['home', 'nav-home', 'fa-house', 'Trang Chủ', 'home'],
+        ['rooms.index', 'nav-room', 'fa-bed', 'Phòng', 'rooms.*'],
+        $isGuest ? ['guest.bookings.index', 'nav-booking', 'fa-calendar-check', 'Đặt phòng của tôi', 'guest.bookings.*'] : null,
+        $isGuest ? ['profile.edit', 'nav-profile', 'fa-user', 'Hồ sơ cá nhân', 'profile.*'] : null,
+        $isHost ? ['host.dashboard', 'nav-dashboard', 'fa-chart-line', 'Bảng Điều Khiển', 'host.*'] : null,
+        $user ? ['notifications.index', 'nav-notification', 'fa-bell', 'Thông Báo', 'notifications.*'] : null,
+    ]);
+@endphp
+
+<nav class="navbar">
+    <a href="{{ route('home') }}" class="logo">
+        <div class="logo-icon">
+            <i class="fa-solid fa-hotel"></i>
+        </div>
+
+        <div class="logo-text">
+            Dolphins
+            <span>Khách Sạn Sang Trọng</span>
+        </div>
+    </a>
+
+    <div class="nav-wrapper">
+        <div class="nav-left">
+            @foreach ($menuItems as [$routeName, $colorClass, $icon, $label, $activePattern])
+                <a href="{{ route($routeName) }}" title="{{ $label }}"
+                    class="nav-link {{ $colorClass }} {{ request()->routeIs($activePattern) ? 'is-active' : '' }}">
+                    <i class="fa-solid {{ $icon }}"></i>
+                    <span>{{ $label }}</span>
+                </a>
+            @endforeach
+        </div>
+
+        <div class="nav-right">
+            @guest
+                <a href="{{ route('login') }}" class="auth-btn login-btn">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Đăng Nhập</span>
+                </a>
+
+                <a href="{{ route('register') }}" class="auth-btn register-btn">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Đăng Ký</span>
+                </a>
+            @else
+                <div class="user-dropdown">
+                    <button type="button" class="user-btn">
+                        <i class="fa-solid fa-user"></i>
+                        <span>{{ $user->full_name }}</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+
+                    <div class="dropdown-menu">
+                        @if ($isGuest)
+                            <a href="{{ route('guest.bookings.index') }}" class="dropdown-item">
+                                <i class="fa-solid fa-calendar-check"></i>
+                                Đặt Phòng Của Tôi
+                            </a>
+
+                            <a href="{{ route('profile.edit') }}" class="dropdown-item">
+                                <i class="fa-solid fa-user"></i>
+                                Hồ Sơ Cá Nhân
+                            </a>
+                        @endif
+
+                        @if ($isHost)
+                            <a href="{{ route('host.dashboard') }}" class="dropdown-item">
+                                <i class="fa-solid fa-chart-line"></i>
+                                Bảng Điều Khiển
+                            </a>
+                        @endif
+
+                        <a href="{{ route('notifications.index') }}" class="dropdown-item">
+                            <i class="fa-solid fa-bell"></i>
+                            Thông Báo
+                        </a>
+
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="dropdown-item logout-btn">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                                Đăng Xuất
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @endguest
+        </div>
+    </div>
+</nav>
