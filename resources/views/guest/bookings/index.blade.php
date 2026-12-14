@@ -68,7 +68,7 @@
                     </span>
 
                     <h2 class="font-serif-luxury text-2xl md:text-3xl text-white font-semibold tracking-wide">
-                        {{ $booking->room->room_name }}
+                        {{ $booking->room?->room_name ?? 'Phòng không còn tồn tại' }}
                     </h2>
 
                 </div>
@@ -78,6 +78,12 @@
                     <span class="text-xs font-semibold tracking-wider bg-slate-900/60 text-slate-300 border border-slate-700 px-3.5 py-1.5 rounded-xl">
                         Mã: {{ $booking->booking_code }}
                     </span>
+
+                    {{-- UC08 bước 4: chọn một phiếu để xem chi tiết --}}
+                    <a href="{{ route('guest.bookings.show', $booking) }}"
+                        class="text-xs font-bold px-3.5 py-1.5 rounded-xl border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10">
+                        <i class="fa-solid fa-eye mr-1"></i> Xem chi tiết
+                    </a>
 
                     @php
                     $bStatus = $booking->status;
@@ -462,20 +468,12 @@ animate-modal custom-scroll">
                                     </div>
 
                                     @php
-                                    $needsRefund = $booking->isDepositRefundableOnGuestCancel();
-                                    $freeDays = config('hotel.free_cancellation_days', 3);
+                                    // UC11 bước 4: số tiền hoàn / mất tính theo chính sách (QĐ07).
+                                    $settlement = $booking->cancellationSettlement(false);
+                                    $needsRefund = $settlement['refund'] > 0;
                                     @endphp
 
-                                    @if($booking->hasTransferredDeposit() && ! $needsRefund)
-
-                                    <div class="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800">
-
-                                        <strong>Lưu ý:</strong> bạn đang huỷ trong vòng {{ $freeDays }} ngày trước ngày nhận phòng.
-                                        Theo chính sách của khách sạn, <strong>tiền cọc sẽ không được hoàn lại</strong>.
-
-                                    </div>
-
-                                    @endif
+                                    @include('partials.cancellation-settlement', ['booking' => $booking, 'settlement' => $settlement, 'byHotel' => false])
 
                                     @if($needsRefund)
 
@@ -485,7 +483,7 @@ animate-modal custom-scroll">
                     bg-amber-50
                     p-4 text-sm text-amber-800">
 
-                                        Bạn đã chuyển cọc. Vui lòng nhập thông tin tài khoản để nhận hoàn tiền.
+                                        Vui lòng nhập thông tin tài khoản để nhận lại {{ number_format($settlement['refund'], 0, ',', '.') }} VND.
 
                                     </div>
 
@@ -624,12 +622,13 @@ animate-modal custom-scroll">
 
             </div>
 
+            {{-- A2 (UC08): khách chưa có phiếu đặt phòng nào --}}
             <h3 class="font-serif-luxury text-2xl text-white font-bold mb-2">
-                Chưa có đơn đặt phòng
+                Bạn chưa có lịch sử đặt phòng
             </h3>
 
             <p class="text-slate-400 text-sm max-w-xs mx-auto mb-6">
-                Bạn chưa có đặt phòng nghỉ dưỡng nào trên hệ thống của chúng tôi.
+                Các phiếu đặt phòng của bạn sẽ hiển thị tại đây sau khi bạn đặt phòng.
             </p>
 
             <a href="{{ route('rooms.index') }}"

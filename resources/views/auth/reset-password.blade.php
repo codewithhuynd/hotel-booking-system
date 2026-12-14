@@ -14,7 +14,7 @@
         <p class="text-xs uppercase tracking-[0.3em] text-amber-400">Bảo mật tài khoản</p>
         <h1 class="mt-3 font-serif text-3xl text-white">Đặt lại mật khẩu</h1>
         <p class="mt-3 text-sm leading-relaxed text-gray-400">
-            Tạo mật khẩu mới có ít nhất 8 ký tự.
+            Tạo mật khẩu mới có ít nhất 8 ký tự, gồm cả chữ và số.
         </p>
 
         @if ($errors->any())

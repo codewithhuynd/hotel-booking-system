@@ -51,7 +51,8 @@ class ProofFileController extends Controller
     {
         $user = Auth::user();
 
-        abort_unless($user && ($user->role === 'host' || $user->id === $ownerId), 403);
+        // Nhân viên (chủ / lễ tân) xem được mọi minh chứng; khách chỉ xem của chính mình.
+        abort_unless($user && ($user->isStaff() || $user->id === $ownerId), 403);
     }
 
     private function serve(?string $path): Response

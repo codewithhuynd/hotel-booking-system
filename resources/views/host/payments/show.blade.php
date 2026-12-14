@@ -216,7 +216,7 @@
 
             <div class="field">
                 <label>Khách hàng</label>
-                <div class="value">{{ $payment->booking?->user?->full_name ?? '—' }}</div>
+                <div class="value">{{ $payment->booking?->customerName() ?? '—' }}</div>
             </div>
 
             <div class="field">
@@ -276,34 +276,57 @@
         @endif
     </div>
 
-    @if($payment->status !== 'paid')
+    @if($payment->isDeposit() && $payment->status !== 'paid' && $payment->booking?->status === 'awaiting_deposit')
+        @php
+            $isCashPayment = $payment->payment_method === 'cash';
+            // Mặc định = phần cọc còn thiếu (đã trừ số khách trả trước đó), không vượt số còn phải trả.
+            $suggestedAmount = (int) min($payment->booking->depositShortfall(), $payment->booking->remainingToPay());
+        @endphp
         <div class="card" style="border-top: 3px solid #16a34a;">
-            <h2>Phê duyệt thanh toán</h2>
-            
+            <h2>Phê duyệt thanh toán cọc</h2>
+            <p style="color:#64748b;font-size:0.9rem;margin-top:0;">
+                Tiền cọc {{ number_format((float) $payment->booking->deposit_amount, 0, ',', '.') }} VND
+                · đã thu {{ number_format($payment->booking->paidAmount(), 0, ',', '.') }} VND
+                · còn thiếu {{ number_format($payment->booking->depositShortfall(), 0, ',', '.') }} VND.
+                Nhập đúng số tiền thực nhận; đặt phòng chỉ chuyển "Đã xác nhận" khi đã thu đủ tiền cọc.
+            </p>
+
+            @if($errors->any())
+                <div style="background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:10px 12px;border-radius:8px;margin-bottom:12px;">
+                    @foreach($errors->all() as $message)<div>{{ $message }}</div>@endforeach
+                </div>
+            @endif
+
             <form method="POST" action="{{ route('host.payments.confirm', $payment) }}">
                 @csrf
+                <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', (string) \Illuminate\Support\Str::uuid()) }}">
 
                 <div class="form-group">
-                    <label for="transaction_code" style="font-size: 0.9rem; font-weight: 600; color: #475569;">
-                        Mã giao dịch đối chiếu <span style="color: #94a3b8; font-weight: normal;">(Tùy chọn)</span>
-                    </label>
-                    <input
-                        type="text"
-                        name="transaction_code"
-                        id="transaction_code"
-                        value="{{ old('transaction_code', $payment->transaction_code) }}"
-                        placeholder="Ví dụ: TXN12345678"
-                    >
+                    <label for="amount" style="font-size: 0.9rem; font-weight: 600; color: #475569;">Số tiền thực nhận (VND)</label>
+                    <input type="text" inputmode="numeric" name="amount" id="amount" value="{{ old('amount', $suggestedAmount) }}" required>
                 </div>
 
-                <button
-                    type="submit"
-                    class="btn-confirm"
-                    onclick="return confirm('Xác nhận phê duyệt giao dịch thanh toán này?')"
-                >
-                    Xác nhận đã thanh toán
+                @unless($isCashPayment)
+                    <div class="form-group">
+                        <label for="transaction_code" style="font-size: 0.9rem; font-weight: 600; color: #475569;">Mã giao dịch ngân hàng</label>
+                        <input type="text" name="transaction_code" id="transaction_code" value="{{ old('transaction_code') }}" placeholder="Mã trên sao kê / ảnh minh chứng" required>
+                    </div>
+                @endunless
+
+                <label style="display:flex;gap:8px;align-items:flex-start;font-size:0.9rem;color:#334155;margin:8px 0 14px;">
+                    <input type="checkbox" name="received_confirmed" value="1" @checked(old('received_confirmed')) style="width:auto;margin-top:3px;">
+                    {{ $isCashPayment ? 'Tôi xác nhận đã nhận đủ số tiền mặt trên từ khách.' : 'Tôi xác nhận đã kiểm tra số tiền trên đã vào tài khoản khách sạn.' }}
+                </label>
+
+                <button type="submit" class="btn-confirm" onclick="return confirm('Ghi nhận khoản thanh toán này?')">
+                    Ghi nhận thanh toán
                 </button>
             </form>
+        </div>
+    @elseif($payment->status !== 'paid' && !in_array($payment->status, ['expired', 'refunded'], true))
+        <div class="card">
+            <p style="color:#64748b;margin:0;">Khoản này không duyệt được ở đây (đặt phòng không còn ở bước chờ đặt cọc).
+                Ghi nhận tiền tại <a href="{{ route('host.payments.record', $payment->booking_id) }}">trang thu tiền theo đặt phòng</a>.</p>
         </div>
     @endif
 

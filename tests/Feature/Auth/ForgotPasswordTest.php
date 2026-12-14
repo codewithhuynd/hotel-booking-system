@@ -7,6 +7,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
@@ -131,6 +132,23 @@ class ForgotPasswordTest extends TestCase
             'password_confirmation' => 'different',
         ])
             ->assertSessionHasErrors(['password']);
+    }
+
+    public function test_reset_rejects_weak_passwords_like_registration_does(): void
+    {
+        $user = User::factory()->create(['password' => Hash::make('old-password1')]);
+        $token = Password::createToken($user);
+
+        foreach (['12345678', 'chiconchu'] as $weakPassword) {
+            $this->post(route('password.update'), [
+                'token' => $token,
+                'email' => $user->email,
+                'password' => $weakPassword,
+                'password_confirmation' => $weakPassword,
+            ])->assertSessionHasErrors(['password' => 'Mật khẩu phải chứa ít nhất 1 chữ cái và 1 số.']);
+        }
+
+        $this->assertTrue(Hash::check('old-password1', $user->fresh()->password));
     }
 
     public function test_reset_link_request_requires_a_valid_email_address(): void

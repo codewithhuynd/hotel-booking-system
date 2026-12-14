@@ -22,12 +22,18 @@
                                 <tr><td style="border-bottom:1px solid #e2e8f0; color:#475569;">Mã booking</td><td style="border-bottom:1px solid #e2e8f0; font-weight:700;">{{ $bookingCode }}</td></tr>
                                 <tr><td style="border-bottom:1px solid #e2e8f0; color:#475569;">Phòng</td><td style="border-bottom:1px solid #e2e8f0; font-weight:700;">{{ $roomName }}</td></tr>
                                 <tr><td style="border-bottom:1px solid #e2e8f0; color:#475569;">Số tiền hoàn</td><td style="border-bottom:1px solid #e2e8f0; font-weight:700; color:#dc2626;">{{ $refundAmount }}</td></tr>
+                                <tr><td style="border-bottom:1px solid #e2e8f0; color:#475569;">Phương thức</td><td style="border-bottom:1px solid #e2e8f0; font-weight:700;">{{ $methodLabel }}</td></tr>
+                                @if($isBanking)
                                 <tr><td style="border-bottom:1px solid #e2e8f0; color:#475569;">Ngân hàng</td><td style="border-bottom:1px solid #e2e8f0; font-weight:700;">{{ $bankName }}</td></tr>
                                 <tr><td style="border-bottom:1px solid #e2e8f0; color:#475569;">Số tài khoản</td><td style="border-bottom:1px solid #e2e8f0; font-weight:700;">{{ $bankAccountNumber }}</td></tr>
                                 <tr><td style="border-bottom:1px solid #e2e8f0; color:#475569;">Tên chủ tài khoản</td><td style="border-bottom:1px solid #e2e8f0; font-weight:700;">{{ $bankAccountName }}</td></tr>
+                                @endif
                                 <tr><td style="border-bottom:1px solid #e2e8f0; color:#475569;">Mã giao dịch hoàn tiền</td><td style="border-bottom:1px solid #e2e8f0; font-weight:700;">{{ $transactionCode }}</td></tr>
                                 <tr><td style="color:#475569;">Thời gian xác nhận</td><td style="font-weight:700;">{{ $completedAt }}</td></tr>
                             </table>
+                            @if($remainingRefund)
+                                <p style="margin:16px 0 0; line-height:1.6;">Khoản còn lại <strong>{{ $remainingRefund }}</strong> sẽ được khách sạn hoàn trong lần tiếp theo.</p>
+                            @endif
                             <p style="margin:16px 0 0; line-height:1.6; color:#475569;">Cảm ơn quý khách đã tin tưởng và đặt phòng tại {{ $hotelName }}.</p>
                         </td>
                     </tr>

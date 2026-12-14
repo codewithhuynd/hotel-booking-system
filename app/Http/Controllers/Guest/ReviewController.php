@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Guest;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Review;
@@ -45,7 +46,7 @@ class ReviewController extends Controller
         );
 
         if ($review->wasRecentlyCreated) {
-            notifyRole('host', 'Đánh giá mới', 'Khách '.Auth::user()->full_name.' đã đánh giá '.$review->rating.' sao cho booking #'.$booking->booking_code.'.', 'info', [
+            notifyRole(UserRole::Host->value, 'Đánh giá mới', 'Khách '.Auth::user()->full_name.' đã đánh giá '.$review->rating.' sao cho booking #'.$booking->booking_code.'.', 'info', [
                 'booking_id' => $booking->id,
                 'url' => route('host.reviews.index'),
             ]);

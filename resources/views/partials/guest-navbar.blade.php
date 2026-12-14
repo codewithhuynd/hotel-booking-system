@@ -7,15 +7,19 @@
 @php
     $user = auth()->user();
     $isGuest = $user?->role === 'guest';
-    $isHost = $user?->role === 'host';
+    $isStaff = $user?->isStaff() ?? false;
+    // Chủ khách sạn vào trang thống kê, lễ tân vào danh sách đặt phòng.
+    $staffHome = $user?->homeRouteName();
 
     // Danh sách mục menu: [tên route, class màu, icon, nhãn, các route được coi là "đang ở mục này"]
     $menuItems = array_filter([
         ['home', 'nav-home', 'fa-house', 'Trang Chủ', 'home'],
         ['rooms.index', 'nav-room', 'fa-bed', 'Phòng', 'rooms.*'],
+        // Chưa đăng nhập: cho khách đặt qua lễ tân tra cứu bằng mã đặt phòng + SĐT.
+        ! $user ? ['booking-lookup.show', 'nav-booking', 'fa-magnifying-glass', 'Tra cứu đặt phòng', 'booking-lookup.*'] : null,
         $isGuest ? ['guest.bookings.index', 'nav-booking', 'fa-calendar-check', 'Đặt phòng của tôi', 'guest.bookings.*'] : null,
         $isGuest ? ['profile.edit', 'nav-profile', 'fa-user', 'Hồ sơ cá nhân', 'profile.*'] : null,
-        $isHost ? ['host.dashboard', 'nav-dashboard', 'fa-chart-line', 'Bảng Điều Khiển', 'host.*'] : null,
+        $isStaff ? [$staffHome, 'nav-dashboard', 'fa-chart-line', 'Bảng Điều Khiển', 'host.*'] : null,
         $user ? ['notifications.index', 'nav-notification', 'fa-bell', 'Thông Báo', 'notifications.*'] : null,
     ]);
 @endphp
@@ -57,7 +61,7 @@
             @else
                 <div class="user-dropdown">
                     <button type="button" class="user-btn">
-                        <i class="fa-solid fa-user"></i>
+                        @include('partials.user-avatar', ['user' => $user, 'size' => 28])
                         <span>{{ $user->full_name }}</span>
                         <i class="fa-solid fa-chevron-down"></i>
                     </button>
@@ -75,8 +79,8 @@
                             </a>
                         @endif
 
-                        @if ($isHost)
-                            <a href="{{ route('host.dashboard') }}" class="dropdown-item">
+                        @if ($isStaff)
+                            <a href="{{ route($staffHome) }}" class="dropdown-item">
                                 <i class="fa-solid fa-chart-line"></i>
                                 Bảng Điều Khiển
                             </a>

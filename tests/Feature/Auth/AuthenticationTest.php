@@ -102,6 +102,7 @@ class AuthenticationTest extends TestCase
         $this->post(route('register'), [
             'full_name' => 'New Guest',
             'email' => 'new-guest@example.com',
+            'phone' => '0901234567',
             'password' => 'secret123',
             'password_confirmation' => 'secret123',
         ])
@@ -134,6 +135,7 @@ class AuthenticationTest extends TestCase
             ->post(route('register'), [
                 'full_name' => 'Duplicate User',
                 'email' => 'existing@example.com',
+                'phone' => '0901234567',
                 'password' => 'secret123',
             ])
             ->assertRedirect(route('register'))
@@ -223,6 +225,7 @@ class AuthenticationTest extends TestCase
         $this->post(route('register'), [
             'full_name' => 'Khách Mới',
             'email' => 'moi@example.com',
+            'phone' => '0901234567',
             'password' => 'matkhau123',
             'password_confirmation' => 'khac12345',
         ])->assertSessionHasErrors('password');
@@ -230,6 +233,7 @@ class AuthenticationTest extends TestCase
         $this->post(route('register'), [
             'full_name' => 'Khách Mới',
             'email' => 'moi@example.com',
+            'phone' => '0901234567',
             'password' => 'chiconchu',
             'password_confirmation' => 'chiconchu',
         ])->assertSessionHasErrors('password');
@@ -245,7 +249,9 @@ class AuthenticationTest extends TestCase
             $this->post(route('login'), ['email' => $user->email, 'password' => 'sai-mat-khau']);
         }
 
-        $this->post(route('login'), ['email' => $user->email, 'password' => 'sai-mat-khau'])
-            ->assertStatus(429);
+        // Bị khoá: báo ngay trên form thay vì trang lỗi, và không đăng nhập được kể cả khi nhập đúng.
+        $this->post(route('login'), ['email' => $user->email, 'password' => 'password'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
     }
 }

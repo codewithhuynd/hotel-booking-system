@@ -36,6 +36,14 @@
                 <span>Liên Hệ</span>
             </a>
 
+            @guest
+            {{-- Khách đặt qua lễ tân (không có tài khoản) tra cứu đơn bằng mã + SĐT --}}
+            <a href="{{ route('booking-lookup.show') }}" class="nav-link nav-services">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>Tra Cứu Đặt Phòng</span>
+            </a>
+            @endguest
+
         </div>
 
         <div class="nav-right">
@@ -97,10 +105,10 @@
 
             </a>
 
-            @if($user->role === 'host')
+            @if($user->isStaff())
 
             <a
-                href="{{ route('host.dashboard') }}"
+                href="{{ route($user->homeRouteName()) }}"
                 class="btn btn-dark">
                 Bảng Điều Khiển
             </a>
@@ -109,7 +117,8 @@
 
             <div class="user-dropdown">
 
-                <button class="user-btn">
+                <button class="user-btn" style="display:flex;align-items:center;gap:8px;">
+                    @include('partials.user-avatar', ['user' => $user, 'size' => 28])
                     {{ $user->full_name }} ▼
                 </button>
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Guest;
 
 use App\Enums\BookingStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\ProofFileController;
 use App\Models\Payment;
@@ -81,7 +82,7 @@ class PaymentController extends Controller
             'status' => $isCash ? PaymentStatus::PendingCash->value : PaymentStatus::Pending->value,
         ]);
 
-        notifyRole('host', 'Minh chứng thanh toán mới', 'Khách '.Auth::user()->full_name.' đã gửi minh chứng cho khoản '.mb_strtolower($payment->displayTypeLabel()).' #'.$payment->transaction_code.'.', 'info', [
+        notifyRole(UserRole::staffValues(), 'Minh chứng thanh toán mới', 'Khách '.Auth::user()->full_name.' đã gửi minh chứng cho khoản '.mb_strtolower($payment->displayTypeLabel()).' #'.$payment->transaction_code.'.', 'info', [
             'payment_id' => $payment->id,
             'booking_id' => $payment->booking_id,
             'url' => route('host.payments.index'),

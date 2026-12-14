@@ -1,6 +1,6 @@
 @extends('host.layouts.app')
 
-@section('title', 'Tạo tài khoản host')
+@section('title', 'Tạo tài khoản nhân viên')
 
 @section('content')
 
@@ -125,6 +125,16 @@
         color: #4f46e5;
         text-decoration: underline;
     }
+    .invite-note {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 12px 14px;
+        font-size: 0.85rem;
+        line-height: 1.6;
+        color: #475569;
+        margin: 0 0 1rem;
+    }
     .nav-divider {
         color: #cbd5e1;
     }
@@ -132,7 +142,7 @@
 
 <div class="form-container">
 
-    <h1>Tạo tài khoản host</h1>
+    <h1>Tạo tài khoản nhân viên</h1>
 
     <!-- Thông báo lỗi kiểm định dữ liệu -->
     @if ($errors->any())
@@ -176,33 +186,27 @@
                 >
             </div>
 
-            <!-- Mật khẩu -->
+            <!-- Vai trò: lễ tân hoặc chủ khách sạn -->
             <div class="form-group">
-                <label for="password">Mật khẩu</label>
-                <input 
-                    type="password" 
-                    name="password" 
-                    id="password"
-                    class="form-control"
-                    placeholder="Tối thiểu 8 ký tự"
-                >
+                <label for="role">Vai trò</label>
+                <select name="role" id="role" class="form-control">
+                    @foreach ([\App\Enums\UserRole::Receptionist, \App\Enums\UserRole::Host] as $staffRole)
+                        <option value="{{ $staffRole->value }}" @selected(old('role', 'receptionist') === $staffRole->value)>
+                            {{ $staffRole->label() }}
+                        </option>
+                    @endforeach
+                </select>
             </div>
 
-            <!-- Nhập lại mật khẩu -->
-            <div class="form-group">
-                <label for="password_confirmation">Xác nhận mật khẩu</label>
-                <input 
-                    type="password" 
-                    name="password_confirmation" 
-                    id="password_confirmation"
-                    class="form-control"
-                    placeholder="Nhập lại mật khẩu phía trên"
-                >
-            </div>
+            <!-- Không có ô mật khẩu: nhân viên tự đặt mật khẩu qua link trong email mời. -->
+            <p class="invite-note">
+                Nhân viên sẽ nhận <strong>email mời</strong> và tự đặt mật khẩu của mình.
+                Link có hiệu lực <strong>72 giờ</strong>; hết hạn thì bấm "Gửi lại lời mời" ở trang Người dùng.
+            </p>
 
             <!-- Nút gửi form -->
             <button type="submit" class="btn-submit">
-                Tạo tài khoản host
+                Gửi lời mời
             </button>
         </form>
     </div>

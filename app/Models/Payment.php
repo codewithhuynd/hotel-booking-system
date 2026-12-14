@@ -37,9 +37,51 @@ class Payment extends Model
         'deposit_deadline' => 'datetime',
     ];
 
+    /**
+     * UC10 - QĐ08: mọi khoản chuyển sang "Đã thanh toán" (host duyệt minh chứng chuyển khoản,
+     * khách đưa cọc tại quầy...) đều tự sinh MỘT giao dịch trong sổ thu tiền, để
+     * "đã trả / còn lại" của booking luôn đúng dù tiền được ghi nhận theo đường nào.
+     * Khoản đã có giao dịch gắn kèm (lễ tân ghi nhận qua UC10) thì không sinh thêm (QĐ07).
+     */
+    protected static function booted(): void
+    {
+        static::saved(function (Payment $payment) {
+            $justPaid = $payment->status === PaymentStatus::Paid->value
+                && ($payment->wasRecentlyCreated || $payment->wasChanged('status'));
+
+            if (! $justPaid || $payment->transactions()->exists() || ! $payment->booking) {
+                return;
+            }
+
+            // Không ghi quá số tiền booking còn phải trả.
+            $amount = min($payment->amount, $payment->booking->remainingToPay());
+
+            if ($amount <= 0) {
+                return;
+            }
+
+            $payment->transactions()->create([
+                'transaction_code' => PaymentTransaction::generateCode(),
+                'booking_id' => $payment->booking_id,
+                'amount' => $amount,
+                'method' => $payment->payment_method === 'cash' ? PaymentTransaction::METHOD_CASH : PaymentTransaction::METHOD_BANKING,
+                'status' => PaymentTransaction::STATUS_SUCCESS,
+                'note' => 'Xác nhận '.mb_strtolower($payment->displayTypeLabel()).' '.$payment->transaction_code.'.',
+                'recorded_by_user_id' => auth()->id(),
+                'recorded_at' => $payment->paid_at ?? now(),
+            ]);
+        });
+    }
+
     public function booking()
     {
         return $this->belongsTo(Booking::class);
+    }
+
+    /** UC10: các lần trả tiền gắn với khoản này. */
+    public function transactions()
+    {
+        return $this->hasMany(PaymentTransaction::class);
     }
 
     /** Số tiền của khoản thanh toán (tên dễ hiểu cho cột deposit_amount). */
@@ -99,5 +141,17 @@ class Payment extends Model
     public function displayStatusLabel(): string
     {
         return PaymentStatus::labelOf($this->status);
+    }
+
+    /** Nhãn tiếng Việt của phương thức thanh toán (cột payment_method). */
+    public function displayMethodLabel(): string
+    {
+        return match ($this->payment_method) {
+            'cash' => 'Tiền mặt',
+            'banking' => 'Chuyển khoản ngân hàng',
+            'momo' => 'Ví MoMo',
+            'vnpay' => 'VNPay',
+            default => 'Không xác định',
+        };
     }
 }

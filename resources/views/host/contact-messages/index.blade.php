@@ -188,6 +188,7 @@
                                     Xem
                                 </a>
 
+                                @if (auth()->user()->isHost())
                                 <form method="POST" 
                                       action="{{ route('host.contact-messages.destroy', $message) }}" 
                                       style="display:inline;"
@@ -199,6 +200,7 @@
                                         Xóa
                                     </button>
                                 </form>
+                                @endif
                             </div>
                         </td>
                     </tr>

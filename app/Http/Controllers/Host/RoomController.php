@@ -4,9 +4,13 @@ namespace App\Http\Controllers\Host;
 
 use App\Enums\BookingStatus;
 use App\Enums\RoomStatus;
+use App\Exceptions\RoomStatusRejectedException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RoomRequest;
 use App\Models\Room;
+use App\Models\RoomStatusLog;
+use App\Services\RoomStatusService;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Host quản lý phòng: thêm, sửa, xoá và mở lại phòng sau khi dọn / bảo trì.
@@ -43,45 +47,56 @@ class RoomController extends Controller
     {
         $validated = $request->validated();
         $newStatus = $validated['status'];
+        unset($validated['status']);
 
-        // Phòng đang có khách chỉ được chuyển sang "Đang dọn" (tức là khách đã trả phòng).
-        // Đổi sang trạng thái khác khi khách còn ở sẽ làm lệch dữ liệu với booking.
-        if ($room->status === RoomStatus::Occupied->value && $newStatus !== RoomStatus::Cleaning->value) {
-            $hasGuestStaying = $room->bookings()
-                ->whereIn('status', [BookingStatus::Confirmed->value, BookingStatus::CheckedIn->value])
-                ->exists();
-
-            if ($hasGuestStaying) {
-                return back()->withErrors('Không thể thay đổi trạng thái phòng khi đang có đặt phòng đã xác nhận hoặc khách đang lưu trú.');
+        // UC13: đổi trạng thái qua cùng bộ luật với trang "Trạng thái phòng" (A3, A4, QĐ07)
+        // và được ghi lịch sử (QĐ08).
+        if ($newStatus !== $room->status) {
+            if ($problem = $room->statusChangeProblem($newStatus)) {
+                return back()->withInput()->withErrors(['status' => $problem]);
             }
         }
 
-        // Chỉ cảnh báo (vẫn cho lưu) nếu host tự chuyển phòng sang "Có khách" trong khi có booking sắp tới.
-        if ($newStatus === RoomStatus::Occupied->value) {
-            $hasUpcomingBooking = $room->bookings()
-                ->where('status', BookingStatus::Confirmed->value)
-                ->where('check_in_date', '>', now())
-                ->exists();
+        // Không hạ sức chứa xuống dưới số khách của phiếu còn hiệu lực: khách đã đặt sẽ không còn chỗ,
+        // và "loại phòng" (suy ra từ sức chứa) đổi theo làm lệch luật phân phòng UC14.
+        if ((int) $validated['capacity'] < $room->capacity) {
+            $tooBig = $room->bookings()
+                ->whereIn('status', BookingStatus::activeValues())
+                ->where('guest_count', '>', (int) $validated['capacity'])
+                ->orderBy('check_in_date')
+                ->first();
 
-            if ($hasUpcomingBooking) {
-                session()->flash('warning', 'Phòng này có booking sắp tới. Hãy chắc chắn bạn muốn chuyển phòng sang trạng thái "Có khách".');
+            if ($tooBig) {
+                return back()->withInput()->withErrors(['capacity' => 'Không thể giảm sức chứa xuống '.$validated['capacity']
+                    .' khách: đặt phòng '.$tooBig->booking_code.' ('.$tooBig->check_in_date->format('d/m/Y').') có '
+                    .$tooBig->guest_count.' khách. Vui lòng đổi phòng cho đặt phòng đó trước.']);
             }
         }
 
-        $room->update($validated);
+        DB::transaction(function () use ($room, $validated, $newStatus) {
+            $room->update($validated);
+
+            if ($newStatus !== $room->status) {
+                $room->changeStatus($newStatus, ['source' => RoomStatusLog::SOURCE_ROOM_EDIT]);
+            }
+        });
 
         return redirect()->route('host.rooms.index')
             ->with('success', 'Đã cập nhật thông tin phòng.');
     }
 
-    /** Dọn xong hoặc bảo trì xong → mở phòng cho khách đặt lại. */
-    public function markAvailable(Room $room)
+    /** Dọn xong hoặc bảo trì xong → mở phòng cho khách đặt lại (UC13, có ghi lịch sử). */
+    public function markAvailable(Room $room, RoomStatusService $statuses)
     {
         if (! in_array($room->status, [RoomStatus::Cleaning->value, RoomStatus::Maintenance->value], true)) {
             return back()->with('error', 'Chỉ có thể mở phòng đang dọn hoặc bảo trì.');
         }
 
-        $room->update(['status' => RoomStatus::Available->value]);
+        try {
+            $statuses->change($room, RoomStatus::Available->value, 'Đánh dấu sẵn sàng');
+        } catch (RoomStatusRejectedException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
 
         return redirect()->route('host.rooms.index')->with('success', 'Phòng đã sẵn sàng phục vụ.');
     }

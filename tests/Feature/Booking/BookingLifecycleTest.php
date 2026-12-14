@@ -34,12 +34,18 @@ class BookingLifecycleTest extends TestCase
         $payment->update(['status' => 'paid', 'paid_at' => now()]);
         $booking->update(['status' => 'confirmed']);
 
-        $this->actingAs($host)->post(route('host.bookings.check-in', $booking))->assertRedirect();
+        // UC14: xác nhận phiếu online đã tự phân đúng phòng khách chọn. UC15: check-in kèm hồ sơ khách lưu trú.
+        $this->assertNotNull($booking->fresh()->assigned_at);
+        $this->assertSame(1, $booking->roomAssignments()->count());
+        $this->actingAs($host)->post(route('host.check-in.store', $booking), $this->checkInData($booking))->assertSessionHas('success');
         $this->assertSame('checked_in', $booking->fresh()->status);
         $this->assertSame('occupied', $booking->room->fresh()->status);
 
+        // Khách trả nốt phần còn lại rồi mới được trả phòng -> hoàn tất luôn.
+        Payment::factory()->create(['booking_id' => $booking->id, 'type' => 'final', 'deposit_amount' => $booking->remainingToPay(), 'status' => 'paid']);
+
         $this->post(route('host.bookings.check-out', $booking))->assertRedirect();
-        $this->assertSame('checked_out', $booking->fresh()->status);
+        $this->assertSame('completed', $booking->fresh()->status);
         $this->assertSame('cleaning', $booking->room->fresh()->status);
     }
 
@@ -49,7 +55,7 @@ class BookingLifecycleTest extends TestCase
         $booking = Booking::factory()->create(['status' => 'pending']);
         Payment::factory()->create(['booking_id' => $booking->id, 'status' => 'paid']);
 
-        $this->actingAs($host)->post(route('host.bookings.check-in', $booking))->assertRedirect();
+        $this->actingAs($host)->post(route('host.check-in.store', $booking), $this->checkInData($booking))->assertSessionHasErrors('booking');
 
         $this->assertSame('pending', $booking->fresh()->status);
         $this->assertSame('available', Room::find($booking->room_id)->status);
@@ -61,7 +67,10 @@ class BookingLifecycleTest extends TestCase
         $booking = Booking::factory()->create(['status' => 'confirmed']); // nhận phòng sau 10 ngày
         Payment::factory()->create(['booking_id' => $booking->id, 'status' => 'paid']);
 
-        $this->actingAs($host)->post(route('host.bookings.check-in', $booking))->assertSessionHas('error');
+        $booking->update(['assigned_at' => now()]);
+
+        $this->actingAs($host)->post(route('host.check-in.store', $booking), $this->checkInData($booking))
+            ->assertSessionHasErrors(['booking' => 'Chưa đến ngày nhận phòng ('.$booking->check_in_date->format('d/m/Y').').']);
 
         $this->assertSame('confirmed', $booking->fresh()->status);
     }

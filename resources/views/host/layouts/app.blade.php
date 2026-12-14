@@ -338,7 +338,7 @@
 
                 <div class="brand-text">
                     <strong>Dolphins</strong>
-                    <span>Quản trị khách sạn</span>
+                    <span>{{ auth()->user()->roleLabel() }}</span>
                 </div>
 
             </div>
@@ -351,24 +351,52 @@
 
             <div class="sidebar-menu">
 
+                {{-- Mục nào chỉ dành cho chủ khách sạn thì bọc trong @if ($isHost).
+                     Quyền thật sự được kiểm tra ở routes (middleware "role"), ẩn menu chỉ để giao diện gọn. --}}
+                @php($isHost = auth()->user()->isHost())
+
+                @if ($isHost)
                 <a href="{{ route('host.dashboard') }}">
                     <i class="fa-solid fa-chart-line"></i>
                     <span>Thống kê</span>
                 </a>
+                @endif
 
                 <a href="{{ route('home') }}">
                     <i class="fa-solid fa-house"></i>
                     <span>Trang chủ</span>
                 </a>
 
+                @if ($isHost)
                 <a href="{{ route('host.users.index') }}">
                     <i class="fa-solid fa-users"></i>
                     <span>Quản lý người dùng</span>
                 </a>
+                @endif
 
                 <a href="{{ route('host.rooms.index') }}">
                     <i class="fa-solid fa-bed"></i>
                     <span>Quản lý phòng</span>
+                </a>
+
+                <a href="{{ route('host.check-in.index') }}">
+                    <i class="fa-solid fa-door-open"></i>
+                    <span>Check-in</span>
+                </a>
+
+                <a href="{{ route('host.stays.index') }}">
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                    <span>Khách đang lưu trú</span>
+                </a>
+
+                <a href="{{ route('host.room-assignments.index') }}">
+                    <i class="fa-solid fa-key"></i>
+                    <span>Phân phòng</span>
+                </a>
+
+                <a href="{{ route('host.room-status.index') }}">
+                    <i class="fa-solid fa-door-open"></i>
+                    <span>Trạng thái phòng</span>
                 </a>
 
                 <a href="{{ route('host.bookings.index') }}">
@@ -376,11 +404,22 @@
                     <span>Quản lý đặt phòng</span>
                 </a>
 
-                <a href="{{ route('host.payments.index') }}">
+                <a href="{{ route('host.bookings.create') }}">
+                    <i class="fa-solid fa-bell-concierge"></i>
+                    <span>Tiếp nhận đặt phòng</span>
+                </a>
+
+                <a href="{{ route('host.payments.bookings') }}">
                     <i class="fa-solid fa-wallet"></i>
                     <span>Thanh toán</span>
                 </a>
 
+                <a href="{{ route('host.refunds.index') }}">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Hoàn tiền</span>
+                </a>
+
+                @if ($isHost)
                 <a href="{{ route('host.hotel-settings.index') }}">
                     <i class="fa-solid fa-gear"></i>
                     <span>Cài đặt khách sạn</span>
@@ -400,12 +439,14 @@
                     <i class="fa-solid fa-star"></i>
                     <span>Đánh giá phòng</span>
                 </a>
+                @endif
 
                 <a href="{{ route('host.contact-messages.index') }}">
                     <i class="fa-solid fa-envelope"></i>
                     <span>Tin nhắn liên hệ</span>
                 </a>
 
+                @if ($isHost)
                 <a href="{{ route('host.payment-methods.index') }}">
                     <i class="fa-solid fa-credit-card"></i>
                     <span>Phương thức thanh toán</span>
@@ -413,8 +454,9 @@
 
                 <a href="{{ route('host.register-host.create') }}">
                     <i class="fa-solid fa-user-plus"></i>
-                    <span>Tạo tài khoản host</span>
+                    <span>Tạo tài khoản nhân viên</span>
                 </a>
+                @endif
 
                 <a href="{{ route('profile.edit') }}">
                     <i class="fa-solid fa-user-gear"></i>

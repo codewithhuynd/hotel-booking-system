@@ -31,10 +31,24 @@ enum BookingStatus: string
             self::Pending => 'Chờ xác nhận',
             self::AwaitingDeposit => 'Chờ đặt cọc',
             self::Confirmed => 'Đã xác nhận',
-            self::CheckedIn => 'Đã check-in',
+            self::CheckedIn => 'Đang lưu trú', // UC15 - QĐ09
             self::CheckedOut => 'Đã check-out',
             self::Completed => 'Hoàn tất',
             self::Cancelled => 'Đã hủy',
+        };
+    }
+
+    /** Câu giải thích cho khách: trạng thái này nghĩa là gì và khách cần làm gì tiếp (UC08). */
+    public function guestHint(): string
+    {
+        return match ($this) {
+            self::Pending => 'Khách sạn đang xem xét yêu cầu của bạn. Bạn sẽ được thông báo khi đơn được xác nhận.',
+            self::AwaitingDeposit => 'Đơn đã được duyệt. Vui lòng thanh toán tiền cọc trước hạn chót để giữ phòng.',
+            self::Confirmed => 'Đặt phòng đã được xác nhận. Hẹn gặp bạn vào ngày nhận phòng!',
+            self::CheckedIn => 'Bạn đang lưu trú tại khách sạn. Chúc bạn có kỳ nghỉ vui vẻ!',
+            self::CheckedOut => 'Bạn đã trả phòng. Vui lòng thanh toán phần còn lại (nếu có).',
+            self::Completed => 'Đơn đặt phòng đã hoàn tất. Cảm ơn bạn đã lưu trú!',
+            self::Cancelled => 'Đơn đặt phòng đã bị huỷ.',
         };
     }
 

@@ -61,6 +61,40 @@ class HotelSetting extends Model
         'google_map_embed',
     ];
 
+    /**
+     * Lấy địa chỉ nhúng Google Maps AN TOÀN từ ô "Google Maps Embed".
+     * Chủ khách sạn dán cả thẻ <iframe> hoặc chỉ dán link; chỉ nhận link https của Google Maps.
+     * Trang khách tự dựng thẻ iframe với địa chỉ này (đã escape) thay vì in nguyên HTML người dùng nhập
+     * -> không chèn được mã script (XSS) qua ô cài đặt.
+     */
+    public static function extractMapEmbedUrl(?string $value): ?string
+    {
+        $value = trim((string) $value);
+
+        if ($value === '') {
+            return null;
+        }
+
+        if (preg_match('/src\s*=\s*["\']([^"\']+)["\']/i', $value, $match)) {
+            $value = $match[1];
+        }
+
+        $url = html_entity_decode(trim($value));
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $path = (string) parse_url($url, PHP_URL_PATH);
+
+        $isGoogleMaps = parse_url($url, PHP_URL_SCHEME) === 'https'
+            && (($host === 'www.google.com' || $host === 'google.com') && str_starts_with($path, '/maps/embed')
+                || $host === 'maps.google.com');
+
+        return $isGoogleMaps ? $url : null;
+    }
+
+    public function mapEmbedUrl(): ?string
+    {
+        return self::extractMapEmbedUrl($this->google_map_embed);
+    }
+
     protected static function booted(): void
     {
         // Xoá cache của getSetting() để thay đổi (vd. % đặt cọc) có hiệu lực ngay.

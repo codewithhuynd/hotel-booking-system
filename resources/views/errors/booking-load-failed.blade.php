@@ -1,0 +1,11 @@
+{{-- UC08-A6: lỗi khi truy vấn thông tin đặt phòng. Cho phép thử lại; chi tiết lỗi chỉ ghi trong storage/logs. --}}
+@extends('errors.layout')
+
+@section('code', '503')
+@section('title', 'Không thể tải thông tin đặt phòng')
+@section('message', 'Hệ thống tạm thời không lấy được dữ liệu đặt phòng. Vui lòng thử lại sau giây lát.')
+
+@section('actions')
+    <a href="{{ $retryUrl }}" class="primary">Thử lại</a>
+    <a href="{{ $backUrl }}">Quay lại</a>
+@endsection

@@ -16,7 +16,7 @@ class UserSeeder extends Seeder
         |--------------------------------------------------------------------------
         */
 
-        User::create([
+        $host = User::create([
             'full_name' => 'Hotel Host',
             'email' => 'host@gmail.com',
             'password' => Hash::make('12345678'),
@@ -24,6 +24,26 @@ class UserSeeder extends Seeder
             'birthday' => '1990-01-01',
             'role' => 'host',
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | LỄ TÂN (receptionist) — duyệt booking, check-in/out, xác nhận thanh toán
+        |--------------------------------------------------------------------------
+        */
+
+        $receptionist = User::create([
+            'full_name' => 'Le Tan Khach San',
+            'email' => 'letan@gmail.com',
+            'password' => Hash::make('12345678'),
+            'phone' => '0911111111',
+            'birthday' => '2000-01-01',
+            'role' => 'receptionist',
+        ]);
+
+        // Tài khoản nhân viên do hệ thống cấp: đánh dấu đã xác minh email để đăng nhập dùng thử được ngay (khu vực /host yêu cầu email đã xác minh).
+        // Không truyền email_verified_at vào create() vì cột này không nằm trong $fillable nên sẽ bị bỏ qua.
+        $host->markEmailAsVerified();
+        $receptionist->markEmailAsVerified();
 
         /*
         |--------------------------------------------------------------------------

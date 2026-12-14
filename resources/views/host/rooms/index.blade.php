@@ -18,10 +18,12 @@
             </h1>
         </div>
 
+        @if (auth()->user()->isHost())
         <a href="{{ route('host.rooms.create') }}"
            style="background:#16a34a;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;">
             + Thêm phòng
         </a>
+        @endif
 
     </div>
 
@@ -29,6 +31,18 @@
     @if(session('success'))
         <div style="padding:14px 16px;background:#f0fdf4;border-left:4px solid #16a34a;border-radius:8px;margin-bottom:18px;color:#166534;font-weight:600;">
             {{ session('success') }}
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div style="padding:14px 16px;background:#fef2f2;border-left:4px solid #dc2626;border-radius:8px;margin-bottom:18px;color:#991b1b;font-weight:600;">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div style="padding:14px 16px;background:#fef2f2;border-left:4px solid #dc2626;border-radius:8px;margin-bottom:18px;color:#991b1b;font-weight:600;">
+            {{ $errors->first() }}
         </div>
     @endif
 
@@ -54,33 +68,15 @@
                 @foreach($rooms as $room)
 
                 @php
-                    $statusText = 'Không rõ';
-                    $statusBg = '#e2e8f0';
-                    $statusColor = '#475569';
-
-                    if($room->status === 'available'){
-                        $statusText = 'Sẵn sàng';
-                        $statusBg = '#dcfce7';
-                        $statusColor = '#166534';
-                    }
-
-                    if($room->status === 'maintenance'){
-                        $statusText = 'Bảo trì';
-                        $statusBg = '#fee2e2';
-                        $statusColor = '#b91c1c';
-                    }
-
-                    if($room->status === 'cleaning'){
-                        $statusText = 'Dọn phòng';
-                        $statusBg = '#fef3c7';
-                        $statusColor = '#b45309';
-                    }
-
-                    if($room->status === 'booked'){
-                        $statusText = 'Đã đặt';
-                        $statusBg = '#dbeafe';
-                        $statusColor = '#1d4ed8';
-                    }
+                    // UC13 - QĐ02: nhãn lấy từ RoomStatus để mọi trang hiển thị giống nhau.
+                    $statusText = $room->statusLabel();
+                    [$statusBg, $statusColor] = match ($room->status) {
+                        'available' => ['#dcfce7', '#166534'],
+                        'occupied' => ['#dbeafe', '#1d4ed8'],
+                        'cleaning' => ['#fef3c7', '#b45309'],
+                        'maintenance' => ['#fee2e2', '#b91c1c'],
+                        default => ['#e2e8f0', '#475569'],
+                    };
                 @endphp
 
                 <tr style="border-bottom:1px solid #f1f5f9;">
@@ -120,6 +116,13 @@
                         </form>
                         @endif
 
+                        <a href="{{ route('host.room-status.show', $room) }}"
+                           style="background:#eef2ff;color:#4338ca;padding:6px 10px;border-radius:8px;text-decoration:none;font-weight:700;font-size:12px;margin-left:6px;">
+                            Trạng thái
+                        </a>
+
+                        {{-- Sửa / xoá phòng chỉ dành cho chủ khách sạn --}}
+                        @if (auth()->user()->isHost())
                         <a href="{{ route('host.rooms.edit', $room) }}"
                            style="background:#fff7ed;color:#ea580c;padding:6px 10px;border-radius:8px;text-decoration:none;font-weight:700;font-size:12px;">
                             Sửa
@@ -134,6 +137,7 @@
                             </button>
 
                         </form>
+                        @endif
 
                     </td>
 

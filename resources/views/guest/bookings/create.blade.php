@@ -78,7 +78,7 @@
                             </span>
 
                             <strong class="text-emerald-600">
-                                {{ ucfirst($room->status) }}
+                                {{ \App\Enums\RoomStatus::tryFrom($room->status)?->label() }}
                             </strong>
 
                         </div>
@@ -123,6 +123,12 @@
 
                         </div>
 
+                        {{-- QĐ06: tiền cọc theo tỷ lệ khách sạn cấu hình --}}
+                        <p class="mt-3 text-sm text-slate-500">
+                            Tiền cọc ({{ rtrim(rtrim(number_format($depositPercent, 2), '0'), '.') }}%):
+                            <strong id="estimator-deposit" class="text-slate-800">0 VND</strong>
+                        </p>
+
                     </div>
 
                 </div>
@@ -146,7 +152,17 @@
                     Booking Form
                 </h1>
 
-                @if($errors->any())
+                {{-- A4, A5, A7: lỗi về phòng / hệ thống (không gắn với ô nhập nào) --}}
+                @error('room')
+                <div class="mb-6 rounded-3xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                    <i class="fa-solid fa-circle-xmark mr-2"></i>
+                    {{ $message }}
+                    <a href="{{ route('rooms.index', ['check_in' => old('check_in_date', $checkIn), 'check_out' => old('check_out_date', $checkOut)]) }}"
+                       class="block mt-2 font-semibold underline">Tìm phòng khác còn trống</a>
+                </div>
+                @enderror
+
+                @if($errors->any() && ! $errors->has('room'))
 
                 <div class="mb-6 rounded-3xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-800">
                     <i class="fa-solid fa-circle-info mr-2"></i>
@@ -171,6 +187,7 @@
                             <input type="date"
                                 id="check_in_date"
                                 name="check_in_date"
+                                min="{{ now()->toDateString() }}"
                                 value="{{ old('check_in_date', $checkIn ?? '') }}"
                                 class="glass-input @error('check_in_date') border-red-500 ring-1 ring-red-200 @enderror"
                                 required>
@@ -220,7 +237,7 @@
                                 name="guest_count"
                                 min="1"
                                 max="{{ $room->capacity }}"
-                                value="{{ old('guest_count') }}"
+                                value="{{ old('guest_count', request('guests')) }}"
                                 placeholder="Tối đa {{ $room->capacity }} khách"
                                 class="glass-input @error('guest_count') border-red-500 ring-1 ring-red-200 @enderror"
                                 required>
@@ -267,7 +284,7 @@
 
                             <input type="text"
                                 name="contact_phone"
-                                value="{{ old('contact_phone') }}"
+                                value="{{ old('contact_phone', Auth::user()->phone) }}"
                                 placeholder="Nhập số điện thoại"
                                 class="glass-input @error('contact_phone') border-red-500 ring-1 ring-red-200 @enderror"
                                 required>
@@ -333,12 +350,15 @@
 
                         </a>
 
+                        {{-- Bước 4: chưa tạo đơn ngay, chuyển sang trang xem lại chi phí (bước 8). --}}
                         <button type="submit"
+                            name="action"
+                            value="review"
                             class="submit-btn btn-shimmer">
 
-                            <i class="fa-solid fa-check mr-2"></i>
+                            Tiếp tục: xem lại đặt phòng
 
-                            Xác nhận đặt phòng
+                            <i class="fa-solid fa-arrow-right ml-2"></i>
 
                         </button>
 
@@ -363,6 +383,8 @@
 
         const estimatorNights = document.getElementById('estimator-nights');
         const estimatorTotal = document.getElementById('estimator-total');
+        const estimatorDeposit = document.getElementById('estimator-deposit');
+        const depositPercent = {{ $depositPercent }};
 
         const roomPrice = {{ $room->price }};
 
@@ -395,6 +417,9 @@
                 estimatorTotal.innerText =
                     formatCurrency(total);
 
+                estimatorDeposit.innerText =
+                    formatCurrency(Math.round(total * depositPercent / 100));
+
             } else {
 
                 estimatorNights.innerText =
@@ -402,11 +427,15 @@
 
                 estimatorTotal.innerText =
                     '0 VND';
+
+                estimatorDeposit.innerText = '0 VND';
             }
         }
 
         checkInInput.addEventListener('change', calculateEstimate);
         checkOutInput.addEventListener('change', calculateEstimate);
+
+        calculateEstimate(); // Ngày đã điền sẵn (từ trang tìm phòng) thì tính luôn.
 
     });
 

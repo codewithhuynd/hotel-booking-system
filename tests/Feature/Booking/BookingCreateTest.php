@@ -25,10 +25,11 @@ class BookingCreateTest extends TestCase
         $room = Room::factory()->create(['price' => 400000]);
         $guest = User::factory()->create(['role' => 'guest']);
 
-        $this->actingAs($guest)->post(route('guest.bookings.store', $room), $this->payload())
-            ->assertRedirect(route('guest.bookings.index'));
+        $response = $this->actingAs($guest)
+            ->post(route('guest.bookings.store', $room), $this->payload() + ['action' => 'confirm']);
 
         $booking = Booking::firstOrFail();
+        $response->assertRedirect(route('guest.bookings.show', $booking));
         $this->assertSame(800000.0, (float) $booking->total_price);
         $this->assertSame(200000.0, (float) $booking->deposit_amount);
         $this->assertSame(0, Payment::count());

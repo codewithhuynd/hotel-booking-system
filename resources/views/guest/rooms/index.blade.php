@@ -35,236 +35,44 @@
 
     </div>
 
-    <!-- SEARCH -->
+    <!-- SEARCH (form dùng chung với trang chủ) -->
 
-    <div class="search-box luxury-card rounded-[32px] p-6 md:p-8 mb-12">
+    @include('partials.search-box', [
+        'boxClass' => 'luxury-card rounded-[32px] p-6 md:p-8 mb-8',
+        'headClass' => 'mb-8',
+        'titleClass' => 'search-title',
+    ])
 
-        <div class="search-head mb-8">
-
-            <div>
-
-                <span class="search-subtitle">
-                    Tìm kiếm nhanh
-                </span>
-
-                <h2 class="search-title">
-                    Tìm phòng phù hợp
-                </h2>
-
-            </div>
-
+    {{-- A1, A2, A3: tiêu chí tìm kiếm không hợp lệ --}}
+    @if($errors->any())
+        <div class="mb-8 rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-4 text-sm text-red-200">
+            <p class="font-semibold mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Tiêu chí tìm kiếm chưa hợp lệ</p>
+            <ul class="list-disc pl-5 space-y-1">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
         </div>
-
-        <form method="GET" action="{{ route('rooms.index') }}">
-
-            <div class="search-grid">
-
-                <div class="field">
-                    <label>Ngày nhận phòng</label>
-                    <input type="date" name="check_in" value="{{ request('check_in') }}">
-                </div>
-
-                <div class="field">
-                    <label>Ngày trả phòng</label>
-                    <input type="date" name="check_out" value="{{ request('check_out') }}">
-                </div>
-
-                <!-- Keyword -->
-
-                <div class="field">
-
-                    <label>
-                        <i class="fa-solid fa-bed"></i>
-                        Tên phòng
-                    </label>
-
-                    <input
-                        type="text"
-                        name="keyword"
-                        placeholder="Ví dụ: Deluxe Room..."
-                        value="{{ request('keyword') }}">
-
-                </div>
-
-                <!-- Price -->
-
-                <div class="field">
-
-                    <label>
-                        <i class="fa-solid fa-money-bill-wave"></i>
-                        Giá phòng
-                    </label>
-
-                    <select name="price">
-
-                        <option value="">
-                            Tất cả mức giá
-                        </option>
-
-                        <option
-                            value="low"
-                            {{ request('price') == 'low' ? 'selected' : '' }}>
-                            Dưới 500k
-                        </option>
-
-                        <option
-                            value="medium"
-                            {{ request('price') == 'medium' ? 'selected' : '' }}>
-                            500k - 1 triệu
-                        </option>
-
-                        <option
-                            value="high"
-                            {{ request('price') == 'high' ? 'selected' : '' }}>
-                            Trên 1 triệu
-                        </option>
-
-                    </select>
-
-                </div>
-
-                <!-- Capacity -->
-
-                <div class="field">
-
-                    <label>
-                        <i class="fa-solid fa-user-group"></i>
-                        Sức chứa
-                    </label>
-
-                    <select name="capacity">
-
-                        <option value="">
-                            Tất cả sức chứa
-                        </option>
-
-                        <option
-                            value="1"
-                            {{ request('capacity') == '1' ? 'selected' : '' }}>
-                            1 người
-                        </option>
-
-                        <option
-                            value="2"
-                            {{ request('capacity') == '2' ? 'selected' : '' }}>
-                            2 người
-                        </option>
-
-                        <option
-                            value="4"
-                            {{ request('capacity') == '4' ? 'selected' : '' }}>
-                            4+ người
-                        </option>
-
-                    </select>
-
-                </div>
-
-                <!-- Status -->
-
-                <div class="field">
-
-                    <label>
-                        <i class="fa-solid fa-circle-check"></i>
-                        Trạng thái
-                    </label>
-
-                    <select name="status">
-
-                        <option value="">
-                            Tất cả
-                        </option>
-
-                        <option
-                            value="available"
-                            {{ request('status') == 'available' ? 'selected' : '' }}>
-                            Còn trống
-                        </option>
-
-                    </select>
-
-                </div>
-
-                <!-- Sort Price -->
-
-                <div class="field">
-
-                    <label>
-                        <i class="fa-solid fa-arrow-up-wide-short"></i>
-                        Sắp xếp giá
-                    </label>
-
-                    <select name="sort_price">
-
-                        <option value="">
-                            Mặc định
-                        </option>
-
-                        <option
-                            value="asc"
-                            {{ request('sort_price') == 'asc' ? 'selected' : '' }}>
-                            Giá thấp → cao
-                        </option>
-
-                        <option
-                            value="desc"
-                            {{ request('sort_price') == 'desc' ? 'selected' : '' }}>
-                            Giá cao → thấp
-                        </option>
-
-                    </select>
-
-                </div>
-
-                <!-- Sort Time -->
-
-                <div class="field">
-
-                    <label>
-                        <i class="fa-solid fa-clock"></i>
-                        Sắp xếp
-                    </label>
-
-                    <select name="sort_time">
-
-                        <option
-                            value="latest"
-                            {{ request('sort_time') == 'latest' ? 'selected' : '' }}>
-                            Mới nhất
-                        </option>
-
-                        <option
-                            value="oldest"
-                            {{ request('sort_time') == 'oldest' ? 'selected' : '' }}>
-                            Cũ nhất
-                        </option>
-
-                    </select>
-
-                </div>
-
-                <!-- Button -->
-
-                <div class="field search-btn-wrap">
-
-                    <label>&nbsp;</label>
-
-                    <button
-                        type="submit"
-                        class="search-btn">
-
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        Tìm kiếm
-
-                    </button>
-
-                </div>
-
-            </div>
-
-        </form>
-
-    </div>
+    @endif
+
+    {{-- A6: lỗi hệ thống khi tìm --}}
+    @if($searchFailed)
+        <div class="mb-8 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-4 text-sm text-amber-200">
+            <i class="fa-solid fa-circle-exclamation mr-1"></i>
+            Tìm kiếm thất bại do hệ thống đang gặp sự cố. Vui lòng bấm "Tìm kiếm" để thử lại sau ít phút.
+        </div>
+    @endif
+
+    {{-- Bước 8: tóm tắt tiêu chí đang tìm --}}
+    @if($checkIn && $checkOut && ! $searchFailed)
+        <p class="mb-8 text-slate-300">
+            <i class="fa-solid fa-calendar-check text-emerald-400 mr-1"></i>
+            Có <strong class="text-white">{{ $rooms->total() }}</strong> phòng còn trống
+            từ <strong class="text-white">{{ \Illuminate\Support\Carbon::parse($checkIn)->format('d/m/Y') }}</strong>
+            đến <strong class="text-white">{{ \Illuminate\Support\Carbon::parse($checkOut)->format('d/m/Y') }}</strong>
+            ({{ $nights }} đêm){{ request('guests') ? ', cho '.(int) request('guests').' khách' : '' }}.
+        </p>
+    @endif
 
     <!-- ROOM LIST -->
 
@@ -309,8 +117,10 @@
                             Mã: {{ $room->room_code }}
                         </span>
 
+                        {{-- Đã chọn ngày: mọi phòng trong danh sách đều trống cả khoảng ngày đó (QĐ05).
+                             Chưa chọn ngày: hiện tình trạng lúc này bằng tiếng Việt. --}}
                         <span class="text-xs font-semibold px-3 py-1.5 rounded-full border border-emerald-500/20 text-emerald-400 bg-emerald-500/10">
-                            {{ ucfirst($room->status) }}
+                            {{ $checkIn ? 'Còn trống' : \App\Enums\RoomStatus::tryFrom($room->status)?->label() }}
                         </span>
 
                     </div>
@@ -351,6 +161,13 @@
 
                         </div>
 
+                        @if($nights)
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-slate-400">Tạm tính {{ $nights }} đêm</span>
+                                <span class="text-white font-bold text-sm">{{ number_format($room->price * $nights) }} VND</span>
+                            </div>
+                        @endif
+
                     </div>
 
                 </div>
@@ -359,17 +176,22 @@
 
             <div class="px-2 pt-2">
 
-                <a href="{{ route('rooms.show', ['room' => $room, 'check_in' => request('check_in'), 'check_out' => request('check_out')]) }}"
+                @php($searchParams = ['check_in' => $checkIn, 'check_out' => $checkOut, 'guests' => request('guests')])
+
+                <a href="{{ route('rooms.show', ['room' => $room] + $searchParams) }}"
                     class="block w-full border border-slate-700 group-hover:border-emerald-500/40 bg-slate-950/40 hover:bg-emerald-600 text-slate-300 hover:text-white text-center font-semibold py-3.5 px-6 rounded-2xl transition-all duration-300 text-sm">
 
                     Xem Chi Tiết
 
                 </a>
 
-                <a href="{{ route('guest.bookings.create', ['room' => $room, 'check_in' => request('check_in'), 'check_out' => request('check_out')]) }}"
+                {{-- Lễ tân / chủ khách sạn chỉ tra cứu phòng, không đặt bằng tài khoản nhân viên (trang đặt phòng chỉ dành cho khách). --}}
+                @unless(auth()->user()?->isStaff())
+                <a href="{{ route('guest.bookings.create', ['room' => $room] + $searchParams) }}"
                     class="block w-full mt-2 text-center font-semibold py-3 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white">
                     Đặt phòng
                 </a>
+                @endunless
 
             </div>
 
@@ -384,6 +206,12 @@
                 Không tìm thấy phòng phù hợp
 
             </h3>
+
+            @unless($searchFailed)
+                <p class="text-slate-400">
+                    Hãy thử đổi ngày nhận / trả phòng, giảm số lượng khách hoặc bỏ bớt bộ lọc.
+                </p>
+            @endunless
 
         </div>
 

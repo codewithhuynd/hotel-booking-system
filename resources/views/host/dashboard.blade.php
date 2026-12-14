@@ -17,7 +17,7 @@
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:22px">
-        @foreach ([['Tổng doanh thu', number_format($stats['totalRevenue']).' ₫'], ['Tổng lượt đặt', number_format($stats['bookingCount'])], ['Booking đã hủy', number_format($stats['cancelledCount'])], ['Tiền đã hoàn', number_format($stats['refundTotal']).' ₫'], ['Công suất phòng', $stats['occupancyRate'].'%']] as [$label, $value])
+        @foreach ([['Doanh thu (đã trừ hoàn tiền)', number_format($stats['totalRevenue']).' ₫'], ['Tiền khách đã trả', number_format($stats['collectedTotal']).' ₫'], ['Tổng lượt đặt', number_format($stats['bookingCount'])], ['Booking đã hủy', number_format($stats['cancelledCount'])], ['Tiền đã hoàn', number_format($stats['refundTotal']).' ₫'], ['Công suất phòng', $stats['occupancyRate'].'%']] as [$label, $value])
             <div style="background:white;border-radius:18px;padding:22px;box-shadow:0 8px 24px #0f172a0c;border:1px solid #e2e8f0">
                 <div style="color:#64748b;font-size:14px">{{ $label }}</div>
                 <div style="font-size:26px;font-weight:800;margin-top:10px;color:#0f172a">{{ $value }}</div>

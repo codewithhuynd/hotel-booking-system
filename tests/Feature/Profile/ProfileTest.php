@@ -36,7 +36,7 @@ class ProfileTest extends TestCase
             ])
             ->assertSessionHasErrors([
                 'full_name' => 'Họ và tên phải có ít nhất 2 ký tự.',
-                'phone' => 'Số điện thoại không đúng định dạng. Ví dụ: 0901234567 hoặc +84901234567.',
+                'phone' => 'Số điện thoại không hợp lệ. Ví dụ: 0901234567 hoặc +84901234567.',
                 'birthday' => 'Ngày sinh không được lớn hơn ngày hiện tại.',
             ]);
     }

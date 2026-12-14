@@ -131,10 +131,14 @@
                         $roleBg = '#dcfce7';
                         $roleColor = '#166534';
 
-                        if($user->role === 'host') {
+                        if($user->isHost()) {
                             $roleText = 'Quản trị viên';
                             $roleBg = '#dbeafe';
                             $roleColor = '#1d4ed8';
+                        } elseif ($user->isReceptionist()) {
+                            $roleText = 'Lễ tân';
+                            $roleBg = '#fef3c7';
+                            $roleColor = '#b45309';
                         }
                     @endphp
 

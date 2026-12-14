@@ -5,11 +5,16 @@ namespace App\Http\Controllers\Host;
 use App\Enums\BookingStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentType;
+use App\Exceptions\PaymentRejectedException;
 use App\Http\Controllers\Controller;
 use App\Mail\PaymentConfirmedMail;
 use App\Models\Payment;
+use App\Models\PaymentTransaction;
 use App\Services\DepositPaymentService;
+use App\Services\PaymentRecordingService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
@@ -30,8 +35,11 @@ class PaymentController extends Controller
             'type' => ['nullable', Rule::in(array_keys(PaymentType::options()))],
         ]);
 
-        // Huỷ các khoản cọc quá hạn ngay khi host mở trang (phòng khi scheduler chưa chạy).
-        $expiredCount = $this->depositPaymentService->expireOverduePayments();
+        // Huỷ các khoản cọc quá hạn khi mở trang (phòng khi scheduler chưa chạy), tối đa 1 lần / 5 phút
+        // để việc XEM trang không liên tục kéo theo thao tác ghi dữ liệu.
+        $expiredCount = Cache::add('payments:expiry-ran', true, now()->addMinutes(5))
+            ? $this->depositPaymentService->expireOverduePayments()
+            : 0;
 
         $payments = Payment::with([
             'booking.user',
@@ -78,63 +86,104 @@ class PaymentController extends Controller
     }
 
     /**
-     * Host xác nhận đã nhận tiền:
-     * - Khoản cọc  → booking chuyển sang "Đã xác nhận".
-     * - Khoản cuối → booking chuyển sang "Hoàn tất".
+     * Nhân viên duyệt minh chứng cọc (chuyển khoản) / xác nhận đã thu tiền mặt cọc.
+     *
+     * Đi qua SỔ THU TIỀN (UC10 - PaymentRecordingService) như mọi lần thu tiền khác:
+     *   - nhân viên nhập SỐ TIỀN THỰC NHẬN (mặc định = phần cọc còn thiếu), chuyển khoản kèm mã giao dịch ngân hàng;
+     *   - phiếu chỉ chuyển "Đã xác nhận" khi TỔNG đã thu >= tiền cọc (trước đây chuyển luôn dù mới thu một phần);
+     *   - khoá dòng + idempotency key: bấm 2 lần không ghi trùng.
      */
-    public function confirm(Request $request, Payment $payment)
+    public function confirm(Request $request, Payment $payment, PaymentRecordingService $recorder)
     {
-        $request->validate([
-            'transaction_code' => ['nullable', 'string', 'max:100'],
-        ]);
+        $booking = $payment->booking;
 
         if ($payment->isPaid()) {
             return back()->with('error', 'Khoản thanh toán này đã được xác nhận trước đó.');
         }
 
-        if ($payment->isDeposit() && ! $payment->booking->hasStatus(BookingStatus::AwaitingDeposit)) {
+        if ($payment->isFinal()) {
+            return back()->with('error', 'Khoản thanh toán cuối không còn dùng. Vui lòng ghi nhận tiền tại trang "Thu tiền theo đặt phòng".');
+        }
+
+        if (! $booking?->hasStatus(BookingStatus::AwaitingDeposit)) {
             return back()->with('error', 'Booking chưa ở bước chờ đặt cọc.');
         }
 
-        if ($payment->isFinal() && ! $payment->booking->hasStatus(BookingStatus::CheckedOut)) {
-            return back()->with('error', 'Booking chưa check-out nên chưa thể xác nhận thanh toán cuối.');
-        }
+        $method = $payment->payment_method === 'cash' ? PaymentTransaction::METHOD_CASH : PaymentTransaction::METHOD_BANKING;
+        $remaining = $booking->remainingToPay();
 
-        $payment->loadMissing(['booking.user', 'booking.room']);
-
-        $payment->update([
-            'status' => PaymentStatus::Paid->value,
-            'paid_at' => now(),
-            'transaction_code' => $request->transaction_code ?? $payment->transaction_code,
+        $request->merge([
+            'amount' => preg_replace('/[\s.,]/', '', (string) $request->input('amount')),
+            'transaction_code' => strtoupper(preg_replace('/\s+/', '', (string) $request->input('transaction_code'))) ?: null,
         ]);
 
-        if ($payment->isDeposit()) {
-            $payment->booking->update([
-                'status' => BookingStatus::Confirmed->value,
-            ]);
+        $validated = $request->validate([
+            'amount' => ['required', 'integer', 'min:1', 'max:'.max((int) floor($remaining), 0)],
+            'transaction_code' => [
+                Rule::requiredIf($method === PaymentTransaction::METHOD_BANKING), 'nullable', 'string', 'max:100',
+                Rule::unique('payment_transactions', 'reference_code')->where('method', PaymentTransaction::METHOD_BANKING),
+            ],
+            'received_confirmed' => ['accepted'],
+            'idempotency_key' => ['required', 'string', 'max:64'],
+        ], [
+            'amount.required' => 'Vui lòng nhập số tiền thực nhận.',
+            'amount.integer' => 'Số tiền không hợp lệ (chỉ gồm chữ số).',
+            'amount.min' => 'Số tiền phải lớn hơn 0.',
+            'amount.max' => 'Số tiền không được vượt quá số khách còn phải trả ('.number_format($remaining, 0, ',', '.').' VND).',
+            'transaction_code.required' => 'Vui lòng nhập mã giao dịch ngân hàng để đối soát.',
+            'transaction_code.unique' => 'Mã giao dịch ngân hàng này đã được ghi nhận trước đó, không thể ghi trùng.',
+            'received_confirmed.accepted' => $method === PaymentTransaction::METHOD_CASH
+                ? 'Bạn cần xác nhận đã nhận đủ tiền mặt từ khách.'
+                : 'Bạn cần xác nhận đã kiểm tra tiền đã vào tài khoản.',
+        ]);
+
+        try {
+            $transaction = $recorder->record($booking, [
+                'amount' => $validated['amount'],
+                'method' => $method,
+                'reference_code' => $method === PaymentTransaction::METHOD_BANKING ? $validated['transaction_code'] : null,
+                'note' => 'Duyệt '.mb_strtolower($payment->displayTypeLabel()).' '.$payment->transaction_code.'.',
+                'idempotency_key' => $validated['idempotency_key'],
+            ], Auth::id());
+        } catch (PaymentRejectedException $exception) {
+            return back()->withInput()->with('error', $exception->getMessage());
         }
 
-        if ($payment->isFinal()) {
-            $payment->booking->update([
-                'status' => BookingStatus::Completed->value,
-            ]);
+        $payment->refresh();
+        $booking->refresh();
+
+        if (! $payment->isPaid()) {
+            // Mới thu một phần: khoản cọc quay về "Chưa thanh toán" để khách chuyển / gửi minh chứng phần còn thiếu
+            // trước hạn chót (quá hạn thì phiếu tự huỷ và phần đã trả được đưa vào hàng chờ hoàn tiền).
+            $payment->update(['status' => PaymentStatus::Unpaid->value]);
+            $shortfall = number_format($booking->depositShortfall(), 0, ',', '.');
+
+            notifyUser($booking->user, 'Khách sạn đã nhận một phần tiền cọc', 'Đã ghi nhận '.number_format((float) $transaction->amount, 0, ',', '.')
+                .' VND cho booking #'.$booking->booking_code.'. Còn thiếu '.$shortfall.' VND tiền cọc, vui lòng thanh toán trước hạn.', 'warning', [
+                    'payment_id' => $payment->id,
+                    'booking_id' => $booking->id,
+                    'url' => route('guest.payments.show', ['payment' => $payment->id]),
+                ]);
+
+            return back()->with('success', 'Đã ghi nhận giao dịch '.$transaction->transaction_code.'. Khách còn thiếu '.$shortfall
+                .' VND tiền cọc nên đặt phòng vẫn ở trạng thái "Chờ đặt cọc".');
         }
 
         try {
-            if (! empty($payment->booking->user?->email)) {
-                Mail::to($payment->booking->user->email)->send(new PaymentConfirmedMail($payment));
+            if (! empty($booking->user?->email)) {
+                Mail::to($booking->user->email)->send(new PaymentConfirmedMail($payment->loadMissing(['booking.user', 'booking.room'])));
             }
         } catch (\Throwable $e) {
             // Gửi mail lỗi không được làm hỏng việc xác nhận thanh toán đã lưu ở trên.
             report($e);
         }
 
-        notifyUser($payment->booking->user, 'Thanh toán đã được xác nhận', 'Khoản thanh toán #'.$payment->transaction_code.' đã được xác nhận.', 'success', [
+        notifyUser($booking->user, 'Thanh toán đã được xác nhận', 'Khoản thanh toán #'.$payment->transaction_code.' đã được xác nhận.', 'success', [
             'payment_id' => $payment->id,
             'booking_id' => $payment->booking_id,
             'url' => route('guest.payments.show', ['payment' => $payment->id]),
         ]);
 
-        return back()->with('success', 'Đã xác nhận thanh toán.');
+        return back()->with('success', 'Đã xác nhận thanh toán. Đặt phòng chuyển sang "Đã xác nhận".');
     }
 }

@@ -2,19 +2,25 @@
 
 namespace App\Http\Controllers\Host;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\User;
+use App\Services\StaffInvitationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
+/**
+ * Chủ khách sạn quản lý tài khoản: khách hàng, lễ tân và chủ khách sạn khác.
+ */
 class UserController extends Controller
 {
     public function index(Request $request)
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'role' => ['nullable', 'in:host,guest'],
+            'role' => ['nullable', Rule::in(UserRole::values())],
         ]);
 
         $users = User::withCount(['bookings' => fn ($query) => $query->withTrashed()])
@@ -56,10 +62,10 @@ class UserController extends Controller
             'full_name' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20',
             'birthday' => 'nullable|date',
-            'role' => 'sometimes|in:host,guest',
+            'role' => ['sometimes', Rule::in(UserRole::values())],
         ]);
 
-        if ($user->role === 'host' && $request->filled('role') && $request->role !== 'host') {
+        if ($user->isHost() && $request->filled('role') && $request->role !== UserRole::Host->value) {
             return back()
                 ->withInput()
                 ->withErrors(['role' => 'Không thể hạ quyền tài khoản host.']);
@@ -76,22 +82,70 @@ class UserController extends Controller
             ->with('success', 'Đã cập nhật thông tin người dùng.');
     }
 
+    /**
+     * Xoá chỉ dành cho tài khoản chưa có lịch sử: khách chưa từng đặt phòng, nhân viên chưa kích hoạt
+     * (huỷ lời mời). Còn lại thì dùng "Khoá" để giữ dữ liệu (xem User::deletionBlockReason()).
+     */
     public function destroy(User $user)
     {
         if (Auth::id() === $user->id) {
             return back()->withErrors('Bạn không thể xoá tài khoản của chính mình.');
         }
 
-        if ($user->role === 'host') {
-            return back()->withErrors('Không thể xoá tài khoản host.');
-        }
-
-        if (Booking::withTrashed()->where('user_id', $user->id)->exists()) {
-            return back()->withErrors('Không thể xoá người dùng đã có lịch sử đặt phòng vì sẽ mất dữ liệu booking và thanh toán.');
+        if ($reason = $user->deletionBlockReason()) {
+            return back()->withErrors($reason);
         }
 
         $user->delete();
 
-        return back()->with('success', 'Đã xoá người dùng.');
+        return back()->with('success', 'Đã xoá tài khoản '.$user->email.'.');
+    }
+
+    /**
+     * Khoá tài khoản: không đăng nhập được nữa, người đang đăng nhập bị đăng xuất ngay
+     * (middleware EnsureAccountIsNotLocked). Mọi dữ liệu (đơn đặt phòng, thanh toán...) vẫn giữ nguyên.
+     */
+    public function lock(User $user)
+    {
+        if (Auth::id() === $user->id) {
+            return back()->withErrors('Bạn không thể khoá tài khoản của chính mình.');
+        }
+
+        if ($user->isHost()) {
+            return back()->withErrors('Không thể khoá tài khoản chủ khách sạn.');
+        }
+
+        if (! $user->isLocked()) {
+            $user->forceFill(['locked_at' => now()])->save();
+        }
+
+        return back()->with('success', 'Đã khoá tài khoản '.$user->email.'. Người này không thể đăng nhập nữa.');
+    }
+
+    public function unlock(User $user)
+    {
+        $user->forceFill(['locked_at' => null])->save();
+
+        return back()->with('success', 'Đã mở khoá tài khoản '.$user->email.'.');
+    }
+
+    /** Gửi lại mail mời cho nhân viên chưa kích hoạt (link cũ hết hạn, nhân viên lỡ xoá mail...). */
+    public function resendInvitation(User $user, StaffInvitationService $invitations)
+    {
+        if (! $user->isPendingInvitation()) {
+            return back()->withErrors('Tài khoản này đã kích hoạt, không cần gửi lời mời.');
+        }
+
+        if ($user->isLocked()) {
+            return back()->withErrors('Tài khoản đang bị khoá. Hãy mở khoá trước khi gửi lại lời mời.');
+        }
+
+        if ($invitations->recentlySent($user)) {
+            return back()->withErrors('Vừa gửi lời mời cho người này. Vui lòng chờ 1 phút rồi thử lại.');
+        }
+
+        return $invitations->send($user)
+            ? back()->with('success', 'Đã gửi lại lời mời tới '.$user->email.'. Link mới có hiệu lực 72 giờ, link cũ không dùng được nữa.')
+            : back()->with('error', 'Chưa gửi được email mời. Vui lòng kiểm tra cấu hình mail rồi thử lại.');
     }
 }

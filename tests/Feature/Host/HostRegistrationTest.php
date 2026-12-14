@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Host;
 
+use App\Mail\StaffInvitationMail;
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 /**
@@ -15,9 +15,9 @@ class HostRegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_host_registration_sends_verification_email_and_keeps_current_host_logged_in(): void
+    public function test_host_invites_new_host_by_email_and_stays_logged_in(): void
     {
-        Notification::fake();
+        Mail::fake();
 
         /** @var User $host */
         $host = User::factory()->create([
@@ -28,11 +28,10 @@ class HostRegistrationTest extends TestCase
 
         $this->actingAs($host);
 
+        // Không còn ô mật khẩu: nhân viên tự đặt qua link mời.
         $response = $this->post(route('host.register-host.store'), [
             'full_name' => 'Host Test',
             'email' => 'new-host@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
         ]);
 
         // Host đang thao tác vẫn đăng nhập bằng tài khoản của mình.
@@ -43,7 +42,8 @@ class HostRegistrationTest extends TestCase
 
         $this->assertSame('host', $newHost->role);
         $this->assertNull($newHost->email_verified_at);
+        $this->assertTrue($newHost->isPendingInvitation());
 
-        Notification::assertSentTo($newHost, VerifyEmail::class);
+        Mail::assertSent(StaffInvitationMail::class, fn ($mail) => $mail->hasTo('new-host@example.com'));
     }
 }

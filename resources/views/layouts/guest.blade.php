@@ -40,6 +40,9 @@
     @yield('content')
 
     @include('partials.notification-modal')
+
+    {{-- Script riêng của từng trang (@push('scripts')), đặt cuối body để HTML đã có sẵn khi script chạy. --}}
+    @stack('scripts')
 </body>
 
 </html>

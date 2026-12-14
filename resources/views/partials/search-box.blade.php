@@ -1,14 +1,18 @@
-<!-- SEARCH -->
-<div class="search-box">
+{{--
+    Form tìm phòng dùng chung cho trang chủ và trang /rooms (UC04).
+    Tham số tuỳ chọn: $boxClass, $headClass, $titleClass để mỗi trang thêm class trang trí riêng.
+    old(...): khi tiêu chí sai, trang /rooms quay lại kèm lỗi và giữ nguyên những gì đã nhập.
+--}}
+<div class="search-box {{ $boxClass ?? '' }}">
 
-    <div class="search-head">
+    <div class="search-head {{ $headClass ?? '' }}">
 
         <div>
             <span class="search-subtitle">
                 Tìm kiếm nhanh
             </span>
 
-            <h2>
+            <h2 class="{{ $titleClass ?? '' }}">
                 Tìm phòng phù hợp
             </h2>
         </div>
@@ -21,12 +25,12 @@
 
             <div class="field">
                 <label>Ngày nhận phòng</label>
-                <input type="date" name="check_in" value="{{ request('check_in') }}">
+                <input type="date" name="check_in" min="{{ now()->toDateString() }}" value="{{ old('check_in', request('check_in')) }}">
             </div>
 
             <div class="field">
                 <label>Ngày trả phòng</label>
-                <input type="date" name="check_out" value="{{ request('check_out') }}">
+                <input type="date" name="check_out" min="{{ now()->addDay()->toDateString() }}" value="{{ old('check_out', request('check_out')) }}">
             </div>
 
             <!-- Keyword -->
@@ -40,7 +44,7 @@
                     type="text"
                     name="keyword"
                     placeholder="Ví dụ: Deluxe Room..."
-                    value="{{ request('keyword') }}">
+                    value="{{ old('keyword', request('keyword')) }}">
             </div>
 
             <!-- Price -->
@@ -79,39 +83,21 @@
 
             </div>
 
-            <!-- Capacity -->
+            <!-- Số lượng khách (QĐ02: chỉ hiện phòng có sức chứa >= số khách) -->
             <div class="field">
 
                 <label>
                     <i class="fa-solid fa-user-group"></i>
-                    Sức chứa
+                    Số lượng khách
                 </label>
 
-                <select name="capacity">
-
-                    <option value="">
-                        Tất cả sức chứa
-                    </option>
-
-                    <option
-                        value="1"
-                        {{ request('capacity') == '1' ? 'selected' : '' }}>
-                        1 người
-                    </option>
-
-                    <option
-                        value="2"
-                        {{ request('capacity') == '2' ? 'selected' : '' }}>
-                        2 người
-                    </option>
-
-                    <option
-                        value="4"
-                        {{ request('capacity') == '4' ? 'selected' : '' }}>
-                        4+ người
-                    </option>
-
-                </select>
+                <input
+                    type="number"
+                    name="guests"
+                    min="1"
+                    @isset($maxCapacity) max="{{ $maxCapacity }}" @endisset
+                    placeholder="Ví dụ: 2"
+                    value="{{ old('guests', request('guests')) }}">
 
             </div>
 

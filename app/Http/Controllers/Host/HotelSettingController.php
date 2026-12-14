@@ -23,6 +23,11 @@ class HotelSettingController extends Controller
     {
         $setting = HotelSetting::current();
 
+        // Dữ liệu cũ có thể là thẻ iframe rỗng (src="") -> coi như chưa cấu hình bản đồ, để lưu form không bị báo lỗi.
+        if (preg_match('/src\s*=\s*["\']\s*["\']/i', (string) $request->input('google_map_embed'))) {
+            $request->merge(['google_map_embed' => null]);
+        }
+
         $validated = $request->validate([
             'deposit_percent' => ['required', 'numeric', 'between:1,99'],
             'hero_title' => ['required', 'string', 'max:255'],
@@ -37,7 +42,12 @@ class HotelSettingController extends Controller
             'google_map_link' => ['nullable', 'url', 'max:255'],
             'hotel_address' => ['nullable', 'string', 'max:255'],
 
-            'google_map_embed' => ['nullable', 'string'],
+            // Chỉ nhận thẻ iframe / link Google Maps (https://www.google.com/maps/embed?...), không nhận HTML tuỳ ý.
+            'google_map_embed' => ['nullable', 'string', 'max:2000', function (string $attribute, mixed $value, \Closure $fail) {
+                if (filled($value) && ! HotelSetting::extractMapEmbedUrl($value)) {
+                    $fail('Mã bản đồ không hợp lệ. Vui lòng dán mã nhúng (iframe) lấy từ Google Maps > Chia sẻ > Nhúng bản đồ.');
+                }
+            }],
         ]);
 
         if ($request->hasFile('hero_image')) {

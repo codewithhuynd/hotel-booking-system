@@ -99,6 +99,16 @@ return [
             'expire' => 60,
             'throttle' => 60,
         ],
+
+        // Link mời nhân viên (lễ tân / chủ khách sạn) tự đặt mật khẩu lần đầu.
+        // Dùng chung bảng token với "Quên mật khẩu" nhưng hạn dài hơn: 72 giờ (4320 phút),
+        // vì nhân viên mới có thể không mở mail ngay trong ngày.
+        'staff_invitations' => [
+            'provider' => 'users',
+            'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'expire' => 4320,
+            'throttle' => 60,
+        ],
     ],
 
     /*

@@ -113,7 +113,11 @@
 
                 <div class="map-frame">
 
-                    {!! $hotelSetting->google_map_embed !!}
+                    @if ($mapUrl = $hotelSetting->mapEmbedUrl())
+                        <iframe src="{{ $mapUrl }}" width="100%" height="100%" style="border:0;min-height:320px;" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                    @else
+                        <p style="padding:24px;text-align:center;color:#94a3b8;">Khách sạn chưa cấu hình bản đồ.</p>
+                    @endif
 
                 </div>
 
@@ -138,7 +142,7 @@
                 </div>
             @endif
 
-            @unless(auth()->check() && auth()->user()->role === 'host')
+            @unless(auth()->user()?->isStaff())
 
             <form method="POST"
                 action="{{ route('contact-messages.store') }}">

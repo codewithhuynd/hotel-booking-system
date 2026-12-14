@@ -35,6 +35,22 @@
     </script>
 @endpush
 
+@push('scripts')
+    <script>
+        // Chọn ảnh xong: hiện ảnh xem trước và nút "Lưu ảnh" (ảnh chỉ được lưu khi bấm nút).
+        document.getElementById('avatar-input')?.addEventListener('change', function () {
+            const file = this.files[0];
+            if (!file) return;
+
+            const preview = document.getElementById('avatar-preview');
+            preview.src = URL.createObjectURL(file);
+            preview.classList.remove('hidden');
+            document.getElementById('avatar-current').classList.add('hidden');
+            document.getElementById('avatar-save').classList.remove('hidden');
+        });
+    </script>
+@endpush
+
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/pages/guest-profile-edit.css') }}">
 @endpush
@@ -52,12 +68,42 @@
 
         <div class="relative z-10 flex flex-col md:flex-row md:items-center gap-8">
 
-            <div class="w-24 h-24 rounded-full bg-gradient-to-br from-blue-200 to-white flex items-center justify-center border border-white/20 shadow-xl">
+            <!-- ẢNH ĐẠI DIỆN -->
+            <div class="flex flex-col items-center gap-3 shrink-0">
 
-                <span class="font-serif text-4xl text-slate-900 font-semibold uppercase">
-                    {{ substr($user->full_name ?? 'G', 0, 1) }}
-                </span>
+                <div id="avatar-current" class="shadow-xl rounded-full">
+                    @include('partials.user-avatar', ['user' => $user, 'size' => 112])
+                </div>
 
+                {{-- Xem trước ảnh vừa chọn, trước khi bấm Lưu ảnh --}}
+                <img id="avatar-preview" alt="Xem trước ảnh đại diện"
+                     class="hidden w-28 h-28 rounded-full object-cover border border-white/20 shadow-xl">
+
+                <form method="POST" action="{{ route('profile.avatar.update') }}" enctype="multipart/form-data"
+                      class="flex flex-col items-center gap-2">
+                    @csrf
+
+                    <label class="cursor-pointer text-sm text-blue-300 hover:text-white">
+                        <i class="fa-solid fa-camera mr-1"></i>
+                        {{ $user->avatar_path ? 'Đổi ảnh' : 'Chọn ảnh' }}
+                        <input id="avatar-input" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" class="hidden" required>
+                    </label>
+
+                    <button id="avatar-save" type="submit"
+                            class="hidden text-xs font-semibold px-4 py-2 rounded-full bg-blue-500 hover:bg-blue-400 text-white">
+                        Lưu ảnh
+                    </button>
+                </form>
+
+                @if($user->avatar_path)
+                    <form method="POST" action="{{ route('profile.avatar.destroy') }}">
+                        @csrf @method('DELETE')
+                        <button type="submit" onclick="return confirm('Xoá ảnh đại diện?')"
+                                class="text-xs text-slate-400 hover:text-rose-300">Xoá ảnh</button>
+                    </form>
+                @endif
+
+                <p class="text-[11px] text-slate-500 text-center leading-4">JPG, PNG, WEBP<br>tối đa 2MB</p>
             </div>
 
             <div>
@@ -201,6 +247,27 @@
                 <div>
 
                     <label class="block text-sm text-slate-300 mb-2">
+                        Email
+                    </label>
+
+                    <input
+                        type="email"
+                        name="email"
+                        value="{{ old('email', $user->email) }}"
+                        class="glass-input"
+                        placeholder="Nhập email"
+                        autocomplete="email"
+                        required
+                        maxlength="255">
+
+                    <p class="text-xs text-slate-400 mt-2">
+                        Đổi email: email mới chỉ được áp dụng sau khi bạn bấm link xác nhận gửi tới email đó.
+                    </p>
+                </div>
+
+                <div>
+
+                    <label class="block text-sm text-slate-300 mb-2">
                         Số điện thoại
                     </label>
 
@@ -209,8 +276,9 @@
                         name="phone"
                         value="{{ old('phone', $user->phone) }}"
                         class="glass-input"
-                        placeholder="Nhập số điện thoại"
-                        pattern="^(0|\+84)[0-9]{9,10}$"
+                        placeholder="Ví dụ: 0901234567"
+                        autocomplete="tel"
+                        required
                         maxlength="20">
                 </div>
 
@@ -236,6 +304,21 @@
                 </button>
 
             </form>
+
+            {{-- Đang có email mới chờ xác nhận (đặt ngoài form trên vì HTML không cho form lồng nhau). --}}
+            @if($user->pending_email)
+                <div class="mt-6 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-5 py-4 text-sm text-amber-200">
+                    <p>
+                        <i class="fa-solid fa-envelope-circle-check mr-1"></i>
+                        Đang chờ xác nhận email mới <strong>{{ $user->pending_email }}</strong>.
+                        Hãy mở hộp thư đó và bấm link xác nhận. Hiện bạn vẫn đăng nhập bằng <strong>{{ $user->email }}</strong>.
+                    </p>
+                    <form method="POST" action="{{ route('profile.email.cancel') }}" class="mt-3">
+                        @csrf
+                        <button type="submit" class="underline text-amber-100 hover:text-white">Huỷ đổi email</button>
+                    </form>
+                </div>
+            @endif
 
         </div>
 

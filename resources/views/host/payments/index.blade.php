@@ -155,6 +155,8 @@
 
 <div class="payments-container">
 
+    @include('host.payments.partials.tabs')
+
     <!-- HEADER -->
     <div class="page-header">
 
@@ -232,7 +234,7 @@
                     </td>
 
                     <td>
-                        {{ $payment->booking?->user?->full_name ?? '—' }}
+                        {{ $payment->booking?->customerName() ?? '—' }}
                     </td>
 
                     <td class="amount">

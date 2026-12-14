@@ -8,6 +8,7 @@
 | nên có thể gọi các hàm bên dưới ở bất kỳ controller / view nào.
 */
 
+use App\Enums\UserRole;
 use App\Models\HotelSetting;
 use App\Models\User;
 use App\Notifications\SystemNotification;
@@ -56,16 +57,17 @@ if (! function_exists('notificationUrl')) {
             return $data['url'];
         }
 
-        $isHost = $user?->role === 'host';
+        // Chủ khách sạn và lễ tân mở trang quản trị, khách hàng mở trang của khách.
+        $isStaff = in_array($user?->role, UserRole::staffValues(), true);
 
         if (! empty($data['booking_id'])) {
-            return $isHost
+            return $isStaff
                 ? route('host.bookings.show', $data['booking_id'])
                 : route('guest.bookings.show', $data['booking_id']);
         }
 
         if (! empty($data['payment_id'])) {
-            return $isHost
+            return $isStaff
                 ? route('host.payments.show', $data['payment_id'])
                 : route('guest.payments.show', $data['payment_id']);
         }
@@ -110,15 +112,18 @@ if (! function_exists('notifyUser')) {
 
 if (! function_exists('notifyRole')) {
     /**
-     * Gửi thông báo cho tất cả người dùng đã xác minh email thuộc một vai trò.
-     * Ví dụ: notifyRole('host', ...) để báo cho mọi host khi có booking mới.
+     * Gửi thông báo cho tất cả người dùng đã xác minh email thuộc một (hoặc nhiều) vai trò.
+     * Ví dụ: notifyRole(UserRole::staffValues(), ...) để báo cho chủ khách sạn và lễ tân khi có booking mới.
+     *
+     * @param  string|array<int, string>  $role
      */
-    function notifyRole(string $role, string $title, string $message, string $type = 'info', array $data = []): void
+    function notifyRole(string|array $role, string $title, string $message, string $type = 'info', array $data = []): void
     {
         try {
             User::query()
-                ->where('role', $role)
+                ->whereIn('role', (array) $role)
                 ->whereNotNull('email_verified_at')
+                ->whereNull('locked_at') // Nhân viên đã bị khoá không nhận thông báo nữa.
                 ->chunkById(100, function ($users) use ($title, $message, $type, $data) {
                     foreach ($users as $user) {
                         notifyUser($user, $title, $message, $type, $data);

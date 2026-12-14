@@ -36,6 +36,7 @@ class EmailVerificationTest extends TestCase
         $this->post(route('register'), [
             'full_name' => 'Guest Mail Test',
             'email' => 'guest-mail-test@example.com',
+            'phone' => '0901234567',
             'password' => 'secret123',
             'password_confirmation' => 'secret123',
         ])

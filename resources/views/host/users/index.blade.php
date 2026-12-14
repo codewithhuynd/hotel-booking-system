@@ -34,6 +34,12 @@
         </div>
     @endif
 
+    @if(session('error'))
+        <div style="padding:14px 16px;background:#fff7ed;border-left:4px solid #ea580c;border-radius:8px;margin-bottom:18px;color:#9a3412;font-weight:600;">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <!-- ERRORS -->
     @if($errors->any())
         <div style="padding:14px 16px;background:#fef2f2;border-left:4px solid #dc2626;border-radius:8px;margin-bottom:18px;color:#991b1b;font-weight:600;">
@@ -45,14 +51,14 @@
         'action' => route('host.users.index'),
         'placeholder' => 'Họ tên, email, số điện thoại...',
         'selects' => [
-            ['name' => 'role', 'label' => 'Vai trò', 'options' => ['host' => 'Host', 'guest' => 'Khách']],
+            ['name' => 'role', 'label' => 'Vai trò', 'options' => \App\Enums\UserRole::options()],
         ],
     ])
 
     <!-- TABLE -->
-    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow-x:auto;">
 
-        <table style="width:100%;border-collapse:collapse;min-width:900px;">
+        <table style="width:100%;border-collapse:collapse;min-width:1050px;">
 
             <thead>
                 <tr style="background:#1e293b;color:#fff;">
@@ -61,6 +67,7 @@
                     <th style="padding:14px;text-align:left;font-size:12px;">Email</th>
                     <th style="padding:14px;text-align:left;font-size:12px;">SĐT</th>
                     <th style="padding:14px;text-align:left;font-size:12px;">Vai trò</th>
+                    <th style="padding:14px;text-align:left;font-size:12px;">Trạng thái</th>
                     <th style="padding:14px;text-align:right;font-size:12px;">Thao tác</th>
                 </tr>
             </thead>
@@ -74,11 +81,26 @@
                     $roleBg = '#dcfce7';
                     $roleColor = '#166534';
 
-                    if($user->role === 'host'){
+                    if($user->isHost()){
                         $roleText = 'Quản trị';
                         $roleBg = '#dbeafe';
                         $roleColor = '#1d4ed8';
+                    } elseif ($user->isReceptionist()) {
+                        $roleText = 'Lễ tân';
+                        $roleBg = '#fef3c7';
+                        $roleColor = '#b45309';
                     }
+
+                    // Trạng thái tài khoản: đã khoá > chờ nhân viên kích hoạt > đang hoạt động.
+                    [$statusText, $statusBg, $statusColor] = match (true) {
+                        $user->isLocked() => ['Đã khoá', '#fee2e2', '#b91c1c'],
+                        $user->isPendingInvitation() => ['Chờ kích hoạt', '#e0e7ff', '#4338ca'],
+                        default => ['Hoạt động', '#f0fdf4', '#15803d'],
+                    };
+
+                    $deleteBlockReason = $user->deletionBlockReason($user->bookings_count);
+                    $isMe = auth()->id() === $user->id;
+                    $btn = 'border:none;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-left:6px;cursor:pointer;';
                 @endphp
 
                 <tr style="border-bottom:1px solid #f1f5f9;">
@@ -105,6 +127,12 @@
                         </span>
                     </td>
 
+                    <td style="padding:14px;">
+                        <span style="background:{{ $statusBg }};color:{{ $statusColor }};padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;">
+                            {{ $statusText }}
+                        </span>
+                    </td>
+
                     <td style="padding:14px;text-align:right;white-space:nowrap;">
 
                         <a href="{{ route('host.users.show', $user) }}"
@@ -117,8 +145,31 @@
                             Sửa
                         </a>
 
-                        @if($user->role === 'host' || $user->bookings_count > 0)
-                            <span title="{{ $user->role === 'host' ? 'Không thể xoá tài khoản host' : 'User đã có lịch sử đặt phòng nên không thể xoá' }}"
+                        {{-- Gửi lại lời mời: chỉ cho nhân viên chưa kích hoạt, chưa bị khoá. --}}
+                        @if($user->isPendingInvitation() && ! $user->isLocked())
+                            <form method="POST" action="{{ route('host.users.resend-invitation', $user) }}" style="display:inline;">
+                                @csrf
+                                <button style="{{ $btn }}background:#eef2ff;color:#4338ca;">Gửi lại lời mời</button>
+                            </form>
+                        @endif
+
+                        {{-- Khoá / Mở khoá: không áp dụng cho chủ khách sạn và chính mình. --}}
+                        @if($user->isLocked())
+                            <form method="POST" action="{{ route('host.users.unlock', $user) }}" style="display:inline;">
+                                @csrf
+                                <button style="{{ $btn }}background:#f0fdf4;color:#15803d;">Mở khoá</button>
+                            </form>
+                        @elseif(! $user->isHost() && ! $isMe)
+                            <form method="POST" action="{{ route('host.users.lock', $user) }}" style="display:inline;">
+                                @csrf
+                                <button onclick="return confirm('Khoá tài khoản {{ $user->email }}? Người này sẽ bị đăng xuất và không đăng nhập được nữa.')"
+                                    style="{{ $btn }}background:#fef2f2;color:#b91c1c;">Khoá</button>
+                            </form>
+                        @endif
+
+                        {{-- Xoá: chỉ cho tài khoản chưa có lịch sử (lý do xem User::deletionBlockReason). --}}
+                        @if($deleteBlockReason || $isMe)
+                            <span title="{{ $isMe ? 'Không thể xoá tài khoản của chính mình' : $deleteBlockReason }}"
                                 style="display:inline-block;background:#f1f5f9;color:#94a3b8;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-left:6px;cursor:not-allowed;">
                                 Xóa
                             </span>
@@ -126,8 +177,8 @@
                             <form method="POST" action="{{ route('host.users.destroy', $user) }}" style="display:inline;">
                                 @csrf @method('DELETE')
 
-                                <button onclick="return confirm('Xóa user này?')"
-                                    style="border:none;background:#fef2f2;color:#dc2626;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-left:6px;cursor:pointer;">
+                                <button onclick="return confirm('Xóa vĩnh viễn tài khoản {{ $user->email }}?')"
+                                    style="{{ $btn }}background:#f1f5f9;color:#475569;">
                                     Xóa
                                 </button>
                             </form>

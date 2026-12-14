@@ -8,7 +8,6 @@ use App\Models\Payment;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -39,10 +38,18 @@ class BookingCancellationTest extends TestCase
         $this->assertFalse($cancellation->refund_completed);
         $this->assertSame('cancelled', $booking->fresh()->status);
 
-        $this->actingAs($host)->post(route('host.booking-cancellations.refund', $cancellation), [
-            'refund_transaction_code' => 'REF-12345',
-            'refund_proof_image' => UploadedFile::fake()->image('refund.png'),
-        ])->assertRedirect();
+        // UC12: lễ tân / chủ khách sạn ghi nhận lần hoàn tiền, liên kết với giao dịch thu ban đầu.
+        $this->actingAs($host)->post(route('host.refunds.store', $booking), [
+            'source' => 'tx:'.$payment->transactions()->value('id'),
+            'amount' => '300000',
+            'method' => 'banking',
+            'bank_name' => $cancellation->bank_name,
+            'bank_account_number' => $cancellation->bank_account_number,
+            'bank_account_name' => $cancellation->bank_account_name,
+            'reference_code' => 'REF-12345',
+            'refund_done' => '1',
+            'idempotency_key' => 'k-1',
+        ])->assertRedirect(route('host.refunds.show', $booking));
 
         $this->assertTrue($cancellation->fresh()->refund_completed);
         $this->assertSame('refunded', $payment->fresh()->status);

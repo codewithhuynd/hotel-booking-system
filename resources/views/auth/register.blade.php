@@ -123,10 +123,19 @@
                 <form method="POST" action="/register" class="space-y-6">
                     @csrf
 
+                    <!-- Ô bẫy bot (honeypot): đẩy ra ngoài màn hình nên người dùng không thấy, phải để trống.
+                         Bot tự điền vào ô này sẽ bị server từ chối. Không dùng display:none vì một số bot bỏ qua ô bị ẩn kiểu đó. -->
+                    <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+                        <label for="website">Website (để trống)</label>
+                        <input type="text" id="website" name="website" value="" tabindex="-1" autocomplete="off">
+                    </div>
+
                     <!-- Trường Full Name -->
                     <div class="relative group">
                         <input type="text" 
-                               name="full_name" 
+                               name="full_name"
+                               value="{{ old('full_name') }}"
+                               autocomplete="name"
                                placeholder=" " 
                                required
                                class="luxury-input w-full bg-transparent border-b-2 border-gray-700 focus:border-gold-400 text-white py-3 px-1 outline-none transition-all duration-300 tracking-wide text-sm placeholder-transparent">
@@ -140,7 +149,9 @@
                     <!-- Trường Email -->
                     <div class="relative group">
                         <input type="email" 
-                               name="email" 
+                               name="email"
+                               value="{{ old('email') }}"
+                               autocomplete="email"
                                placeholder=" " 
                                required
                                class="luxury-input w-full bg-transparent border-b-2 border-gray-700 focus:border-gold-400 text-white py-3 px-1 outline-none transition-all duration-300 tracking-wide text-sm placeholder-transparent">
@@ -148,6 +159,21 @@
                             Địa chỉ Email
                         </label>
                         <!-- Thanh trang trí hiệu ứng lan tỏa khi focus -->
+                        <span class="absolute bottom-0 left-0 w-0 h-[2px] bg-gold-400 transition-all duration-300 group-focus-within:w-full"></span>
+                    </div>
+
+                    <!-- Trường Số điện thoại -->
+                    <div class="relative group">
+                        <input type="tel"
+                               name="phone"
+                               value="{{ old('phone') }}"
+                               autocomplete="tel"
+                               placeholder=" "
+                               required
+                               class="luxury-input w-full bg-transparent border-b-2 border-gray-700 focus:border-gold-400 text-white py-3 px-1 outline-none transition-all duration-300 tracking-wide text-sm placeholder-transparent">
+                        <label class="absolute left-1 top-3 text-gray-500 text-sm tracking-wider pointer-events-none transition-all duration-300 transform origin-left uppercase">
+                            Số điện thoại
+                        </label>
                         <span class="absolute bottom-0 left-0 w-0 h-[2px] bg-gold-400 transition-all duration-300 group-focus-within:w-full"></span>
                     </div>
 

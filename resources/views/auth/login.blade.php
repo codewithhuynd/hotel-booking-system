@@ -103,6 +103,21 @@
                     <p class="text-gray-400 text-sm">Vui lòng cung cấp thông tin tài khoản thành viên</p>
                 </div>
 
+                <!-- Thông báo chuyển từ trang khác về (xác minh email xong, đặt lại mật khẩu xong...) -->
+                @foreach (['status', 'success'] as $key)
+                    @if (session($key))
+                        <div class="bg-emerald-950/40 border border-emerald-500/30 rounded-lg p-4 text-sm text-emerald-200">
+                            {{ session($key) }}
+                        </div>
+                    @endif
+                @endforeach
+
+                @if (session('error'))
+                    <div class="bg-red-950/40 border border-red-500/30 rounded-lg p-4 text-sm text-red-200">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
                 <!-- Khối hiển thị lỗi (Laravel Errors) được tối ưu cực kỳ tinh tế -->
                 @if ($errors->any())
                     <div class="bg-red-950/40 border border-red-500/30 rounded-lg p-4 text-sm text-red-200 space-y-1 backdrop-blur-sm">
@@ -126,8 +141,10 @@
 
                     <!-- Trường Email -->
                     <div class="relative group">
-                        <input type="email" 
-                               name="email" 
+                        <input type="email"
+                               name="email"
+                               value="{{ old('email') }}"
+                               autocomplete="email"
                                placeholder=" " 
                                required
                                class="luxury-input w-full bg-transparent border-b-2 border-gray-700 focus:border-gold-400 text-white py-3 px-1 outline-none transition-all duration-300 tracking-wide text-sm placeholder-transparent">

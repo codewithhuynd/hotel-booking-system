@@ -2,15 +2,19 @@
 
 namespace App\Mail;
 
-use App\Enums\PaymentStatus;
 use App\Models\BookingCancellation;
+use App\Models\RefundTransaction;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
+/**
+ * UC12 bước 11: báo cho khách một lần hoàn tiền vừa được ghi nhận
+ * (số tiền, phương thức, mã giao dịch, thời gian) và số còn được hoàn (nếu hoàn nhiều lần).
+ */
 class RefundCompletedMail extends Mailable
 {
-    public function __construct(public BookingCancellation $cancellation) {}
+    public function __construct(public BookingCancellation $cancellation, public RefundTransaction $refund) {}
 
     public function envelope(): Envelope
     {
@@ -22,29 +26,23 @@ class RefundCompletedMail extends Mailable
     public function content(): Content
     {
         $booking = $this->cancellation->booking()->with(['user', 'room'])->first();
-        $refundAmount = 0;
-
-        // Số tiền hoàn = tổng các khoản khách đã chuyển (lúc gửi mail chúng vừa được đổi sang "Đã hoàn tiền").
-        $refundableStatuses = [...PaymentStatus::transferredValues(), PaymentStatus::Refunded->value];
-
-        foreach ($booking?->payments ?? [] as $payment) {
-            if (in_array($payment->status, $refundableStatuses, true)) {
-                $refundAmount += (float) $payment->deposit_amount;
-            }
-        }
+        $money = fn (float $value) => number_format($value, 0, ',', '.').' VND';
 
         return new Content(
             view: 'emails.refund-completed',
             with: [
-                'guestName' => $booking?->user?->full_name ?? 'Khách hàng',
+                'guestName' => $booking?->customerName() ?? 'Khách hàng',
                 'bookingCode' => $booking?->booking_code ?? '—',
                 'roomName' => $booking?->room?->room_name ?? 'Phòng',
-                'refundAmount' => number_format($refundAmount, 0, ',', '.').' VND',
-                'bankName' => $this->cancellation->bank_name ?? '—',
-                'bankAccountNumber' => $this->cancellation->bank_account_number ?? '—',
-                'bankAccountName' => $this->cancellation->bank_account_name ?? '—',
-                'transactionCode' => $this->cancellation->refund_transaction_code ?? '—',
-                'completedAt' => $this->cancellation->refund_completed_at?->format('d/m/Y H:i') ?? now()->format('d/m/Y H:i'),
+                'refundAmount' => $money((float) $this->refund->amount),
+                'methodLabel' => $this->refund->methodLabel(),
+                'isBanking' => filled($this->refund->bank_account_number),
+                'bankName' => $this->refund->bank_name ?? '—',
+                'bankAccountNumber' => $this->refund->bank_account_number ?? '—',
+                'bankAccountName' => $this->refund->bank_account_name ?? '—',
+                'transactionCode' => $this->refund->reference_code ?? $this->refund->refund_code,
+                'completedAt' => $this->refund->refunded_at->format('d/m/Y H:i'),
+                'remainingRefund' => $this->cancellation->remainingRefund() > 0 ? $money($this->cancellation->remainingRefund()) : null,
                 'hotelName' => config('app.name', 'Dolphins Hotel'),
             ],
         );

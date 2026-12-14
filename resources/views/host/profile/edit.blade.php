@@ -26,7 +26,7 @@
 <div class="hp-wrap">
 
     <h1 style="margin:0 0 6px;font-size:26px;color:#0f172a;">Hồ sơ của tôi</h1>
-    <p style="margin:0 0 24px;color:#64748b;">Cập nhật thông tin cá nhân và đổi mật khẩu tài khoản host.</p>
+    <p style="margin:0 0 24px;color:#64748b;">Cập nhật thông tin cá nhân và đổi mật khẩu tài khoản của bạn.</p>
 
     @if(session('success'))
         <div class="hp-alert ok">{{ session('success') }}</div>

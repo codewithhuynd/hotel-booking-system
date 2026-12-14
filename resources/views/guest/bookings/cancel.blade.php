@@ -154,20 +154,16 @@
         @enderror
 
         @php
-            $needsRefund = $booking->isDepositRefundableOnGuestCancel();
-            $freeDays = config('hotel.free_cancellation_days', 3);
+            // UC11 bước 4: số tiền hoàn / mất tính theo chính sách (QĐ07).
+            $settlement = $booking->cancellationSettlement(false);
+            $needsRefund = $settlement['refund'] > 0;
         @endphp
 
-        @if($booking->hasTransferredDeposit() && ! $needsRefund)
-            <div class="muted" style="border-left:4px solid #e11d48;color:#9f1239;">
-                Lưu ý: bạn đang huỷ trong vòng {{ $freeDays }} ngày trước ngày nhận phòng.
-                Theo chính sách của khách sạn, tiền cọc sẽ không được hoàn lại.
-            </div>
-        @endif
+        @include('partials.cancellation-settlement', ['booking' => $booking, 'settlement' => $settlement, 'byHotel' => false])
 
         @if($needsRefund)
             <div class="muted">
-                Bạn đã chuyển cọc. Vui lòng nhập thông tin tài khoản để nhận hoàn tiền.
+                Vui lòng nhập thông tin tài khoản để nhận lại {{ number_format($settlement['refund'], 0, ',', '.') }} VND.
             </div>
 
             <label for="bank_name">Ngân hàng nhận hoàn tiền</label>

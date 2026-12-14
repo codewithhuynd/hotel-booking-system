@@ -3,12 +3,17 @@
 namespace App\Services;
 
 use App\Enums\BookingStatus;
-use App\Enums\PaymentStatus;
 use App\Models\Booking;
-use App\Models\Payment;
+use App\Models\PaymentTransaction;
+use App\Models\RefundTransaction;
 use App\Models\Room;
 use Carbon\Carbon;
 
+/**
+ * Số liệu dashboard của chủ khách sạn.
+ *   - Doanh thu = tiền khách thực trả (sổ thu) - tiền đã hoàn (sổ hoàn), gom theo tháng.
+ *   - Công suất = số đêm có khách / (số phòng × số ngày trong kỳ).
+ */
 class StatisticsService
 {
     public function forPeriod(Carbon $start, Carbon $end): array
@@ -24,15 +29,28 @@ class StatisticsService
             $cursor->addMonth();
         }
 
-        $payments = Payment::query()
-            ->where('status', PaymentStatus::Paid->value)
-            ->whereBetween('paid_at', [$periodStart, $periodEnd])
-            ->get(['deposit_amount', 'paid_at']);
+        // Doanh thu lấy từ SỔ THU TIỀN (payment_transactions): mọi lần khách thực trả - cọc, tiền thu
+        // trong lúc lưu trú, dịch vụ phát sinh - theo thời điểm ghi nhận. Tính cả giao dịch đã bị hoàn
+        // (status "refunded") vì tiền hoàn được trừ riêng bên dưới theo thời điểm hoàn.
+        $collected = PaymentTransaction::query()
+            ->whereIn('status', [PaymentTransaction::STATUS_SUCCESS, PaymentTransaction::STATUS_REFUNDED])
+            ->whereBetween('recorded_at', [$periodStart, $periodEnd])
+            ->get(['amount', 'recorded_at']);
 
-        foreach ($payments as $payment) {
-            $key = Carbon::parse($payment->paid_at)->format('Y-m');
-            $monthlyRevenue[$key] += (float) $payment->deposit_amount;
+        foreach ($collected as $transaction) {
+            $monthlyRevenue[$transaction->recorded_at->format('Y-m')] += (float) $transaction->amount;
         }
+
+        // Tiền đã hoàn cho khách (UC12 - sổ hoàn tiền) trừ vào doanh thu của tháng hoàn.
+        $refunds = RefundTransaction::query()
+            ->whereBetween('refunded_at', [$periodStart, $periodEnd])
+            ->get(['amount', 'refunded_at']);
+
+        foreach ($refunds as $refund) {
+            $monthlyRevenue[$refund->refunded_at->format('Y-m')] -= (float) $refund->amount;
+        }
+
+        $refundTotal = (float) $refunds->sum('amount');
 
         $bookings = Booking::query()
             ->whereBetween('booked_at', [$periodStart, $periodEnd]);
@@ -69,12 +87,8 @@ class StatisticsService
             'totalRevenue' => array_sum($monthlyRevenue),
             'bookingCount' => (clone $bookings)->count(),
             'cancelledCount' => (clone $bookings)->where('status', BookingStatus::Cancelled->value)->count(),
-            'refundTotal' => (float) Payment::query()
-                ->where('payments.status', PaymentStatus::Refunded->value)
-                ->whereHas('booking.cancellation', fn ($query) => $query
-                    ->where('refund_completed', true)
-                    ->whereBetween('refund_completed_at', [$periodStart, $periodEnd]))
-                ->sum('payments.deposit_amount'),
+            'collectedTotal' => (float) $collected->sum('amount'),
+            'refundTotal' => $refundTotal,
             'monthlyRevenue' => $monthlyRevenue,
             'statusCounts' => $statusCounts,
             'occupancyRate' => $roomCount && $daysInPeriod
