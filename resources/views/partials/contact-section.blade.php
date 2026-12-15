@@ -116,7 +116,7 @@
                     @if ($mapUrl = $hotelSetting->mapEmbedUrl())
                         <iframe src="{{ $mapUrl }}" width="100%" height="100%" style="border:0;min-height:320px;" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
                     @else
-                        <p style="padding:24px;text-align:center;color:#94a3b8;">Khách sạn chưa cấu hình bản đồ.</p>
+                        <p style="padding:24px;text-align:center;color:#5A626E;">Khách sạn chưa cấu hình bản đồ.</p>
                     @endif
 
                 </div>
@@ -137,7 +137,7 @@
             </p>
 
             @if(session('success'))
-                <div style="margin-bottom: 14px; padding: 10px 12px; border-radius: 10px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 14px; font-weight: 500;">
+                <div style="margin-bottom: 14px; padding: 10px 12px; border-radius: 10px; background: #E3F1E7; color: #1F6B3A; border: 1px solid #CDE5D4; font-size: 14px; font-weight: 500;">
                     {{ session('success') }}
                 </div>
             @endif

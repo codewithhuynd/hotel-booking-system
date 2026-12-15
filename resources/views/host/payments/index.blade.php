@@ -6,11 +6,11 @@
 
 <style>
     .payments-container{
-        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        font-family: inherit;
         max-width: 1100px;
         margin: 0 auto;
         padding: 20px;
-        color: #1e293b;
+        color: #23272E;
     }
 
     .page-header{
@@ -26,11 +26,11 @@
         font-size:1.75rem;
         font-weight:800;
         margin:0;
-        color:#0f172a;
+        color:#1C3557;
     }
 
     .sub-text{
-        color:#64748b;
+        color:#5A626E;
         font-size:14px;
         margin-top:6px;
     }
@@ -38,21 +38,21 @@
     .card{
         background:white;
         border-radius:14px;
-        border:1px solid #e2e8f0;
-        box-shadow:0 10px 30px rgba(15,23,42,0.06);
+        border:1px solid #E3E2DC;
+        box-shadow:0 10px 30px rgba(28, 53, 87,0.06);
         padding:12px 16px;
         min-width:180px;
     }
 
     .card-title{
         font-size:12px;
-        color:#64748b;
+        color:#5A626E;
     }
 
     .card-value{
         font-size:22px;
         font-weight:800;
-        color:#0f172a;
+        color:#1C3557;
     }
 
     .alert{
@@ -64,26 +64,26 @@
     }
 
     .alert-success{
-        background:#dcfce7;
-        color:#166534;
+        background:#E3F1E7;
+        color:#1F6B3A;
     }
 
     .alert-error{
-        background:#fee2e2;
-        color:#991b1b;
+        background:#FBE7E5;
+        color:#8A2722;
     }
 
     .alert-info{
-        background:#eff6ff;
-        color:#1d4ed8;
+        background:#E4EAF2;
+        color:#142844;
     }
 
     .table-wrapper{
         background:white;
         border-radius:16px;
-        border:1px solid #e2e8f0;
+        border:1px solid #E3E2DC;
         overflow:hidden;
-        box-shadow:0 10px 30px rgba(15,23,42,0.06);
+        box-shadow:0 10px 30px rgba(28, 53, 87,0.06);
     }
 
     table{
@@ -93,7 +93,7 @@
     }
 
     thead th{
-        background:#1e293b; /* 🔵 xanh đậm giống trang trước */
+        background:#1C3557; /* 🔵 xanh đậm giống trang trước */
         color:white;
         font-size:13px;
         text-align:left;
@@ -103,15 +103,15 @@
 
     tbody td{
         padding:14px;
-        border-bottom:1px solid #f1f5f9;
-        color:#334155;
+        border-bottom:1px solid #F3F1EA;
+        color:#2C3139;
         font-size:14px;
         vertical-align:middle;
         word-break:break-word;
     }
 
     tbody tr:hover td{
-        background:#f8fafc;
+        background:#FBFAF6;
     }
 
     .badge{
@@ -120,26 +120,26 @@
         border-radius:999px;
         font-size:12px;
         font-weight:700;
-        background:#f1f5f9;
-        color:#475569;
+        background:#F3F1EA;
+        color:#3F4651;
         white-space:nowrap;
     }
 
     .code{
         font-family:monospace;
         font-weight:700;
-        color:#0f172a;
+        color:#1C3557;
     }
 
     .amount{
         font-weight:800;
-        color:#0f172a;
+        color:#1C3557;
     }
 
     .btn{
         display:inline-block;
         padding:8px 12px;
-        background:#2563eb;
+        background:#1C3557;
         color:white;
         border-radius:10px;
         font-weight:700;
@@ -251,7 +251,7 @@
                         {{ $payment->displayStatusLabel() }}
                     </td>
 
-                    <td style="color:#64748b;">
+                    <td style="color:#5A626E;">
                         {{ $payment->deposit_deadline?->format('d/m/Y H:i') ?? '—' }}
                     </td>
 
@@ -266,7 +266,7 @@
                 @empty
 
                 <tr>
-                    <td colspan="9" style="text-align:center;padding:40px;color:#94a3b8;">
+                    <td colspan="9" style="text-align:center;padding:40px;color:#5A626E;">
                         Không có dữ liệu thanh toán.
                     </td>
                 </tr>

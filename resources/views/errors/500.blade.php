@@ -8,5 +8,4 @@
 @section('actions')
     {{-- UC08-A6: cho phép người dùng thử lại ngay. --}}
     <a href="javascript:location.reload()" class="primary">Thử lại</a>
-    <a href="{{ url('/') }}">Về trang chủ</a>
 @endsection

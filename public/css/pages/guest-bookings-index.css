@@ -7,15 +7,11 @@
 }
 
 body {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: var(--ds-font-body);
 
-    background:
-        radial-gradient(circle at top,
-            rgba(59, 130, 246, 0.12),
-            transparent 30%),
-        #020617;
+    background: var(--ds-bg);
 
-    color: white;
+    color: var(--ds-text);
 
     min-height: 100vh;
 
@@ -28,17 +24,17 @@ a {
 }
 
 .font-serif-luxury {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--ds-font-heading);
 }
 
 .luxury-card {
     background:
         linear-gradient(145deg,
-            rgba(255, 255, 255, 0.08),
-            rgba(255, 255, 255, 0.03));
+            rgba(255, 255, 255, 1),
+            rgba(255, 255, 255, 1));
 
     border:
-        1px solid rgba(255, 255, 255, 0.08);
+        1px solid rgba(28, 53, 87, 0.12);
 
     backdrop-filter: blur(18px);
 
@@ -50,30 +46,30 @@ a {
         translateY(-4px);
 
     border-color:
-        rgba(16, 185, 129, 0.35);
+        rgba(28, 53, 87, 0.35);
 
     box-shadow:
-        0 20px 40px rgba(0, 0, 0, 0.28);
+        0 20px 40px rgba(28, 53, 87, 0.12);
 }
 
 .glass-input {
     background:
-        rgba(15, 23, 42, 0.6) !important;
+        rgba(255, 255, 255, 1) !important;
 
     border:
-        1px solid rgba(255, 255, 255, 0.08) !important;
+        1px solid rgba(28, 53, 87, 0.12) !important;
 
-    color: white !important;
+    color: var(--ds-text) !important;
 }
 
 .glass-input:focus {
     outline: none;
 
     border-color:
-        rgba(16, 185, 129, 0.4) !important;
+        rgba(28, 53, 87, 0.35) !important;
 
     box-shadow:
-        0 0 18px rgba(16, 185, 129, 0.18);
+        0 0 18px rgba(28, 53, 87, 0.18);
 }
 
 .field-error {
@@ -98,14 +94,14 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 1);
     border-radius: 999px;
 }
 
 @media (max-width:768px) {
 
     body {
-        padding-top: 220px;
+        padding-top: 96px;
     }
 }
 

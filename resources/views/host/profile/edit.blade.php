@@ -5,28 +5,28 @@
 @section('content')
 
 <style>
-    .hp-wrap { font-family: 'Segoe UI', sans-serif; max-width: 1100px; }
+    .hp-wrap { font-family: inherit; max-width: 1100px; }
     .hp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
-    .hp-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 28px; }
-    .hp-card h2 { margin: 0 0 6px; font-size: 18px; color: #0f172a; }
-    .hp-card p.hp-sub { margin: 0 0 22px; font-size: 13px; color: #64748b; line-height: 1.6; }
+    .hp-card { background: #fff; border: 1px solid #E3E2DC; border-radius: 20px; padding: 28px; }
+    .hp-card h2 { margin: 0 0 6px; font-size: 18px; color: #1C3557; }
+    .hp-card p.hp-sub { margin: 0 0 22px; font-size: 13px; color: #5A626E; line-height: 1.6; }
     .hp-field { margin-bottom: 18px; }
-    .hp-field label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 1px; }
-    .hp-field input { width: 100%; padding: 13px 16px; border-radius: 14px; border: 1px solid #dbe2ea; background: #f8fafc; font-size: 15px; color: #0f172a; outline: none; box-sizing: border-box; transition: .2s; }
-    .hp-field input:focus { border-color: #22c55e; background: #fff; box-shadow: 0 0 0 4px rgba(34, 197, 94, .12); }
-    .hp-field input[readonly] { color: #64748b; cursor: not-allowed; }
-    .hp-error { margin-top: 6px; font-size: 13px; color: #dc2626; }
-    .hp-btn { border: none; border-radius: 14px; padding: 13px 22px; font-size: 14px; font-weight: 700; cursor: pointer; color: #fff; background: #16a34a; }
-    .hp-btn.dark { background: #1e293b; }
+    .hp-field label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: #2C3139; text-transform: uppercase; letter-spacing: 1px; }
+    .hp-field input { width: 100%; padding: 13px 16px; border-radius: 14px; border: 1px solid #E3E2DC; background: #FBFAF6; font-size: 15px; color: #1C3557; outline: none; box-sizing: border-box; transition: .2s; }
+    .hp-field input:focus { border-color: #1C3557; background: #fff; box-shadow: 0 0 0 4px rgba(28, 53, 87, .12); }
+    .hp-field input[readonly] { color: #5A626E; cursor: not-allowed; }
+    .hp-error { margin-top: 6px; font-size: 13px; color: #A3302A; }
+    .hp-btn { border: none; border-radius: 14px; padding: 13px 22px; font-size: 14px; font-weight: 700; cursor: pointer; color: #fff; background: #1C3557; }
+    .hp-btn.dark { background:#1C3557; }
     .hp-alert { padding: 14px 16px; border-radius: 10px; margin-bottom: 20px; font-weight: 600; }
-    .hp-alert.ok { background: #f0fdf4; border-left: 4px solid #16a34a; color: #166534; }
-    .hp-alert.err { background: #fef2f2; border-left: 4px solid #dc2626; color: #991b1b; }
+    .hp-alert.ok { background: #EEF6F0; border-left: 4px solid #1F6B3A; color: #1F6B3A; }
+    .hp-alert.err { background: #FBF0EE; border-left: 4px solid #A3302A; color: #8A2722; }
 </style>
 
 <div class="hp-wrap">
 
-    <h1 style="margin:0 0 6px;font-size:26px;color:#0f172a;">Hồ sơ của tôi</h1>
-    <p style="margin:0 0 24px;color:#64748b;">Cập nhật thông tin cá nhân và đổi mật khẩu tài khoản của bạn.</p>
+    <h1 style="margin:0 0 6px;font-size:26px;color:#1C3557;">Hồ sơ của tôi</h1>
+    <p style="margin:0 0 24px;color:#5A626E;">Cập nhật thông tin cá nhân và đổi mật khẩu tài khoản của bạn.</p>
 
     @if(session('success'))
         <div class="hp-alert ok">{{ session('success') }}</div>

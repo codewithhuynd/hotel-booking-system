@@ -27,7 +27,7 @@
         @endif
         <div class="summary-row"><span>Số tiền khách trả</span><span class="summary-total">{{ number_format($amount, 0, ',', '.') }} VND</span></div>
         <div class="summary-row"><span>Đã trả trước đó</span><strong>{{ number_format($paid, 0, ',', '.') }} VND</strong></div>
-        <div class="summary-row"><span>Còn lại sau giao dịch này</span><strong style="color:{{ $remainingAfter > 0 ? '#b91c1c' : '#15803d' }};">{{ number_format($remainingAfter, 0, ',', '.') }} VND</strong></div>
+        <div class="summary-row"><span>Còn lại sau giao dịch này</span><strong style="color:{{ $remainingAfter > 0 ? '#8A2722' : '#1F6B3A' }};">{{ number_format($remainingAfter, 0, ',', '.') }} VND</strong></div>
         @if ($remainingAfter > 0)
             {{-- A7: thanh toán một phần --}}
             <div class="alert alert-warning" style="margin:12px 0 0;">Khách thanh toán <strong>một phần</strong>; hệ thống sẽ ghi nhận số đã trả và cập nhật số còn lại.</div>

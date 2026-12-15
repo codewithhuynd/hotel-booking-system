@@ -7,11 +7,11 @@
 <style>
     /* Tổng thể & Typography */
     .payment-container {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        font-family: inherit;
         max-width: 1200px;
         margin: 0 auto;
         padding: 20px;
-        color: #1e293b;
+        color: #23272E;
     }
 
     .page-header {
@@ -24,13 +24,13 @@
     .page-header h1 {
         font-size: 1.75rem;
         font-weight: 700;
-        color: #0f172a;
+        color: #1C3557;
         margin: 0;
     }
 
     .btn-create {
         padding: 10px 18px;
-        background: #16a34a;
+        background: #1C3557;
         color: white !important;
         text-decoration: none;
         border-radius: 8px;
@@ -42,7 +42,7 @@
     }
 
     .btn-create:hover {
-        background: #15803d;
+        background: #142844;
     }
 
     .table-responsive {
@@ -50,7 +50,7 @@
         overflow-x: auto;
         background: white;
         border-radius: 12px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E3E2DC;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
 
@@ -62,7 +62,7 @@
     }
 
     .admin-table th {
-        background: #1e293b;
+        background:#1C3557;
         color: white;
         padding: 14px 16px;
         font-weight: 600;
@@ -73,18 +73,18 @@
 
     .admin-table td {
         padding: 16px;
-        border-bottom: 1px solid #f1f5f9;
-        color: #334155;
+        border-bottom: 1px solid #F3F1EA;
+        color: #2C3139;
         vertical-align: middle;
     }
 
     .admin-table tr:hover td {
-        background-color: #f8fafc;
+        background-color: #FBFAF6;
     }
 
-    .col-id { width: 70px; font-weight: 600; color: #64748b !important; }
-    .col-name { font-weight: 600; color: #0f172a !important; }
-    .col-type { font-weight: 500; color: #475569; }
+    .col-id { width: 70px; font-weight: 600; color: #5A626E !important; }
+    .col-name { font-weight: 600; color: #1C3557 !important; }
+    .col-type { font-weight: 500; color: #3F4651; }
     .col-qr { width: 120px; text-align: center; }
     .col-status { width: 130px; }
     .col-actions { width: 160px; white-space: nowrap; }
@@ -94,15 +94,15 @@
         height: 70px;
         object-fit: cover;
         border-radius: 6px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E3E2DC;
         display: block;
         margin: 0 auto;
-        background: #f8fafc;
+        background: #FBFAF6;
     }
 
     .no-qr {
         font-size: 0.85rem;
-        color: #94a3b8;
+        color: #5A626E;
         font-style: italic;
     }
 
@@ -115,13 +115,13 @@
     }
 
     .badge-active {
-        background: #dcfce7;
-        color: #15803d;
+        background: #E3F1E7;
+        color: #1F6B3A;
     }
 
     .badge-inactive {
-        background: #fee2e2;
-        color: #b91c1c;
+        background: #FBE7E5;
+        color: #8A2722;
     }
 
     .action-group {
@@ -132,7 +132,7 @@
 
     .btn-edit {
         padding: 6px 14px;
-        background: #2563eb;
+        background: #1C3557;
         color: white !important;
         text-decoration: none;
         border-radius: 6px;
@@ -141,12 +141,12 @@
     }
 
     .btn-edit:hover {
-        background: #1d4ed8;
+        background: #142844;
     }
 
     .btn-delete {
         padding: 6px 14px;
-        background: #dc2626;
+        background: #A3302A;
         color: white;
         border: none;
         border-radius: 6px;
@@ -156,7 +156,7 @@
     }
 
     .btn-delete:hover {
-        background: #b91c1c;
+        background: #8A2722;
     }
 </style>
 

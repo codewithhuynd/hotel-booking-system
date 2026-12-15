@@ -22,7 +22,7 @@
 
 <div class="staff-page">
     <h1>Phòng {{ $room->room_code }} · {{ $room->room_name }}</h1>
-    <p class="subtitle"><a href="{{ route('host.room-status.index') }}" style="color:#4f46e5;">← Danh sách trạng thái phòng</a></p>
+    <p class="subtitle"><a href="{{ route('host.room-status.index') }}" style="color:#1C3557;">← Danh sách trạng thái phòng</a></p>
 
     @if (session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
@@ -61,7 +61,7 @@
         @if ($currentStay)
             <div class="alert alert-info" style="margin-bottom:10px;">
                 Đang có khách lưu trú: <strong>{{ $currentStay->customerName() }}</strong>
-                (<a href="{{ route('host.bookings.show', $currentStay) }}" style="color:#4f46e5;">{{ $currentStay->booking_code }}</a>),
+                (<a href="{{ route('host.bookings.show', $currentStay) }}" style="color:#1C3557;">{{ $currentStay->booking_code }}</a>),
                 trả phòng {{ $currentStay->check_out_date->format('d/m/Y') }}.
             </div>
         @endif
@@ -75,7 +75,7 @@
                     <tbody>
                         @foreach ($upcoming as $booking)
                             <tr>
-                                <td><a href="{{ route('host.bookings.show', $booking) }}" style="color:#4f46e5;font-weight:700;">{{ $booking->booking_code }}</a></td>
+                                <td><a href="{{ route('host.bookings.show', $booking) }}" style="color:#1C3557;font-weight:700;">{{ $booking->booking_code }}</a></td>
                                 <td>{{ $booking->customerName() }}</td>
                                 <td>{{ $booking->check_in_date->format('d/m/Y') }}</td>
                                 <td>{{ $booking->check_out_date->format('d/m/Y') }}</td>
@@ -105,7 +105,7 @@
                         <span class="muted">(trạng thái hiện tại)</span>
                     @elseif ($option['problem'])
                         {{-- A3 / A4 / QĐ07: cảnh báo trước, không cho chọn --}}
-                        <div class="muted" style="color:#b45309;">{{ $option['problem'] }}</div>
+                        <div class="muted" style="color:#7A5A12;">{{ $option['problem'] }}</div>
                     @endif
                 </span>
             </label>

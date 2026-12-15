@@ -5,7 +5,7 @@
 @section('content')
 
 <div style="
-    font-family:'Segoe UI', sans-serif;
+    font-family: inherit;
 ">
 
     <!-- HEADER -->
@@ -24,7 +24,7 @@
                 font-size:12px;
                 text-transform:uppercase;
                 letter-spacing:2px;
-                color:#16a34a;
+                color:#1F6B3A;
                 font-weight:700;
                 margin-bottom:6px;
             ">
@@ -34,7 +34,7 @@
             <h1 style="
                 font-size:36px;
                 font-weight:800;
-                color:#0f172a;
+                color:#1C3557;
                 line-height:1.2;
             ">
                 Chi tiết người dùng
@@ -50,13 +50,13 @@
                 padding:14px 18px;
                 border-radius:16px;
                 background:white;
-                border:1px solid #e2e8f0;
-                color:#334155;
+                border:1px solid #E3E2DC;
+                color:#2C3139;
                 text-decoration:none;
                 font-size:14px;
                 font-weight:700;
                 transition:0.25s ease;
-                box-shadow:0 8px 20px rgba(15,23,42,0.05);
+                box-shadow:0 8px 20px rgba(28, 53, 87,0.05);
             "
             onmouseover="this.style.transform='translateY(-2px)'"
             onmouseout="this.style.transform='translateY(0)'">
@@ -72,16 +72,16 @@
         background:white;
         border-radius:30px;
         overflow:hidden;
-        border:1px solid #e2e8f0;
-        box-shadow:0 20px 45px rgba(15,23,42,0.06);
+        border:1px solid #E3E2DC;
+        box-shadow:0 20px 45px rgba(28, 53, 87,0.06);
         margin-bottom:30px;
     ">
 
         <!-- TOP -->
         <div style="
             padding:32px;
-            border-bottom:1px solid #f1f5f9;
-            background:linear-gradient(to right,#ffffff,#f8fafc);
+            border-bottom:1px solid #F3F1EA;
+            background:linear-gradient(to right,#ffffff,#FBFAF6);
         ">
 
             <div style="
@@ -95,14 +95,14 @@
                     width:80px;
                     height:80px;
                     border-radius:24px;
-                    background:linear-gradient(135deg,#16a34a,#22c55e);
+                    background:linear-gradient(135deg,#1C3557,#1C3557);
                     color:white;
                     display:flex;
                     align-items:center;
                     justify-content:center;
                     font-size:32px;
                     font-weight:800;
-                    box-shadow:0 18px 35px rgba(34,197,94,0.2);
+                    box-shadow:0 18px 35px rgba(28, 53, 87,0.2);
                 ">
                     {{ strtoupper(substr($user->full_name, 0, 1)) }}
                 </div>
@@ -112,14 +112,14 @@
                     <h2 style="
                         font-size:30px;
                         font-weight:800;
-                        color:#0f172a;
+                        color:#1C3557;
                         margin-bottom:6px;
                     ">
                         {{ $user->full_name }}
                     </h2>
 
                     <p style="
-                        color:#64748b;
+                        color:#5A626E;
                         font-size:15px;
                         margin-bottom:10px;
                     ">
@@ -128,17 +128,17 @@
 
                     @php
                         $roleText = 'Khách hàng';
-                        $roleBg = '#dcfce7';
-                        $roleColor = '#166534';
+                        $roleBg = '#E3F1E7';
+                        $roleColor = '#1F6B3A';
 
                         if($user->isHost()) {
                             $roleText = 'Quản trị viên';
-                            $roleBg = '#dbeafe';
-                            $roleColor = '#1d4ed8';
+                            $roleBg = '#E4EAF2';
+                            $roleColor = '#142844';
                         } elseif ($user->isReceptionist()) {
                             $roleText = 'Lễ tân';
-                            $roleBg = '#fef3c7';
-                            $roleColor = '#b45309';
+                            $roleBg = '#FBF0D9';
+                            $roleColor = '#7A5A12';
                         }
                     @endphp
 
@@ -186,24 +186,24 @@
                 <div style="
                     padding:24px;
                     border-radius:22px;
-                    background:#f8fafc;
-                    border:1px solid #e2e8f0;
+                    background:#FBFAF6;
+                    border:1px solid #E3E2DC;
                 ">
 
                     <p style="
                         font-size:12px;
                         text-transform:uppercase;
                         letter-spacing:1px;
-                        color:#64748b;
+                        color:#5A626E;
                         font-weight:700;
                         margin-bottom:10px;
                     ">
-                        👤 Họ và tên
+                        <i class="fa-solid fa-user" aria-hidden="true"></i> Họ và tên
                     </p>
 
                     <h3 style="
                         font-size:18px;
-                        color:#0f172a;
+                        color:#1C3557;
                         font-weight:700;
                     ">
                         {{ $user->full_name }}
@@ -215,24 +215,24 @@
                 <div style="
                     padding:24px;
                     border-radius:22px;
-                    background:#f8fafc;
-                    border:1px solid #e2e8f0;
+                    background:#FBFAF6;
+                    border:1px solid #E3E2DC;
                 ">
 
                     <p style="
                         font-size:12px;
                         text-transform:uppercase;
                         letter-spacing:1px;
-                        color:#64748b;
+                        color:#5A626E;
                         font-weight:700;
                         margin-bottom:10px;
                     ">
-                        📧 Địa chỉ email
+                        <i class="fa-solid fa-envelope" aria-hidden="true"></i> Địa chỉ email
                     </p>
 
                     <h3 style="
                         font-size:18px;
-                        color:#0f172a;
+                        color:#1C3557;
                         font-weight:700;
                         word-break:break-word;
                     ">
@@ -245,24 +245,24 @@
                 <div style="
                     padding:24px;
                     border-radius:22px;
-                    background:#f8fafc;
-                    border:1px solid #e2e8f0;
+                    background:#FBFAF6;
+                    border:1px solid #E3E2DC;
                 ">
 
                     <p style="
                         font-size:12px;
                         text-transform:uppercase;
                         letter-spacing:1px;
-                        color:#64748b;
+                        color:#5A626E;
                         font-weight:700;
                         margin-bottom:10px;
                     ">
-                        📞 Số điện thoại
+                        <i class="fa-solid fa-phone" aria-hidden="true"></i> Số điện thoại
                     </p>
 
                     <h3 style="
                         font-size:18px;
-                        color:#0f172a;
+                        color:#1C3557;
                         font-weight:700;
                     ">
                         {{ $user->phone ?: 'Chưa cập nhật' }}
@@ -291,14 +291,14 @@
             <h2 style="
                 font-size:28px;
                 font-weight:800;
-                color:#0f172a;
+                color:#1C3557;
                 margin-bottom:4px;
             ">
                 Lịch sử đặt phòng
             </h2>
 
             <p style="
-                color:#64748b;
+                color:#5A626E;
                 font-size:14px;
             ">
                 Theo dõi toàn bộ đơn đặt phòng của người dùng này.
@@ -308,15 +308,15 @@
 
         <div style="
             background:white;
-            border:1px solid #e2e8f0;
+            border:1px solid #E3E2DC;
             padding:14px 18px;
             border-radius:18px;
-            box-shadow:0 8px 20px rgba(15,23,42,0.05);
+            box-shadow:0 8px 20px rgba(28, 53, 87,0.05);
         ">
 
             <p style="
                 font-size:12px;
-                color:#64748b;
+                color:#5A626E;
                 margin-bottom:4px;
             ">
                 Tổng đơn đặt phòng
@@ -325,7 +325,7 @@
             <h3 style="
                 font-size:24px;
                 font-weight:800;
-                color:#0f172a;
+                color:#1C3557;
             ">
                 {{ $bookings->count() }}
             </h3>
@@ -339,24 +339,24 @@
     <!-- EMPTY -->
     <div style="
         background:white;
-        border:2px dashed #cbd5e1;
+        border:2px dashed #CFCDC4;
         border-radius:30px;
         padding:60px 30px;
         text-align:center;
-        color:#64748b;
+        color:#5A626E;
     ">
 
         <div style="
             font-size:56px;
             margin-bottom:18px;
         ">
-            🏨
+            <i class="fa-solid fa-hotel" aria-hidden="true"></i>
         </div>
 
         <h3 style="
             font-size:24px;
             font-weight:800;
-            color:#0f172a;
+            color:#1C3557;
             margin-bottom:10px;
         ">
             Chưa có đơn đặt phòng
@@ -380,8 +380,8 @@
         background:white;
         border-radius:30px;
         overflow:hidden;
-        border:1px solid #e2e8f0;
-        box-shadow:0 20px 45px rgba(15,23,42,0.06);
+        border:1px solid #E3E2DC;
+        box-shadow:0 20px 45px rgba(28, 53, 87,0.06);
     ">
 
         <div style="overflow-x:auto;">
@@ -395,35 +395,35 @@
                 <thead>
 
                     <tr style="
-                        background:#f8fafc;
-                        border-bottom:1px solid #e2e8f0;
+                        background:#FBFAF6;
+                        border-bottom:1px solid #E3E2DC;
                     ">
 
-                        <th style="padding:18px 22px; text-align:left; font-size:13px; color:#64748b; font-weight:700;">
+                        <th style="padding:18px 22px; text-align:left; font-size:13px; color:#5A626E; font-weight:700;">
                             ID
                         </th>
 
-                        <th style="padding:18px 22px; text-align:left; font-size:13px; color:#64748b; font-weight:700;">
+                        <th style="padding:18px 22px; text-align:left; font-size:13px; color:#5A626E; font-weight:700;">
                             Phòng
                         </th>
 
-                        <th style="padding:18px 22px; text-align:left; font-size:13px; color:#64748b; font-weight:700;">
+                        <th style="padding:18px 22px; text-align:left; font-size:13px; color:#5A626E; font-weight:700;">
                             Ngày nhận phòng
                         </th>
 
-                        <th style="padding:18px 22px; text-align:left; font-size:13px; color:#64748b; font-weight:700;">
+                        <th style="padding:18px 22px; text-align:left; font-size:13px; color:#5A626E; font-weight:700;">
                             Ngày trả phòng
                         </th>
 
-                        <th style="padding:18px 22px; text-align:left; font-size:13px; color:#64748b; font-weight:700;">
+                        <th style="padding:18px 22px; text-align:left; font-size:13px; color:#5A626E; font-weight:700;">
                             Trạng thái
                         </th>
 
-                        <th style="padding:18px 22px; text-align:left; font-size:13px; color:#64748b; font-weight:700;">
+                        <th style="padding:18px 22px; text-align:left; font-size:13px; color:#5A626E; font-weight:700;">
                             Tổng tiền
                         </th>
 
-                        <th style="padding:18px 22px; text-align:left; font-size:13px; color:#64748b; font-weight:700;">
+                        <th style="padding:18px 22px; text-align:left; font-size:13px; color:#5A626E; font-weight:700;">
                             Thời gian đặt
                         </th>
 
@@ -438,52 +438,52 @@
                     @php
 
                     $statusText = 'Chờ xác nhận';
-                    $statusBg = '#fef3c7';
-                    $statusColor = '#92400e';
+                    $statusBg = '#FBF0D9';
+                    $statusColor = '#7A5A12';
 
                     if($booking->status === 'confirmed') {
                         $statusText = 'Đã xác nhận';
-                        $statusBg = '#dcfce7';
-                        $statusColor = '#166534';
+                        $statusBg = '#E3F1E7';
+                        $statusColor = '#1F6B3A';
                     }
 
                     if($booking->status === 'checked_in') {
                         $statusText = 'Đã nhận phòng';
-                        $statusBg = '#dbeafe';
-                        $statusColor = '#1d4ed8';
+                        $statusBg = '#E4EAF2';
+                        $statusColor = '#142844';
                     }
 
                     if($booking->status === 'checked_out') {
                         $statusText = 'Đã trả phòng';
-                        $statusBg = '#ede9fe';
-                        $statusColor = '#6d28d9';
+                        $statusBg = '#F5EEDF';
+                        $statusColor = '#856830';
                     }
 
                     if($booking->status === 'completed') {
                         $statusText = 'Hoàn thành';
-                        $statusBg = '#dcfce7';
-                        $statusColor = '#166534';
+                        $statusBg = '#E3F1E7';
+                        $statusColor = '#1F6B3A';
                     }
 
                     if($booking->status === 'cancelled') {
                         $statusText = 'Đã hủy';
-                        $statusBg = '#fee2e2';
-                        $statusColor = '#b91c1c';
+                        $statusBg = '#FBE7E5';
+                        $statusColor = '#8A2722';
                     }
 
                     @endphp
 
                     <tr style="
-                        border-bottom:1px solid #f1f5f9;
+                        border-bottom:1px solid #F3F1EA;
                         transition:0.25s ease;
                     "
-                    onmouseover="this.style.background='#f8fafc'"
+                    onmouseover="this.style.background='#FBFAF6'"
                     onmouseout="this.style.background='white'">
 
                         <!-- ID -->
                         <td style="
                             padding:22px;
-                            color:#64748b;
+                            color:#5A626E;
                             font-weight:700;
                         ">
                             #{{ $booking->id }}
@@ -493,27 +493,27 @@
                         <td style="
                             padding:22px;
                             font-weight:700;
-                            color:#0f172a;
+                            color:#1C3557;
                         ">
-                            🛏 {{ $booking->room->room_name ?? 'Không có dữ liệu' }}
+                            <i class="fa-solid fa-bed" aria-hidden="true"></i> {{ $booking->room->room_name ?? 'Không có dữ liệu' }}
                         </td>
 
                         <!-- CHECKIN -->
                         <td style="
                             padding:22px;
-                            color:#334155;
+                            color:#2C3139;
                             font-weight:500;
                         ">
-                            {{ $booking->check_in_date }}
+                            {{ $booking->check_in_date?->format('d/m/Y') }}
                         </td>
 
                         <!-- CHECKOUT -->
                         <td style="
                             padding:22px;
-                            color:#334155;
+                            color:#2C3139;
                             font-weight:500;
                         ">
-                            {{ $booking->check_out_date }}
+                            {{ $booking->check_out_date?->format('d/m/Y') }}
                         </td>
 
                         <!-- STATUS -->
@@ -547,7 +547,7 @@
                         <!-- TOTAL -->
                         <td style="
                             padding:22px;
-                            color:#16a34a;
+                            color:#1F6B3A;
                             font-weight:800;
                             font-size:15px;
                         ">
@@ -557,11 +557,11 @@
                         <!-- BOOKED -->
                         <td style="
                             padding:22px;
-                            color:#64748b;
+                            color:#5A626E;
                             font-size:13px;
                             font-weight:500;
                         ">
-                            {{ $booking->booked_at }}
+                            {{ $booking->booked_at?->format('d/m/Y H:i') }}
                         </td>
 
                     </tr>

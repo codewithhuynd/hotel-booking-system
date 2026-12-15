@@ -53,17 +53,17 @@
                         Resort bạn đã chọn
                     </div>
 
-                    <h2 class="font-serif-luxury text-4xl text-slate-900 font-bold mb-3">
+                    <h2 class="font-serif-luxury text-4xl text-charcoal font-bold mb-3">
                         {{ $room->room_name }}
                     </h2>
 
                     <div class="flex flex-wrap gap-2 mb-6">
 
-                        <div class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
+                        <div class="px-3 py-2 rounded-xl bg-sand text-slate-700 text-xs font-bold">
                             Mã: {{ $room->room_code }}
                         </div>
 
-                        <div class="px-3 py-2 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-bold">
+                        <div class="px-3 py-2 rounded-xl bg-ok-soft text-ok text-xs font-bold">
                             {{ $room->capacity }} khách
                         </div>
 
@@ -73,11 +73,11 @@
 
                         <div class="meta-box">
 
-                            <span class="text-slate-500 text-sm">
+                            <span class="text-muted text-sm">
                                 Trạng thái
                             </span>
 
-                            <strong class="text-emerald-600">
+                            <strong class="text-ok">
                                 {{ \App\Enums\RoomStatus::tryFrom($room->status)?->label() }}
                             </strong>
 
@@ -85,7 +85,7 @@
 
                         <div class="meta-box">
 
-                            <span class="text-slate-500 text-sm">
+                            <span class="text-muted text-sm">
                                 Loại phòng
                             </span>
 
@@ -99,7 +99,7 @@
 
                     <div class="estimate-box">
 
-                        <p class="text-xs uppercase tracking-[0.2em] text-slate-400 font-bold mb-3">
+                        <p class="text-xs uppercase tracking-[0.2em] text-muted font-bold mb-3">
                             Ước tính chi phí
                         </p>
 
@@ -108,7 +108,7 @@
                             <div>
 
                                 <p id="estimator-nights"
-                                    class="text-sm text-slate-500 font-medium">
+                                    class="text-sm text-muted font-medium">
                                     Chưa chọn ngày
                                 </p>
 
@@ -124,7 +124,7 @@
                         </div>
 
                         {{-- QĐ06: tiền cọc theo tỷ lệ khách sạn cấu hình --}}
-                        <p class="mt-3 text-sm text-slate-500">
+                        <p class="mt-3 text-sm text-muted">
                             Tiền cọc ({{ rtrim(rtrim(number_format($depositPercent, 2), '0'), '.') }}%):
                             <strong id="estimator-deposit" class="text-slate-800">0 VND</strong>
                         </p>
@@ -149,7 +149,7 @@
                 </div>
 
                 <h1 class="font-serif-luxury form-title">
-                    Booking Form
+                    Thông tin đặt phòng
                 </h1>
 
                 {{-- A4, A5, A7: lỗi về phòng / hệ thống (không gắn với ô nhập nào) --}}
@@ -164,7 +164,7 @@
 
                 @if($errors->any() && ! $errors->has('room'))
 
-                <div class="mb-6 rounded-3xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-800">
+                <div class="mb-6 rounded-3xl border border-gold bg-wait-soft p-4 text-sm text-wait">
                     <i class="fa-solid fa-circle-info mr-2"></i>
                     Vui lòng kiểm tra lại các thông tin bắt buộc bên dưới.
                 </div>
@@ -193,7 +193,7 @@
                                 required>
 
                             @error('check_in_date')
-                            <p class="mt-2 text-sm text-red-500 flex items-center gap-1">
+                            <p class="mt-2 text-sm text-red-600 flex items-center gap-1">
                                 <i class="fa-solid fa-circle-exclamation"></i>
                                 {{ $message }}
                             </p>
@@ -215,7 +215,7 @@
                                 required>
 
                             @error('check_out_date')
-                            <p class="mt-2 text-sm text-red-500 flex items-center gap-1">
+                            <p class="mt-2 text-sm text-red-600 flex items-center gap-1">
                                 <i class="fa-solid fa-circle-exclamation"></i>
                                 {{ $message }}
                             </p>
@@ -243,7 +243,7 @@
                                 required>
 
                             @error('guest_count')
-                            <p class="mt-2 text-sm text-red-500 flex items-center gap-1">
+                            <p class="mt-2 text-sm text-red-600 flex items-center gap-1">
                                 <i class="fa-solid fa-circle-exclamation"></i>
                                 {{ $message }}
                             </p>
@@ -264,7 +264,7 @@
                                 required>
 
                             @error('contact_name')
-                            <p class="mt-2 text-sm text-red-500 flex items-center gap-1">
+                            <p class="mt-2 text-sm text-red-600 flex items-center gap-1">
                                 <i class="fa-solid fa-circle-exclamation"></i>
                                 {{ $message }}
                             </p>
@@ -290,7 +290,7 @@
                                 required>
 
                             @error('contact_phone')
-                            <p class="mt-2 text-sm text-red-500 flex items-center gap-1">
+                            <p class="mt-2 text-sm text-red-600 flex items-center gap-1">
                                 <i class="fa-solid fa-circle-exclamation"></i>
                                 {{ $message }}
                             </p>
@@ -310,7 +310,7 @@
                                 class="glass-input @error('contact_email') border-red-500 ring-1 ring-red-200 @enderror">
 
                             @error('contact_email')
-                            <p class="mt-2 text-sm text-red-500 flex items-center gap-1">
+                            <p class="mt-2 text-sm text-red-600 flex items-center gap-1">
                                 <i class="fa-solid fa-circle-exclamation"></i>
                                 {{ $message }}
                             </p>
@@ -331,7 +331,7 @@
                             placeholder="Yêu cầu đặc biệt, giờ check-in, giường phụ...">{{ old('note') }}</textarea>
 
                         @error('note')
-                        <p class="mt-2 text-sm text-red-500 flex items-center gap-1">
+                        <p class="mt-2 text-sm text-red-600 flex items-center gap-1">
                             <i class="fa-solid fa-circle-exclamation"></i>
                             {{ $message }}
                         </p>
@@ -339,10 +339,10 @@
 
                     </div>
 
-                    <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row gap-4 justify-between">
+                    <div class="pt-4 border-t border-line flex flex-col sm:flex-row gap-4 justify-between">
 
                         <a href="{{ route('rooms.show', $room) }}"
-                            class="h-[58px] px-8 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center gap-2 font-semibold text-slate-700 transition">
+                            class="h-[58px] px-8 rounded-2xl border border-line bg-white hover:bg-ivory flex items-center justify-center gap-2 font-semibold text-slate-700 transition">
 
                             <i class="fa-solid fa-arrow-left"></i>
 
@@ -412,7 +412,7 @@
                 const total = nights * roomPrice;
 
                 estimatorNights.innerHTML =
-                    `<span class="text-emerald-600 font-bold">${nights} đêm</span> nghỉ dưỡng`;
+                    `<span class="text-ok font-bold">${nights} đêm</span> nghỉ dưỡng`;
 
                 estimatorTotal.innerText =
                     formatCurrency(total);

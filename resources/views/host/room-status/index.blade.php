@@ -27,7 +27,7 @@
     {{-- QĐ01 / QĐ02: số phòng theo từng trạng thái, bấm để lọc --}}
     <div class="stats" style="margin-bottom:16px;">
         @foreach (\App\Enums\RoomStatus::cases() as $status)
-            <a href="{{ route('host.room-status.index', ['status' => $status->value]) }}" class="stat" style="text-decoration:none;color:inherit;{{ request('status') === $status->value ? 'outline:2px solid #4f46e5;' : '' }}">
+            <a href="{{ route('host.room-status.index', ['status' => $status->value]) }}" class="stat" style="text-decoration:none;color:inherit;{{ request('status') === $status->value ? 'outline:2px solid #1C3557;' : '' }}">
                 <span>{{ $status->label() }}</span>
                 <strong>{{ $counts[$status->value] ?? 0 }}</strong>
             </a>
@@ -81,7 +81,7 @@
                         <td>
                             @if ($stay)
                                 {{ $stay->customerName() }} <div class="muted">{{ $stay->booking_code }} · trả phòng {{ $stay->check_out_date->format('d/m/Y') }}</div>
-                                @if ($stay->isOverdueStay()) <div style="color:#b91c1c;font-weight:700;font-size:.85rem;">Quá hạn trả phòng</div> @endif
+                                @if ($stay->isOverdueStay()) <div style="color:#8A2722;font-weight:700;font-size:.85rem;">Quá hạn trả phòng</div> @endif
                             @elseif ($next)
                                 <span class="muted">Kế tiếp: {{ $next->booking_code }} · {{ $next->check_in_date->format('d/m/Y') }}</span>
                             @else
@@ -102,8 +102,8 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" style="text-align:center;padding:36px;color:#64748b;">
-                            <i class="fa-solid fa-magnifying-glass" style="display:block;font-size:22px;color:#94a3b8;margin-bottom:8px;"></i>
+                        <td colspan="7" style="text-align:center;padding:36px;color:#5A626E;">
+                            <i class="fa-solid fa-magnifying-glass" style="display:block;font-size:22px;color:#5A626E;margin-bottom:8px;"></i>
                             {{-- A2 --}}
                             {{ $notFoundMessage ?? 'Không có phòng nào ở trạng thái này.' }}
                         </td>

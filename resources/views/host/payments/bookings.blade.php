@@ -66,8 +66,8 @@
                         <td>{{ $booking->room?->room_name ?? '—' }}</td>
                         <td>{{ $booking->displayStatusLabel() }}</td>
                         <td class="money">{{ number_format($booking->grandTotal(), 0, ',', '.') }}</td>
-                        <td class="money" style="color:#15803d;">{{ number_format($paid, 0, ',', '.') }}</td>
-                        <td class="money" style="font-weight:700;color:{{ $remaining > 0 ? '#b91c1c' : '#64748b' }};">{{ number_format($remaining, 0, ',', '.') }}</td>
+                        <td class="money" style="color:#1F6B3A;">{{ number_format($paid, 0, ',', '.') }}</td>
+                        <td class="money" style="font-weight:700;color:{{ $remaining > 0 ? '#8A2722' : '#5A626E' }};">{{ number_format($remaining, 0, ',', '.') }}</td>
                         <td>@include('host.payments.partials.payment-state-badge', ['label' => $booking->paymentStatusLabel()])</td>
                         <td style="text-align:right;">
                             <a href="{{ route('host.payments.record', $booking) }}" class="btn {{ $remaining > 0 && $booking->status !== 'cancelled' ? 'btn-primary' : 'btn-light' }}" style="padding:7px 12px;font-size:.85rem;">
@@ -77,9 +77,9 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="9" style="text-align:center;padding:36px;color:#64748b;">
+                        <td colspan="9" style="text-align:center;padding:36px;color:#5A626E;">
                             {{-- A1: không tìm thấy đặt phòng --}}
-                            <i class="fa-solid fa-magnifying-glass" style="display:block;font-size:22px;color:#94a3b8;margin-bottom:8px;"></i>
+                            <i class="fa-solid fa-magnifying-glass" style="display:block;font-size:22px;color:#5A626E;margin-bottom:8px;"></i>
                             {{ $notFoundMessage }}
                         </td>
                     </tr>

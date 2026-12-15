@@ -1,5 +1,5 @@
 <!-- THANH ĐIỀU HƯỚNG -->
-<div class="navbar">
+<nav class="navbar" aria-label="Điều hướng chính">
 
     <a href="/" class="logo">
         <div class="logo-icon">
@@ -11,6 +11,10 @@
             <span>Khách Sạn Sang Trọng</span>
         </div>
     </a>
+
+    <button type="button" class="nav-toggle" id="menuToggle" aria-label="Mở menu" aria-expanded="false">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
 
     <div class="nav-wrapper">
 
@@ -119,7 +123,8 @@
 
                 <button class="user-btn" style="display:flex;align-items:center;gap:8px;">
                     @include('partials.user-avatar', ['user' => $user, 'size' => 28])
-                    {{ $user->full_name }} ▼
+                    <span>{{ $user->full_name }}</span>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                 </button>
 
                 <div class="dropdown-menu">
@@ -164,4 +169,4 @@
 
     </div>
 
-</div>
+</nav>

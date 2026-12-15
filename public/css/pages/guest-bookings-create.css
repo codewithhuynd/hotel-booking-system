@@ -11,20 +11,11 @@ html {
 }
 
 body {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: var(--ds-font-body);
 
-    background:
-        radial-gradient(circle at top left,
-            rgba(16, 185, 129, 0.12),
-            transparent 30%),
+    background: var(--ds-bg);
 
-        radial-gradient(circle at bottom right,
-            rgba(59, 130, 246, 0.10),
-            transparent 30%),
-
-        #f8fafc;
-
-    color: #0f172a;
+    color: #1C3557;
 
     min-height: 100vh;
 
@@ -32,7 +23,7 @@ body {
 }
 
 .font-serif-luxury {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--ds-font-heading);
 }
 
 
@@ -71,10 +62,10 @@ body {
     backdrop-filter: blur(18px);
 
     border:
-        1px solid rgba(255, 255, 255, 0.8);
+        1px solid rgba(28, 53, 87, 0.14);
 
     box-shadow:
-        0 24px 60px rgba(15, 23, 42, 0.08);
+        0 24px 60px rgba(28, 53, 87, 0.04);
 
     border-radius: 34px;
 }
@@ -118,7 +109,7 @@ body {
 
     background:
         linear-gradient(to top,
-            rgba(15, 23, 42, 0.7),
+            rgba(255, 255, 255, 1),
             transparent 50%);
 }
 
@@ -138,7 +129,7 @@ body {
 
     letter-spacing: 2px;
 
-    color: rgba(255, 255, 255, 0.8);
+    color: rgba(35, 39, 46, 0.80);
 
     margin-bottom: 4px;
 }
@@ -148,7 +139,7 @@ body {
 
     font-weight: 800;
 
-    color: white;
+    color: #FFFFFF;
 }
 
 .meta-box {
@@ -164,7 +155,7 @@ body {
         rgba(248, 250, 252, 0.9);
 
     border:
-        1px solid rgba(15, 23, 42, 0.05);
+        1px solid rgba(28, 53, 87, 0.12);
 }
 
 /* ===============================
@@ -182,7 +173,7 @@ body {
 
     margin-bottom: 14px;
 
-    color: #059669;
+    color: #856830;
 
     font-size: 12px;
     font-weight: 700;
@@ -196,7 +187,7 @@ body {
     width: 28px;
     height: 1px;
 
-    background: #10b981;
+    background: #1C3557;
 }
 
 .form-title {
@@ -204,7 +195,7 @@ body {
 
     line-height: 1;
 
-    color: #0f172a;
+    color: #1C3557;
 
     margin-bottom: 34px;
 
@@ -228,7 +219,7 @@ body {
 
     text-transform: uppercase;
 
-    color: #64748b;
+    color: #5A626E;
 }
 
 .glass-input {
@@ -246,7 +237,7 @@ body {
     background:
         rgba(255, 255, 255, 0.85);
 
-    color: #0f172a;
+    color: #1C3557;
 
     font-size: 15px;
 
@@ -257,10 +248,10 @@ body {
     outline: none;
 
     border-color:
-        rgba(16, 185, 129, 0.5);
+        rgba(28, 53, 87, 0.35);
 
     box-shadow:
-        0 0 0 5px rgba(16, 185, 129, 0.08);
+        0 0 0 5px rgba(28, 53, 87, 0.08);
 
     transform:
         translateY(-2px);
@@ -287,11 +278,11 @@ textarea.glass-input {
 
     background:
         linear-gradient(135deg,
-            rgba(16, 185, 129, 0.08),
+            rgba(28, 53, 87, 0.05),
             rgba(255, 255, 255, 0.85));
 
     border:
-        1px solid rgba(16, 185, 129, 0.14);
+        1px solid rgba(28, 53, 87, 0.14);
 }
 
 .estimate-total {
@@ -299,7 +290,7 @@ textarea.glass-input {
 
     font-weight: 800;
 
-    color: #059669;
+    color: #856830;
 
     line-height: 1;
 }
@@ -328,7 +319,7 @@ textarea.glass-input {
     height: 200%;
 
     background:
-        rgba(255, 255, 255, 0.28);
+        rgba(255, 255, 255, 1);
 
     transform: rotate(30deg);
 }
@@ -356,21 +347,21 @@ textarea.glass-input {
 
     background:
         linear-gradient(135deg,
-            #10b981,
-            #059669);
+            #1C3557,
+            #1C3557);
 
-    color: white;
+    color: #FFFFFF;
 
     font-size: 15px;
     font-weight: 700;
 
     box-shadow:
-        0 18px 34px rgba(16, 185, 129, 0.25);
+        0 18px 34px rgba(28, 53, 87, 0.25);
 }
 
 .submit-btn:hover {
     box-shadow:
-        0 22px 44px rgba(16, 185, 129, 0.34);
+        0 22px 44px rgba(28, 53, 87, 0.34);
 }
 
 /* ===============================
@@ -380,7 +371,7 @@ textarea.glass-input {
 @media (max-width: 1100px) {
 
     .booking-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .sidebar-card {
@@ -392,7 +383,7 @@ textarea.glass-input {
 @media (max-width: 768px) {
 
     body {
-        padding-top: 170px;
+        padding-top: 96px;
     }
 
 
@@ -403,4 +394,15 @@ textarea.glass-input {
     .form-title {
         font-size: 38px;
     }
+}
+
+/* ===== Phương án C: ô ảnh phòng có nền navy khi chưa có ảnh, chữ giá luôn đọc được ===== */
+.room-preview { background: linear-gradient(135deg, var(--ds-primary), #2C4A72); }
+.room-overlay { background: linear-gradient(0deg, rgba(20, 40, 68, 0.85), rgba(20, 40, 68, 0.05)); }
+.floating-price p:first-child { color: rgba(255, 255, 255, 0.8); }
+.floating-price p:last-child { color: #fff; }
+
+@media (max-width: 480px) {
+    .form-card { padding: 22px 18px; }
+    .form-title { font-size: 32px; }
 }

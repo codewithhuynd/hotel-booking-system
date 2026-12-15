@@ -7,13 +7,9 @@
 }
 
 body {
-    background:
-        radial-gradient(circle at top,
-            rgba(59, 130, 246, 0.12),
-            transparent 30%),
-        #020617;
+    background: var(--ds-bg);
 
-    color: white;
+    color: var(--ds-text);
 
     min-height: 100vh;
 
@@ -32,11 +28,11 @@ a {
 .glass-box {
     background:
         linear-gradient(145deg,
-            rgba(255, 255, 255, 0.08),
-            rgba(255, 255, 255, 0.03));
+            rgba(255, 255, 255, 1),
+            rgba(255, 255, 255, 1));
 
     border:
-        1px solid rgba(255, 255, 255, 0.08);
+        1px solid rgba(28, 53, 87, 0.12);
 
     backdrop-filter: blur(18px);
 
@@ -46,7 +42,7 @@ a {
 .page-title {
     font-size: 42px;
     font-weight: 800;
-    font-family: serif;
+    font-family: var(--ds-font-heading);
 }
 
 .unread-badge {
@@ -80,14 +76,14 @@ a {
     align-items: center;
     gap: 10px;
 
-    color: white;
+    color: #FFFFFF;
 
     font-weight: 700;
 
     cursor: pointer;
 
     background:
-        linear-gradient(135deg, #2563eb, #1d4ed8);
+        linear-gradient(135deg, #1C3557, #1C3557);
 }
 
 .btn-primary:hover {
@@ -109,11 +105,11 @@ a {
 
     background:
         linear-gradient(145deg,
-            rgba(255, 255, 255, 0.08),
-            rgba(255, 255, 255, 0.03));
+            rgba(255, 255, 255, 1),
+            rgba(255, 255, 255, 1));
 
     border:
-        1px solid rgba(255, 255, 255, 0.08);
+        1px solid rgba(28, 53, 87, 0.12);
 
     backdrop-filter: blur(18px);
 
@@ -126,10 +122,10 @@ a {
     transform: translateY(-6px);
 
     border-color:
-        rgba(59, 130, 246, 0.35);
+        rgba(28, 53, 87, 0.35);
 
     box-shadow:
-        0 20px 40px rgba(0, 0, 0, 0.28);
+        0 20px 40px rgba(28, 53, 87, 0.12);
 }
 
 .notification-unread {
@@ -139,7 +135,7 @@ a {
     background:
         linear-gradient(145deg,
             rgba(127, 29, 29, 0.22),
-            rgba(255, 255, 255, 0.04));
+            rgba(255, 255, 255, 1));
 }
 
 .notification-icon {
@@ -154,7 +150,7 @@ a {
 
     font-size: 24px;
 
-    color: white;
+    color: var(--ds-text);
 
     flex-shrink: 0;
 }
@@ -166,7 +162,7 @@ a {
 
 .notification-icon.read {
     background:
-        linear-gradient(135deg, #2563eb, #1d4ed8);
+        linear-gradient(135deg, #1C3557, #1C3557);
 }
 
 .mark-read-btn {
@@ -179,12 +175,12 @@ a {
     border-radius: 14px;
 
     background:
-        rgba(255, 255, 255, 0.08);
+        rgba(255, 255, 255, 1);
 
     border:
-        1px solid rgba(255, 255, 255, 0.08);
+        1px solid rgba(28, 53, 87, 0.12);
 
-    color: white;
+    color: #FFFFFF;
 
     font-weight: 700;
 
@@ -194,7 +190,7 @@ a {
 }
 
 .mark-read-btn:hover {
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 1);
 }
 
 ::-webkit-scrollbar {
@@ -202,7 +198,7 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 1);
     border-radius: 999px;
 }
 
@@ -216,3 +212,15 @@ a {
         font-size: 32px;
     }
 }
+
+/* ===== Phương án C: chưa đọc = viền trái vàng cát + nền ngà, không dùng đỏ ===== */
+.unread-badge { background: var(--ds-accent-soft); color: var(--ds-accent-text); border: 1px solid var(--ds-accent); }
+.notification-card { background: var(--ds-surface); border: 1px solid var(--ds-border); }
+.notification-unread { background: #FFFDF8; border: 1px solid var(--ds-border); border-left: 4px solid var(--ds-accent); }
+.notification-icon.unread { background: var(--ds-primary); color: var(--ds-accent); box-shadow: none; }
+.notification-icon.read { background: var(--ds-surface-alt); color: var(--ds-muted); box-shadow: none; }
+.mark-read-btn {
+    background: var(--ds-surface); color: var(--ds-primary);
+    border: 1px solid var(--ds-border-strong); box-shadow: none;
+}
+.mark-read-btn:hover { background: var(--ds-surface-alt); color: var(--ds-primary); }

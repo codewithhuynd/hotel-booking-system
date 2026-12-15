@@ -7,28 +7,13 @@
 
     <title>Thanh toán </title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    @include('partials.tailwind-brand')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        serif: ['"Playfair Display"', 'serif'],
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
 </head>
 
-<body class="bg-slate-50 font-sans text-slate-700 min-h-screen">
+<body class="bg-ivory font-sans text-slate-700 min-h-screen">
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
@@ -36,7 +21,7 @@
         <div class="flex items-center justify-between border-b pb-4 mb-8">
 
             <a href="{{ route('guest.bookings.index') }}"
-                class="flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-blue-600 transition">
+                class="flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-navy transition">
 
                 <svg class="w-4 h-4"
                     fill="none"
@@ -68,19 +53,19 @@
                 <!-- PAYMENT INFO -->
                 <div class="bg-white rounded-2xl border shadow-sm overflow-hidden">
 
-                    <div class="h-1.5 bg-blue-600"></div>
+                    <div class="h-1.5 bg-navy"></div>
 
                     <div class="p-6 sm:p-8">
 
                         <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
 
-                            <span class="bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest">
+                            <span class="bg-navy-soft text-navy text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest">
                                 {{ strtoupper($payment->type) }}
                             </span>
 
                             @if($payment->deposit_deadline)
 
-                            <div class="bg-amber-50 text-amber-700 text-xs px-3 py-1 rounded-lg">
+                            <div class="bg-wait-soft text-wait text-xs px-3 py-1 rounded-lg">
                                 Hạn:
                                 {{ $payment->deposit_deadline->format('d/m/Y H:i') }}
                             </div>
@@ -88,7 +73,7 @@
                             @endif
                         </div>
 
-                        <h1 class="font-serif text-3xl text-slate-900 mb-2">
+                        <h1 class="font-serif text-3xl text-charcoal mb-2">
 
                             {{ $payment->type === 'deposit'
                                 ? 'Thanh toán tiền cọc'
@@ -96,18 +81,18 @@
 
                         </h1>
 
-                        <p class="text-sm text-slate-500 mb-6">
+                        <p class="text-sm text-muted mb-6">
                             Vui lòng chuyển khoản đúng số tiền bên dưới.
                         </p>
 
                         <!-- MONEY -->
-                        <div class="bg-slate-50 rounded-xl border p-5">
+                        <div class="bg-ivory rounded-xl border p-5">
 
-                            <div class="text-xs uppercase tracking-widest text-slate-500 mb-2">
+                            <div class="text-xs uppercase tracking-widest text-muted mb-2">
                                 Số tiền cần thanh toán
                             </div>
 
-                            <div class="text-3xl font-extrabold text-emerald-600">
+                            <div class="text-3xl font-extrabold text-ok">
                                 {{ number_format($payment->deposit_amount) }} VND
                             </div>
                         </div>
@@ -117,7 +102,7 @@
 
                             <div>
 
-                                <div class="text-slate-500 text-xs mb-1">
+                                <div class="text-muted text-xs mb-1">
                                     Mã giao dịch
                                 </div>
 
@@ -128,7 +113,7 @@
 
                             <div>
 
-                                <div class="text-slate-500 text-xs mb-1">
+                                <div class="text-muted text-xs mb-1">
                                     Trạng thái
                                 </div>
 
@@ -143,7 +128,7 @@
                 <!-- BANK INFO -->
                 <div class="bg-white rounded-2xl border shadow-sm p-6 sm:p-8">
 
-                    <h2 class="font-serif text-xl text-slate-900 mb-6">
+                    <h2 class="font-serif text-xl text-charcoal mb-6">
                         Thông tin thanh toán
                     </h2>
 
@@ -152,7 +137,7 @@
                         <!-- METHOD -->
                         <div class="flex justify-between border-b border-dashed pb-3">
 
-                            <span class="text-slate-500">
+                            <span class="text-muted">
                                 Phương thức
                             </span>
 
@@ -164,7 +149,7 @@
                         <!-- ACCOUNT NUMBER -->
                         <div class="flex justify-between border-b border-dashed pb-3">
 
-                            <span class="text-slate-500">
+                            <span class="text-muted">
                                 Số tài khoản
                             </span>
 
@@ -179,7 +164,7 @@
                         <!-- ACCOUNT NAME -->
                         <div class="flex justify-between border-b border-dashed pb-3">
 
-                            <span class="text-slate-500">
+                            <span class="text-muted">
                                 Chủ tài khoản
                             </span>
 
@@ -196,7 +181,7 @@
                         <div id="qr-container"
                             class="{{ $defaultMethod?->type === 'vnpay' && $defaultMethod?->qr_image ? '' : 'hidden' }} pt-4">
 
-                            <div class="text-sm text-slate-500 mb-3">
+                            <div class="text-sm text-muted mb-3">
                                 Quét mã QR
                             </div>
 
@@ -208,13 +193,13 @@
                         </div>
 
                         <!-- TRANSFER CONTENT -->
-                        <div class="bg-blue-50 border rounded-xl p-4 flex justify-between items-center">
+                        <div class="bg-navy-soft border rounded-xl p-4 flex justify-between items-center">
 
-                            <span class="text-sm text-slate-500">
+                            <span class="text-sm text-muted">
                                 Nội dung CK
                             </span>
 
-                            <span class="font-bold text-blue-700 font-mono">
+                            <span class="font-bold text-navy font-mono">
                                 {{ $payment->transaction_code }}
                             </span>
                         </div>
@@ -227,7 +212,7 @@
 
                 <div class="bg-white rounded-2xl border shadow-sm p-6 sm:p-8 sticky top-8">
 
-                    <h2 class="font-serif text-xl text-slate-900 mb-6">
+                    <h2 class="font-serif text-xl text-charcoal mb-6">
                         Xác nhận thanh toán
                     </h2>
 
@@ -250,7 +235,7 @@
 
                     @if(session('success'))
 
-                    <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl p-4 mb-6 text-sm">
+                    <div class="bg-ok-soft border border-ok-line text-ok rounded-xl p-4 mb-6 text-sm">
                         {{ session('success') }}
                     </div>
 
@@ -272,7 +257,7 @@
                                 Ảnh bill chuyển khoản
                             </label>
 
-                            <p class="text-xs text-slate-500 mb-2" id="proof-image-hint">
+                            <p class="text-xs text-muted mb-2" id="proof-image-hint">
                                 Bắt buộc khi chọn phương thức online. Không cần thiết với thanh toán tiền mặt.
                             </p>
 
@@ -280,7 +265,7 @@
                                 id="proof-image-input"
                                 type="file"
                                 name="proof_image"
-                                class="w-full border rounded-xl p-3 bg-slate-50">
+                                class="w-full border rounded-xl p-3 bg-ivory">
                         </div>
 
                         <!-- PAYMENT METHOD -->
@@ -294,7 +279,7 @@
                                 id="payment-method-select"
                                 name="payment_method_id"
                                 required
-                                class="w-full border rounded-xl p-3 bg-slate-50">
+                                class="w-full border rounded-xl p-3 bg-ivory">
 
                                 @foreach($paymentMethods as $method)
 
@@ -310,7 +295,7 @@
                         <!-- BUTTON -->
                         <button
                             type="submit"
-                            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition">
+                            class="w-full bg-navy hover:bg-navy-dark text-white font-bold py-4 rounded-xl transition">
 
                             Tôi đã thanh toán
                         </button>

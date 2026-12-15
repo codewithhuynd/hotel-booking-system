@@ -3,22 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đặt lại mật khẩu | Grand Elite Hotel</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400..700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>Đặt lại mật khẩu | Dolphins Hotel</title>
+    @include('partials.tailwind-brand')
 </head>
-<body class="min-h-screen bg-[#111318] text-gray-200 flex items-center justify-center px-4 font-sans">
-    <main class="w-full max-w-md rounded-2xl border border-gray-800 bg-[#16181F] p-8 shadow-2xl sm:p-12">
-        <p class="text-xs uppercase tracking-[0.3em] text-amber-400">Bảo mật tài khoản</p>
-        <h1 class="mt-3 font-serif text-3xl text-white">Đặt lại mật khẩu</h1>
-        <p class="mt-3 text-sm leading-relaxed text-gray-400">
+<body class="min-h-screen bg-ivory text-charcoal flex items-center justify-center px-4 font-sans">
+    <main class="w-full max-w-md rounded-2xl border border-line bg-white p-8 shadow-2xl sm:p-12">
+        <p class="text-xs uppercase tracking-[0.3em] text-wait">Bảo mật tài khoản</p>
+        <h1 class="mt-3 font-serif text-3xl text-navy">Đặt lại mật khẩu</h1>
+        <p class="mt-3 text-sm leading-relaxed text-muted">
             Tạo mật khẩu mới có ít nhất 8 ký tự, gồm cả chữ và số.
         </p>
 
         @if ($errors->any())
-            <div class="mt-6 rounded-lg border border-red-500/40 bg-red-950/40 p-4 text-sm text-red-200">
+            <div class="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
                 @foreach ($errors->all() as $error)
                     <p>{{ $error }}</p>
                 @endforeach
@@ -29,24 +26,24 @@
             @csrf
             <input type="hidden" name="token" value="{{ $token }}">
             <div>
-                <label for="email" class="mb-2 block text-sm text-gray-300">Địa chỉ email</label>
+                <label for="email" class="mb-2 block text-sm text-charcoal">Địa chỉ email</label>
                 <input id="email" name="email" type="email" value="{{ old('email', $email) }}" required
                        autocomplete="email"
-                       class="w-full rounded-lg border border-gray-700 bg-[#111318] px-4 py-3 text-white outline-none transition focus:border-amber-400">
+                       class="w-full rounded-lg border border-line bg-white px-4 py-3 text-navy outline-none transition focus:border-gold">
             </div>
             <div>
-                <label for="password" class="mb-2 block text-sm text-gray-300">Mật khẩu mới</label>
+                <label for="password" class="mb-2 block text-sm text-charcoal">Mật khẩu mới</label>
                 <input id="password" name="password" type="password" required autocomplete="new-password"
-                       class="w-full rounded-lg border border-gray-700 bg-[#111318] px-4 py-3 text-white outline-none transition focus:border-amber-400">
+                       class="w-full rounded-lg border border-line bg-white px-4 py-3 text-navy outline-none transition focus:border-gold">
             </div>
             <div>
-                <label for="password_confirmation" class="mb-2 block text-sm text-gray-300">Xác nhận mật khẩu mới</label>
+                <label for="password_confirmation" class="mb-2 block text-sm text-charcoal">Xác nhận mật khẩu mới</label>
                 <input id="password_confirmation" name="password_confirmation" type="password" required
                        autocomplete="new-password"
-                       class="w-full rounded-lg border border-gray-700 bg-[#111318] px-4 py-3 text-white outline-none transition focus:border-amber-400">
+                       class="w-full rounded-lg border border-line bg-white px-4 py-3 text-navy outline-none transition focus:border-gold">
             </div>
             <button type="submit"
-                    class="w-full rounded-lg bg-amber-400 py-3 font-semibold text-[#111318] transition hover:bg-amber-300">
+                    class="w-full rounded-lg bg-gold py-3 font-semibold text-navy transition hover:bg-gold-dark">
                 Cập nhật mật khẩu
             </button>
         </form>

@@ -1,5 +1,5 @@
 {{-- UC16: một dòng người đi cùng trong form cập nhật thông tin lưu trú. --}}
-<div class="companion-row" style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:10px;">
+<div class="companion-row" style="border:1px solid #E3E2DC;border-radius:10px;padding:12px;margin-top:10px;">
     @if (! empty($row['id']))
         <input type="hidden" name="companions[{{ $index }}][id]" value="{{ $row['id'] }}">
     @endif
@@ -31,7 +31,7 @@
             <input type="text" name="companions[{{ $index }}][nationality]" class="form-control" value="{{ $row['nationality'] ?? '' }}">
         </div>
         <div style="display:flex;align-items:flex-end;">
-            <button type="button" class="btn btn-light" onclick="removeCompanion(this)" style="color:#b91c1c;"><i class="fa-solid fa-trash"></i> Xoá</button>
+            <button type="button" class="btn btn-light" onclick="removeCompanion(this)" style="color:#8A2722;"><i class="fa-solid fa-trash"></i> Xoá</button>
         </div>
     </div>
 </div>

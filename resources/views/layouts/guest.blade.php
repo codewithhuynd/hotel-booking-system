@@ -20,15 +20,9 @@
 
     <title>@yield('title', 'Dolphins Hotel')</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    @include('partials.tailwind-brand')
     @stack('tailwind-config')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <link rel="stylesheet" href="{{ asset('css/components/guest-navbar.css') }}">
     @stack('styles')

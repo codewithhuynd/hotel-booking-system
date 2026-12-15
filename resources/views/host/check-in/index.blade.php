@@ -43,7 +43,7 @@
                         <td>{{ $booking->room?->room_code ?? '—' }} <div class="muted">{{ $booking->assignmentStatusLabel() }}</div></td>
                         <td style="white-space:nowrap;">
                             {{ $booking->check_in_date->format('d/m/Y') }} - {{ $booking->check_out_date->format('d/m/Y') }}
-                            @if ($booking->check_in_date->lt(today())) <div class="muted" style="color:#b45309;">Đến muộn</div> @endif
+                            @if ($booking->check_in_date->lt(today())) <div class="muted" style="color:#7A5A12;">Đến muộn</div> @endif
                         </td>
                         <td>
                             @if ($problems)
@@ -61,8 +61,8 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" style="text-align:center;padding:36px;color:#64748b;">
-                            <i class="fa-solid fa-magnifying-glass" style="display:block;font-size:22px;color:#94a3b8;margin-bottom:8px;"></i>
+                        <td colspan="6" style="text-align:center;padding:36px;color:#5A626E;">
+                            <i class="fa-solid fa-magnifying-glass" style="display:block;font-size:22px;color:#5A626E;margin-bottom:8px;"></i>
                             {{-- A2 --}}
                             {{ $notFoundMessage ?? 'Hôm nay không có đặt phòng nào cần check-in.' }}
                         </td>

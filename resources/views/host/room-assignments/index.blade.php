@@ -14,10 +14,10 @@
         <div class="alert alert-error">{{ session('error') }}</div>
     @endif
 
-    <div class="tabs" style="display:flex;gap:6px;border-bottom:1px solid #e2e8f0;margin-bottom:18px;">
+    <div class="tabs" style="display:flex;gap:6px;border-bottom:1px solid #E3E2DC;margin-bottom:18px;">
         @foreach (['pending' => 'Chưa phân phòng ('.$pendingCount.')', 'assigned' => 'Đã phân phòng'] as $value => $label)
             <a href="{{ route('host.room-assignments.index', ['state' => $value]) }}"
-               style="padding:10px 14px;text-decoration:none;font-weight:600;margin-bottom:-1px;border-bottom:2px solid {{ $state === $value ? '#4f46e5' : 'transparent' }};color:{{ $state === $value ? '#4f46e5' : '#64748b' }};">
+               style="padding:10px 14px;text-decoration:none;font-weight:600;margin-bottom:-1px;border-bottom:2px solid {{ $state === $value ? '#1C3557' : 'transparent' }};color:{{ $state === $value ? '#1C3557' : '#5A626E' }};">
                 {{ $label }}
             </a>
         @endforeach
@@ -74,8 +74,8 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" style="text-align:center;padding:36px;color:#64748b;">
-                            <i class="fa-solid fa-magnifying-glass" style="display:block;font-size:22px;color:#94a3b8;margin-bottom:8px;"></i>
+                        <td colspan="8" style="text-align:center;padding:36px;color:#5A626E;">
+                            <i class="fa-solid fa-magnifying-glass" style="display:block;font-size:22px;color:#5A626E;margin-bottom:8px;"></i>
                             {{-- A2 --}}
                             {{ $notFoundMessage ?? 'Không có đặt phòng nào trong mục này.' }}
                         </td>

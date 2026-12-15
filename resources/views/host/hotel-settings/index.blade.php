@@ -6,17 +6,17 @@
 
 <style>
     .settings-container {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-family: inherit;
         max-width: 900px;
         margin: 0 auto;
         padding: 20px;
-        color: #1e293b;
+        color: #23272E;
     }
 
     .settings-container h1 {
         font-size: 1.75rem;
         font-weight: 700;
-        color: #0f172a;
+        color: #1C3557;
         margin-bottom: 1.5rem;
     }
 
@@ -24,22 +24,22 @@
         padding: 1rem;
         border-radius: 8px;
         margin-bottom: 1.5rem;
-        color: #15803d;
-        background: #f0fdf4;
-        border-left: 4px solid #16a34a;
+        color: #1F6B3A;
+        background: #EEF6F0;
+        border-left: 4px solid #1F6B3A;
     }
 
     .card {
         background: white;
         padding: 1.75rem;
         border-radius: 12px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E3E2DC;
     }
 
     .settings-section h2 {
         font-size: 1.1rem;
         font-weight: 600;
-        color: #475569;
+        color: #3F4651;
         margin-bottom: 1rem;
         text-transform: uppercase;
     }
@@ -53,7 +53,7 @@
     .field label {
         font-size: 0.75rem;
         font-weight: 600;
-        color: #94a3b8;
+        color: #5A626E;
         text-transform: uppercase;
     }
 
@@ -66,7 +66,7 @@
         display: inline-block;
         margin-top: 1rem;
         padding: 10px 16px;
-        background: #2563eb;
+        background: #1C3557;
         color: white;
         border-radius: 8px;
         text-decoration: none;
@@ -74,7 +74,7 @@
     }
 
     .btn-edit-settings:hover {
-        background: #1d4ed8;
+        background: #142844;
     }
 </style>
 

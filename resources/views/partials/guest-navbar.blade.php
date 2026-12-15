@@ -36,6 +36,10 @@
         </div>
     </a>
 
+    <button type="button" class="nav-toggle" id="menuToggle" aria-label="Mở menu" aria-expanded="false">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
+
     <div class="nav-wrapper">
         <div class="nav-left">
             @foreach ($menuItems as [$routeName, $colorClass, $icon, $label, $activePattern])
@@ -104,3 +108,16 @@
         </div>
     </div>
 </nav>
+
+{{-- Mở/đóng menu trên điện thoại (nút ☰). --}}
+<script>
+    (function () {
+        const toggle = document.getElementById('menuToggle');
+        const wrapper = document.querySelector('.navbar .nav-wrapper');
+        if (!toggle || !wrapper) return;
+        toggle.addEventListener('click', function () {
+            const open = wrapper.classList.toggle('active');
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+    })();
+</script>

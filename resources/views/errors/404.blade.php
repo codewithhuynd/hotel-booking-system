@@ -7,5 +7,4 @@
 
 @section('actions')
     <a href="javascript:history.back()" class="primary">Quay lại</a>
-    <a href="{{ url('/') }}">Về trang chủ</a>
 @endsection

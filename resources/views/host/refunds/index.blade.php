@@ -77,7 +77,7 @@
                         <td style="white-space:nowrap;">{{ $cancellation->cancelled_at?->format('d/m/Y H:i') ?? '—' }}</td>
                         <td>{{ $cancellation->cancelledByTypeLabel() }}</td>
                         <td class="money" style="font-weight:700;">{{ $money($cancellation->refund_amount) }}</td>
-                        <td class="money" style="color:#15803d;">{{ $money($cancellation->refunds_sum_amount ?? 0) }}</td>
+                        <td class="money" style="color:#1F6B3A;">{{ $money($cancellation->refunds_sum_amount ?? 0) }}</td>
                         <td><span class="badge {{ $badge }}">{{ $label }}</span></td>
                         <td style="text-align:right;">
                             <a href="{{ route('host.refunds.show', $booking) }}" class="btn {{ $actionable ? 'btn-primary' : 'btn-light' }}" style="padding:7px 12px;font-size:.85rem;">
@@ -87,8 +87,8 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" style="text-align:center;padding:36px;color:#64748b;">
-                            <i class="fa-solid fa-magnifying-glass" style="display:block;font-size:22px;color:#94a3b8;margin-bottom:8px;"></i>
+                        <td colspan="8" style="text-align:center;padding:36px;color:#5A626E;">
+                            <i class="fa-solid fa-magnifying-glass" style="display:block;font-size:22px;color:#5A626E;margin-bottom:8px;"></i>
                             {{-- A1 --}}
                             {{ $notFoundMessage ?? 'Không có đặt phòng nào trong mục này.' }}
                         </td>

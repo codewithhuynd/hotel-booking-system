@@ -7,15 +7,11 @@
 }
 
 body {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: var(--ds-font-body);
 
-    background:
-        radial-gradient(circle at top,
-            rgba(59, 130, 246, 0.12),
-            transparent 30%),
-        #020617;
+    background: var(--ds-bg);
 
-    color: white;
+    color: var(--ds-text);
 
     min-height: 100vh;
 
@@ -28,7 +24,7 @@ a {
 }
 
 .font-serif-luxury {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--ds-font-heading);
 }
 
 /* =========================================
@@ -38,11 +34,11 @@ a {
 .luxury-card {
     background:
         linear-gradient(145deg,
-            rgba(255, 255, 255, 0.08),
-            rgba(255, 255, 255, 0.03));
+            rgba(255, 255, 255, 1),
+            rgba(255, 255, 255, 1));
 
     border:
-        1px solid rgba(255, 255, 255, 0.08);
+        1px solid rgba(28, 53, 87, 0.12);
 
     backdrop-filter: blur(18px);
 
@@ -54,30 +50,30 @@ a {
         translateY(-6px);
 
     border-color:
-        rgba(16, 185, 129, 0.35);
+        rgba(28, 53, 87, 0.35);
 
     box-shadow:
-        0 20px 40px rgba(0, 0, 0, 0.28);
+        0 20px 40px rgba(28, 53, 87, 0.12);
 }
 
 .glass-input {
     background:
-        rgba(15, 23, 42, 0.6) !important;
+        rgba(255, 255, 255, 1) !important;
 
     border:
-        1px solid rgba(255, 255, 255, 0.08) !important;
+        1px solid rgba(28, 53, 87, 0.12) !important;
 
-    color: white !important;
+    color: var(--ds-text) !important;
 }
 
 .glass-input:focus {
     outline: none;
 
     border-color:
-        rgba(16, 185, 129, 0.4) !important;
+        rgba(28, 53, 87, 0.35) !important;
 
     box-shadow:
-        0 0 18px rgba(16, 185, 129, 0.18);
+        0 0 18px rgba(28, 53, 87, 0.18);
 }
 
 .room-slider {
@@ -119,14 +115,14 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 1);
     border-radius: 999px;
 }
 
 @media (max-width:768px) {
 
     body {
-        padding-top: 220px;
+        padding-top: 96px;
     }
 }
 
@@ -160,16 +156,16 @@ a {
 
     text-transform: uppercase;
 
-    color: #34d399;
+    color: #856830;
 }
 
 .search-title {
     font-size: 34px;
     font-weight: 700;
 
-    color: white;
+    color: var(--ds-text);
 
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--ds-font-heading);
 }
 
 .search-grid {
@@ -196,11 +192,11 @@ a {
     font-size: 13px;
     font-weight: 600;
 
-    color: #cbd5e1;
+    color: #23272E;
 }
 
 .field label i {
-    color: #34d399;
+    color: #856830;
 }
 
 .field input,
@@ -214,12 +210,12 @@ a {
     border-radius: 18px;
 
     background:
-        rgba(15, 23, 42, 0.75);
+        rgba(255, 255, 255, 1);
 
     border:
-        1px solid rgba(255, 255, 255, 0.08);
+        1px solid rgba(28, 53, 87, 0.12);
 
-    color: white;
+    color: var(--ds-text);
 
     outline: none;
 
@@ -229,14 +225,14 @@ a {
 .field input:focus,
 .field select:focus {
     border-color:
-        rgba(16, 185, 129, 0.5);
+        rgba(28, 53, 87, 0.35);
 
     box-shadow:
-        0 0 20px rgba(16, 185, 129, 0.18);
+        0 0 20px rgba(28, 53, 87, 0.18);
 }
 
 .field input::placeholder {
-    color: #64748b;
+    color: #5A626E;
 }
 
 .search-btn {
@@ -254,9 +250,9 @@ a {
     gap: 10px;
 
     background:
-        linear-gradient(135deg, #10b981, #059669);
+        linear-gradient(135deg, #1C3557, #1C3557);
 
-    color: white;
+    color: #FFFFFF;
 
     font-weight: 700;
 
@@ -269,7 +265,7 @@ a {
     transform: translateY(-3px);
 
     box-shadow:
-        0 16px 30px rgba(16, 185, 129, 0.28);
+        0 16px 30px rgba(28, 53, 87, 0.28);
 }
 
 @media(max-width:768px) {
@@ -281,4 +277,24 @@ a {
     .search-grid {
         grid-template-columns: 1fr;
     }
+}
+
+/* Phòng chưa có ảnh: hiện biểu tượng thay vì để trống. */
+.room-image-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    height: 100%;
+
+    background: #EEF1EC;
+    color: #5A626E;
+    font-size: 14px;
+}
+
+.room-image-empty i {
+    font-size: 40px;
+    color: #8FA89A;
 }

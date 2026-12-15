@@ -14,35 +14,35 @@
         align-items: center;
         justify-content: center;
         padding: 16px;
-        background: rgba(15, 23, 42, 0.65);
+        background: rgba(28, 53, 87, 0.65);
     }
     .ntf-modal {
         width: 100%;
         max-width: 420px;
         border-radius: 18px;
         background: #fff;
-        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+        box-shadow: 0 20px 45px rgba(28, 53, 87, 0.25);
         overflow: hidden;
-        font-family: Arial, Helvetica, sans-serif;
+        font-family: inherit;
     }
     .ntf-header, .ntf-footer {
         padding: 16px;
-        border-bottom: 1px solid #e5e7eb;
+        border-bottom: 1px solid #E3E2DC;
     }
     .ntf-footer {
-        border-top: 1px solid #e5e7eb;
+        border-top: 1px solid #E3E2DC;
         border-bottom: 0;
         display: flex;
         justify-content: flex-end;
         gap: 10px;
     }
-    .ntf-title { font-size: 13px; text-transform: uppercase; letter-spacing: .2em; color: #059669; }
-    .ntf-heading { margin-top: 6px; font-size: 20px; font-weight: 700; color: #0f172a; }
-    .ntf-body { padding: 16px; color: #475569; line-height: 1.6; }
+    .ntf-title { font-size: 13px; text-transform: uppercase; letter-spacing: .2em; color: #1F6B3A; }
+    .ntf-heading { margin-top: 6px; font-size: 20px; font-weight: 700; color: #1C3557; }
+    .ntf-body { padding: 16px; color: #3F4651; line-height: 1.6; }
     .ntf-btn { border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
-    .ntf-btn-secondary { background: #111827; color: #fff; }
-    .ntf-btn-primary { background: #10b981; color: #fff; }
-    .ntf-close { border: 0; background: transparent; cursor: pointer; color: #64748b; font-size: 18px; }
+    .ntf-btn-secondary { background: #23272E; color: #fff; }
+    .ntf-btn-primary { background: #1C3557; color: #fff; }
+    .ntf-close { border: 0; background: transparent; cursor: pointer; color: #5A626E; font-size: 18px; }
 </style>
 
 <div id="notification-modal-backdrop" class="ntf-backdrop" data-notification-id="{{ $latestNotification->id ?? '' }}" role="dialog" aria-modal="true" aria-label="Thông báo mới">

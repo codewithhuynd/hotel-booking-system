@@ -23,8 +23,8 @@
 <div class="staff-page">
     <h1>Phân phòng · {{ $booking->booking_code }}</h1>
     <p class="subtitle">
-        <a href="{{ route('host.room-assignments.index') }}" style="color:#4f46e5;">← Danh sách phân phòng</a>
-        · <a href="{{ route('host.bookings.show', $booking) }}" style="color:#4f46e5;">Chi tiết đặt phòng</a>
+        <a href="{{ route('host.room-assignments.index') }}" style="color:#1C3557;">← Danh sách phân phòng</a>
+        · <a href="{{ route('host.bookings.show', $booking) }}" style="color:#1C3557;">Chi tiết đặt phòng</a>
     </p>
 
     @if (session('success'))
@@ -94,11 +94,11 @@
                                         <span class="muted">Phòng đang được phân</span>
                                     @elseif ($problem)
                                         {{-- A5 / A6 / A7 --}}
-                                        <span style="color:#b45309;">{{ $problem }}</span>
+                                        <span style="color:#7A5A12;">{{ $problem }}</span>
                                     @elseif ($room->id === $booking->room_id)
                                         <span class="badge badge-blue">Phòng khách chọn khi đặt</span>
                                     @else
-                                        <span style="color:#15803d;">Phù hợp</span>
+                                        <span style="color:#1F6B3A;">Phù hợp</span>
                                     @endif
                                 </td>
                             </tr>

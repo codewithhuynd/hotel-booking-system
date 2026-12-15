@@ -17,8 +17,8 @@
 <div class="staff-page">
     <h1>Check-in · {{ $booking->booking_code }}</h1>
     <p class="subtitle">
-        <a href="{{ route('host.check-in.index') }}" style="color:#4f46e5;">← Danh sách check-in</a>
-        · <a href="{{ route('host.bookings.show', $booking) }}" style="color:#4f46e5;">Chi tiết đặt phòng</a>
+        <a href="{{ route('host.check-in.index') }}" style="color:#1C3557;">← Danh sách check-in</a>
+        · <a href="{{ route('host.bookings.show', $booking) }}" style="color:#1C3557;">Chi tiết đặt phòng</a>
     </p>
 
     @if ($errors->any())

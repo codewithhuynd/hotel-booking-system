@@ -7,16 +7,16 @@
 <style>
     /* Tổng thể & Typography */
     .message-detail-container {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        font-family: inherit;
         max-width: 900px;
         margin: 0 auto;
         padding: 20px;
-        color: #1e293b;
+        color: #23272E;
     }
     .message-detail-container h1 {
         font-size: 1.75rem;
         font-weight: 700;
-        color: #0f172a;
+        color: #1C3557;
         margin-top: 0;
         margin-bottom: 1.5rem;
     }
@@ -28,9 +28,9 @@
         margin-bottom: 1.5rem;
         font-size: 0.95rem;
         font-weight: 500;
-        color: #15803d;
-        background: #f0fdf4;
-        border-left: 4px solid #16a34a;
+        color: #1F6B3A;
+        background: #EEF6F0;
+        border-left: 4px solid #1F6B3A;
     }
 
     /* Khối thẻ chứa nội dung chính (Card) */
@@ -38,7 +38,7 @@
         background: white;
         padding: 2rem;
         border-radius: 12px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E3E2DC;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
 
@@ -49,7 +49,7 @@
         gap: 1.25rem;
         margin-bottom: 2rem;
         padding-bottom: 1.5rem;
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid #F3F1EA;
     }
     .meta-row {
         display: flex;
@@ -59,13 +59,13 @@
     .meta-label {
         font-size: 0.8rem;
         font-weight: 700;
-        color: #64748b;
+        color: #5A626E;
         text-transform: uppercase;
         letter-spacing: 0.05em;
     }
     .meta-value {
         font-size: 1rem;
-        color: #0f172a;
+        color: #1C3557;
         font-weight: 500;
     }
 
@@ -77,8 +77,8 @@
         font-size: 0.75rem;
         font-weight: 700;
         letter-spacing: 0.05em;
-        background: #f1f5f9;
-        color: #475569;
+        background: #F3F1EA;
+        color: #3F4651;
         width: fit-content;
     }
 
@@ -89,36 +89,36 @@
     .content-title {
         font-size: 0.85rem;
         font-weight: 700;
-        color: #334155;
+        color: #2C3139;
         text-transform: uppercase;
         letter-spacing: 0.05em;
         margin-bottom: 0.5rem;
     }
     .message-box {
-        background: #f8fafc;
+        background: #FBFAF6;
         padding: 1.25rem;
         border-radius: 8px;
-        color: #334155;
+        color: #2C3139;
         line-height: 1.6;
         font-size: 0.95rem;
-        border: 1px solid #f1f5f9;
+        border: 1px solid #F3F1EA;
         white-space: pre-line;
     }
     .reply-box {
-        background: #f0fdfa;
+        background: #E6EDE8;
         padding: 1.25rem;
         border-radius: 8px;
         color: #115e59;
         line-height: 1.6;
         font-size: 0.95rem;
-        border: 1px solid #ccfbf1;
+        border: 1px solid #E6EDE8;
         white-space: pre-line;
     }
 
     /* Nút bấm hành động tương tác form */
     .btn-action-primary {
         padding: 10px 20px;
-        background: #2563eb;
+        background: #1C3557;
         color: white;
         border: none;
         border-radius: 8px;
@@ -128,12 +128,12 @@
         transition: background-color 0.15s ease;
     }
     .btn-action-primary:hover {
-        background: #1d4ed8;
+        background: #142844;
     }
     .btn-action-disabled {
         padding: 10px 20px;
-        background: #cbd5e1;
-        color: #64748b;
+        background: #CFCDC4;
+        color: #5A626E;
         border: none;
         border-radius: 8px;
         cursor: not-allowed;
@@ -159,7 +159,7 @@
             </div>
             <div class="meta-row">
                 <span class="meta-label">Email</span>
-                <span class="meta-value" style="color: #2563eb;">{{ $contactMessage->email }}</span>
+                <span class="meta-value" style="color: #1C3557;">{{ $contactMessage->email }}</span>
             </div>
             <div class="meta-row">
                 <span class="meta-label">Người dùng</span>
@@ -195,20 +195,20 @@
             </div>
         @endif
 
-        <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #f1f5f9;">
+        <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #F3F1EA;">
             <div class="content-section" style="margin-bottom: 1rem;">
                 <div class="content-title">Gửi phản hồi qua email</div>
-                <p style="font-size: 0.92rem; color: #475569; margin-bottom: 0.75rem;">
+                <p style="font-size: 0.92rem; color: #3F4651; margin-bottom: 0.75rem;">
                     Nhập nội dung phản hồi để gửi trực tiếp tới email khách: <strong>{{ $contactMessage->email }}</strong>
                 </p>
 
                 <form method="POST" action="{{ route('host.contact-messages.send-reply', $contactMessage) }}">
                     @csrf
 
-                    <textarea name="reply_message" rows="5" placeholder="Nhập nội dung phản hồi cho khách..." style="width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; font-size: 0.95rem; color: #0f172a; background: #fff; resize: vertical;">{{ old('reply_message', $contactMessage->reply_message ?? '') }}</textarea>
+                    <textarea name="reply_message" rows="5" placeholder="Nhập nội dung phản hồi cho khách..." style="width: 100%; border: 1px solid #CFCDC4; border-radius: 10px; padding: 12px 14px; font-size: 0.95rem; color: #1C3557; background: #fff; resize: vertical;">{{ old('reply_message', $contactMessage->reply_message ?? '') }}</textarea>
 
                     @error('reply_message')
-                        <p style="color: #dc2626; font-size: 0.9rem; margin-top: 0.5rem;">{{ $message }}</p>
+                        <p style="color: #A3302A; font-size: 0.9rem; margin-top: 0.5rem;">{{ $message }}</p>
                     @enderror
 
                     <div style="display: flex; gap: 10px; margin-top: 1rem; flex-wrap: wrap;">
@@ -217,7 +217,7 @@
                         </button>
 
                         @if($contactMessage->status !== 'replied')
-                            <button type="submit" formaction="{{ route('host.contact-messages.reply', $contactMessage) }}" class="btn-action-primary" style="background: #0f766e;">
+                            <button type="submit" formaction="{{ route('host.contact-messages.reply', $contactMessage) }}" class="btn-action-primary" style="background: #1C3557;">
                                 Đánh dấu đã phản hồi
                             </button>
                         @else

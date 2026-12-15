@@ -31,7 +31,7 @@
                     Thông Báo Của Bạn
                 </h1>
 
-                <p class="text-slate-300 leading-8 max-w-2xl">
+                <p class="text-charcoal leading-8 max-w-2xl">
                     Theo dõi trạng thái đặt phòng,
                     thanh toán và các cập nhật mới nhất.
                 </p>
@@ -68,13 +68,13 @@
 
     <div class="glass-box p-12 text-center">
 
-        <i class="fa-solid fa-bell-slash text-5xl text-slate-500 mb-5"></i>
+        <i class="fa-solid fa-bell-slash text-5xl text-muted mb-5"></i>
 
         <h3 class="text-2xl font-bold mb-3">
             Chưa Có Thông Báo
         </h3>
 
-        <p class="text-slate-400">
+        <p class="text-muted">
             Hiện tại bạn chưa có thông báo nào mới.
         </p>
 
@@ -111,13 +111,13 @@
 
                         </h3>
 
-                        <p class="text-slate-300 leading-7 mb-3">
+                        <p class="text-charcoal leading-7 mb-3">
 
                             {{ $notification->data['message'] ?? '' }}
 
                         </p>
 
-                        <small class="text-slate-500">
+                        <small class="text-muted">
 
                             <i class="fa-regular fa-clock mr-1"></i>
 

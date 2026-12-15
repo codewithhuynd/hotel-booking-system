@@ -4,7 +4,7 @@
 
 @section('content')
 
-<div style="font-family: 'Segoe UI', sans-serif; padding: 24px; color: #0f172a; max-width: 850px; margin: 0 auto;">
+<div style="font-family: inherit; padding: 24px; color: #1C3557; max-width: 850px; margin: 0 auto;">
 
     <!-- HEADER -->
     <div style="
@@ -20,7 +20,7 @@
 
             <p style="
                 font-size: 13px;
-                color: #64748b;
+                color: #5A626E;
                 margin-bottom: 6px;
             ">
                 Quản lý hệ thống phòng khách sạn
@@ -30,7 +30,7 @@
                 font-size: 32px;
                 font-weight: 700;
                 margin: 0;
-                color: #0f172a;
+                color: #1C3557;
             ">
                 Thêm phòng mới
             </h1>
@@ -39,14 +39,14 @@
 
         <a href="{{ route('host.rooms.index') }}"
            style="
-                color: #2563eb;
+                color: #1C3557;
                 text-decoration: none;
                 font-weight: 600;
                 font-size: 14px;
                 display: flex;
                 align-items: center;
                 gap: 8px;
-                background: #eff6ff;
+                background: #E4EAF2;
                 padding: 12px 16px;
                 border-radius: 14px;
                 transition: .2s;
@@ -64,9 +64,9 @@
     @if($errors->any())
 
         <div style="
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #b91c1c;
+            background: #FBF0EE;
+            border: 1px solid #F0C9C5;
+            color: #8A2722;
             padding: 18px 20px;
             border-radius: 18px;
             margin-bottom: 24px;
@@ -112,8 +112,8 @@
                 background: white;
                 border-radius: 28px;
                 padding: 34px;
-                border: 1px solid #e2e8f0;
-                box-shadow: 0 12px 40px rgba(15,23,42,0.06);
+                border: 1px solid #E3E2DC;
+                box-shadow: 0 12px 40px rgba(28, 53, 87,0.06);
           ">
 
         @csrf
@@ -135,11 +135,11 @@
                     gap: 8px;
                     font-size: 14px;
                     font-weight: 700;
-                    color: #334155;
+                    color: #2C3139;
                     margin-bottom: 10px;
                 ">
 
-                    <i class="fa-solid fa-hashtag" style="color:#2563eb;"></i>
+                    <i class="fa-solid fa-hashtag" style="color:#1C3557;"></i>
 
                     Mã phòng
 
@@ -152,11 +152,11 @@
                        style="
                             width: 100%;
                             padding: 14px 16px;
-                            border: 1px solid #cbd5e1;
+                            border: 1px solid #CFCDC4;
                             border-radius: 16px;
                             font-size: 14px;
                             box-sizing: border-box;
-                            color: #0f172a;
+                            color: #1C3557;
                             outline: none;
                             transition: .2s;
                        ">
@@ -172,11 +172,11 @@
                     gap: 8px;
                     font-size: 14px;
                     font-weight: 700;
-                    color: #334155;
+                    color: #2C3139;
                     margin-bottom: 10px;
                 ">
 
-                    <i class="fa-solid fa-bed" style="color:#0f172a;"></i>
+                    <i class="fa-solid fa-bed" style="color:#1C3557;"></i>
 
                     Tên phòng
 
@@ -189,11 +189,11 @@
                        style="
                             width: 100%;
                             padding: 14px 16px;
-                            border: 1px solid #cbd5e1;
+                            border: 1px solid #CFCDC4;
                             border-radius: 16px;
                             font-size: 14px;
                             box-sizing: border-box;
-                            color: #0f172a;
+                            color: #1C3557;
                             outline: none;
                             transition: .2s;
                        ">
@@ -211,11 +211,11 @@
                 gap: 8px;
                 font-size: 14px;
                 font-weight: 700;
-                color: #334155;
+                color: #2C3139;
                 margin-bottom: 10px;
             ">
 
-                <i class="fa-solid fa-align-left" style="color:#7c3aed;"></i>
+                <i class="fa-solid fa-align-left" style="color:#856830;"></i>
 
                 Mô tả phòng
 
@@ -228,12 +228,12 @@
                     width: 100%;
                     min-height: 140px;
                     padding: 16px;
-                    border: 1px solid #cbd5e1;
+                    border: 1px solid #CFCDC4;
                     border-radius: 18px;
                     font-size: 14px;
-                    color: #0f172a;
+                    color: #1C3557;
                     resize: vertical;
-                    font-family: 'Segoe UI', sans-serif;
+                    font-family: inherit;
                     outline: none;
                     box-sizing: border-box;
                 ">{{ old('description') }}</textarea>
@@ -257,11 +257,11 @@
                     gap: 8px;
                     font-size: 14px;
                     font-weight: 700;
-                    color: #334155;
+                    color: #2C3139;
                     margin-bottom: 10px;
                 ">
 
-                    <i class="fa-solid fa-money-bill-wave" style="color:#059669;"></i>
+                    <i class="fa-solid fa-money-bill-wave" style="color:#1F6B3A;"></i>
 
                     Giá phòng (VNĐ)
 
@@ -274,11 +274,11 @@
                        style="
                             width: 100%;
                             padding: 14px 16px;
-                            border: 1px solid #cbd5e1;
+                            border: 1px solid #CFCDC4;
                             border-radius: 16px;
                             font-size: 14px;
                             box-sizing: border-box;
-                            color: #0f172a;
+                            color: #1C3557;
                             outline: none;
                        ">
 
@@ -293,11 +293,11 @@
                     gap: 8px;
                     font-size: 14px;
                     font-weight: 700;
-                    color: #334155;
+                    color: #2C3139;
                     margin-bottom: 10px;
                 ">
 
-                    <i class="fa-solid fa-users" style="color:#ea580c;"></i>
+                    <i class="fa-solid fa-users" style="color:#7A5A12;"></i>
 
                     Sức chứa
 
@@ -310,11 +310,11 @@
                        style="
                             width: 100%;
                             padding: 14px 16px;
-                            border: 1px solid #cbd5e1;
+                            border: 1px solid #CFCDC4;
                             border-radius: 16px;
                             font-size: 14px;
                             box-sizing: border-box;
-                            color: #0f172a;
+                            color: #1C3557;
                             outline: none;
                        ">
 
@@ -329,11 +329,11 @@
                     gap: 8px;
                     font-size: 14px;
                     font-weight: 700;
-                    color: #334155;
+                    color: #2C3139;
                     margin-bottom: 10px;
                 ">
 
-                    <i class="fa-solid fa-circle-check" style="color:#2563eb;"></i>
+                    <i class="fa-solid fa-circle-check" style="color:#1C3557;"></i>
 
                     Trạng thái
 
@@ -343,10 +343,10 @@
                         style="
                             width: 100%;
                             padding: 14px 16px;
-                            border: 1px solid #cbd5e1;
+                            border: 1px solid #CFCDC4;
                             border-radius: 16px;
                             font-size: 14px;
-                            color: #0f172a;
+                            color: #1C3557;
                             background: white;
                             outline: none;
                             height: 52px;
@@ -375,7 +375,7 @@
 
             <button type="submit"
                     style="
-                        background: linear-gradient(135deg,#2563eb,#1d4ed8);
+                        background: linear-gradient(135deg,#1C3557,#142844);
                         color: white;
                         border: none;
                         padding: 14px 24px;
@@ -386,7 +386,7 @@
                         display: flex;
                         align-items: center;
                         gap: 10px;
-                        box-shadow: 0 10px 25px rgba(37,99,235,0.25);
+                        box-shadow: 0 10px 25px rgba(28, 53, 87,0.25);
                     ">
 
                 <i class="fa-solid fa-plus"></i>
@@ -398,12 +398,12 @@
             <a href="{{ route('host.rooms.index') }}"
                style="
                     text-decoration: none;
-                    color: #475569;
+                    color: #3F4651;
                     font-size: 14px;
                     font-weight: 600;
                     padding: 14px 18px;
                     border-radius: 16px;
-                    border: 1px solid #cbd5e1;
+                    border: 1px solid #CFCDC4;
                     background: white;
                     display: flex;
                     align-items: center;

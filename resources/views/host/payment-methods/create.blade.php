@@ -6,17 +6,17 @@
 
 <style>
     .form-container {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        font-family: inherit;
         max-width: 800px;
         margin: 0 auto;
         padding: 20px;
-        color: #1e293b;
+        color: #23272E;
     }
 
     .form-container h1 {
         font-size: 1.75rem;
         font-weight: 700;
-        color: #0f172a;
+        color: #1C3557;
         margin-bottom: 1.5rem;
     }
 
@@ -24,7 +24,7 @@
         background: white;
         padding: 2rem;
         border-radius: 12px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E3E2DC;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
 
@@ -48,23 +48,23 @@
     .form-group label {
         font-size: 0.85rem;
         font-weight: 600;
-        color: #475569;
+        color: #3F4651;
     }
 
     .form-control {
         width: 100%;
         padding: 10px 14px;
         font-size: 0.95rem;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #CFCDC4;
         border-radius: 8px;
-        color: #0f172a;
+        color: #1C3557;
         background-color: #fff;
     }
 
     .form-control:focus {
         outline: none;
-        border-color: #16a34a;
-        box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+        border-color: #1C3557;
+        box-shadow: 0 0 0 3px rgba(28, 53, 87, 0.1);
     }
 
     select.form-control {
@@ -82,10 +82,10 @@
     }
 
     .qr-upload-zone {
-        background: #f8fafc;
+        background: #FBFAF6;
         padding: 1rem;
         border-radius: 8px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E3E2DC;
     }
 
     .checkbox-container {
@@ -95,25 +95,25 @@
         cursor: pointer;
         font-size: 0.95rem;
         font-weight: 600;
-        color: #334155;
+        color: #2C3139;
         user-select: none;
     }
 
     .checkbox-container input {
         width: 18px;
         height: 18px;
-        accent-color: #16a34a;
+        accent-color: #1F6B3A;
     }
 
     .form-actions {
         margin-top: 2rem;
         padding-top: 1.5rem;
-        border-top: 1px solid #f1f5f9;
+        border-top: 1px solid #F3F1EA;
     }
 
     .btn-submit {
         padding: 10px 24px;
-        background: #16a34a;
+        background: #1C3557;
         color: white;
         border: none;
         border-radius: 8px;
@@ -123,7 +123,7 @@
     }
 
     .btn-submit:hover {
-        background: #15803d;
+        background: #142844;
     }
 </style>
 

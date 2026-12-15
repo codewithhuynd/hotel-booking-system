@@ -5,7 +5,7 @@
 @section('content')
 
 <div style="
-    font-family:'Segoe UI', sans-serif;
+    font-family: inherit;
     max-width:760px;
 ;">
 
@@ -25,7 +25,7 @@
                 font-size:12px;
                 text-transform:uppercase;
                 letter-spacing:2px;
-                color:#16a34a;
+                color:#1F6B3A;
                 font-weight:700;
                 margin-bottom:6px;
             ">
@@ -35,7 +35,7 @@
             <h1 style="
                 font-size:36px;
                 font-weight:800;
-                color:#0f172a;
+                color:#1C3557;
                 line-height:1.2;
             ">
                 Chỉnh sửa người dùng
@@ -51,13 +51,13 @@
                 padding:14px 18px;
                 border-radius:16px;
                 background:white;
-                border:1px solid #e2e8f0;
-                color:#334155;
+                border:1px solid #E3E2DC;
+                color:#2C3139;
                 text-decoration:none;
                 font-size:14px;
                 font-weight:700;
                 transition:0.25s ease;
-                box-shadow:0 8px 20px rgba(15,23,42,0.05);
+                box-shadow:0 8px 20px rgba(28, 53, 87,0.05);
             "
             onmouseover="this.style.transform='translateY(-2px)'"
             onmouseout="this.style.transform='translateY(0)'">
@@ -73,15 +73,15 @@
         background:white;
         border-radius:30px;
         overflow:hidden;
-        border:1px solid #e2e8f0;
-        box-shadow:0 20px 45px rgba(15,23,42,0.06);
+        border:1px solid #E3E2DC;
+        box-shadow:0 20px 45px rgba(28, 53, 87,0.06);
     ">
 
         <!-- TOP -->
         <div style="
             padding:28px 32px;
-            border-bottom:1px solid #f1f5f9;
-            background:linear-gradient(to right,#ffffff,#f8fafc);
+            border-bottom:1px solid #F3F1EA;
+            background:linear-gradient(to right,#ffffff,#FBFAF6);
         ">
 
             <div style="
@@ -94,14 +94,14 @@
                     width:68px;
                     height:68px;
                     border-radius:22px;
-                    background:linear-gradient(135deg,#16a34a,#22c55e);
+                    background:linear-gradient(135deg,#1C3557,#1C3557);
                     color:white;
                     display:flex;
                     align-items:center;
                     justify-content:center;
                     font-size:26px;
                     font-weight:800;
-                    box-shadow:0 15px 30px rgba(34,197,94,0.2);
+                    box-shadow:0 15px 30px rgba(28, 53, 87,0.2);
                 ">
                     {{ strtoupper(substr($user->full_name, 0, 1)) }}
                 </div>
@@ -111,14 +111,14 @@
                     <h2 style="
                         font-size:24px;
                         font-weight:800;
-                        color:#0f172a;
+                        color:#1C3557;
                         margin-bottom:4px;
                     ">
                         {{ $user->full_name }}
                     </h2>
 
                     <p style="
-                        color:#64748b;
+                        color:#5A626E;
                         font-size:14px;
                     ">
                         {{ $user->email }}
@@ -141,7 +141,7 @@
             @method('PUT')
 
             @if($errors->any())
-                <div style="padding:14px 16px;background:#fef2f2;border-left:4px solid #dc2626;border-radius:8px;margin-bottom:22px;color:#991b1b;font-weight:600;">
+                <div style="padding:14px 16px;background:#FBF0EE;border-left:4px solid #A3302A;border-radius:8px;margin-bottom:22px;color:#8A2722;font-weight:600;">
                     {{ $errors->first() }}
                 </div>
             @endif
@@ -154,11 +154,11 @@
                     margin-bottom:10px;
                     font-size:13px;
                     font-weight:700;
-                    color:#334155;
+                    color:#2C3139;
                     text-transform:uppercase;
                     letter-spacing:1px;
                 ">
-                    👤 Họ và tên
+                    <i class="fa-solid fa-user" aria-hidden="true"></i> Họ và tên
                 </label>
 
                 <input
@@ -170,16 +170,16 @@
                         width:100%;
                         padding:16px 18px;
                         border-radius:18px;
-                        border:1px solid #dbe2ea;
-                        background:#f8fafc;
+                        border:1px solid #E3E2DC;
+                        background:#FBFAF6;
                         font-size:15px;
-                        color:#0f172a;
+                        color:#1C3557;
                         outline:none;
                         transition:0.25s ease;
                         box-sizing:border-box;
                     "
-                    onfocus="this.style.borderColor='#22c55e';this.style.background='white';this.style.boxShadow='0 0 0 4px rgba(34,197,94,0.12)'"
-                    onblur="this.style.borderColor='#dbe2ea';this.style.background='#f8fafc';this.style.boxShadow='none'">
+                    onfocus="this.style.borderColor='#1C3557';this.style.background='white';this.style.boxShadow='0 0 0 4px rgba(28,53,87,0.12)'"
+                    onblur="this.style.borderColor='#E3E2DC';this.style.background='#FBFAF6';this.style.boxShadow='none'">
 
             </div>
 
@@ -191,11 +191,11 @@
                     margin-bottom:10px;
                     font-size:13px;
                     font-weight:700;
-                    color:#334155;
+                    color:#2C3139;
                     text-transform:uppercase;
                     letter-spacing:1px;
                 ">
-                    📞 Số điện thoại
+                    <i class="fa-solid fa-phone" aria-hidden="true"></i> Số điện thoại
                 </label>
 
                 <input
@@ -207,16 +207,16 @@
                         width:100%;
                         padding:16px 18px;
                         border-radius:18px;
-                        border:1px solid #dbe2ea;
-                        background:#f8fafc;
+                        border:1px solid #E3E2DC;
+                        background:#FBFAF6;
                         font-size:15px;
-                        color:#0f172a;
+                        color:#1C3557;
                         outline:none;
                         transition:0.25s ease;
                         box-sizing:border-box;
                     "
-                    onfocus="this.style.borderColor='#22c55e';this.style.background='white';this.style.boxShadow='0 0 0 4px rgba(34,197,94,0.12)'"
-                    onblur="this.style.borderColor='#dbe2ea';this.style.background='#f8fafc';this.style.boxShadow='none'">
+                    onfocus="this.style.borderColor='#1C3557';this.style.background='white';this.style.boxShadow='0 0 0 4px rgba(28,53,87,0.12)'"
+                    onblur="this.style.borderColor='#E3E2DC';this.style.background='#FBFAF6';this.style.boxShadow='none'">
 
             </div>
 
@@ -228,11 +228,11 @@
                     margin-bottom:10px;
                     font-size:13px;
                     font-weight:700;
-                    color:#334155;
+                    color:#2C3139;
                     text-transform:uppercase;
                     letter-spacing:1px;
                 ">
-                    🎂 Ngày sinh
+                    <i class="fa-solid fa-cake-candles" aria-hidden="true"></i> Ngày sinh
                 </label>
 
                 <input
@@ -243,17 +243,17 @@
                         width:100%;
                         padding:16px 18px;
                         border-radius:18px;
-                        border:1px solid #dbe2ea;
-                        background:#f8fafc;
+                        border:1px solid #E3E2DC;
+                        background:#FBFAF6;
                         font-size:15px;
-                        color:#0f172a;
+                        color:#1C3557;
                         outline:none;
                         transition:0.25s ease;
                         box-sizing:border-box;
-                        font-family:'Segoe UI', sans-serif;
+                        font-family: inherit;
                     "
-                    onfocus="this.style.borderColor='#22c55e';this.style.background='white';this.style.boxShadow='0 0 0 4px rgba(34,197,94,0.12)'"
-                    onblur="this.style.borderColor='#dbe2ea';this.style.background='#f8fafc';this.style.boxShadow='none'">
+                    onfocus="this.style.borderColor='#1C3557';this.style.background='white';this.style.boxShadow='0 0 0 4px rgba(28,53,87,0.12)'"
+                    onblur="this.style.borderColor='#E3E2DC';this.style.background='#FBFAF6';this.style.boxShadow='none'">
 
             </div>
 
@@ -264,7 +264,7 @@
                 gap:14px;
                 flex-wrap:wrap;
                 padding-top:10px;
-                border-top:1px solid #f1f5f9;
+                border-top:1px solid #F3F1EA;
             ">
 
                 <!-- SAVE -->
@@ -275,17 +275,17 @@
                         cursor:pointer;
                         padding:16px 28px;
                         border-radius:18px;
-                        background:linear-gradient(135deg,#16a34a,#22c55e);
+                        background:linear-gradient(135deg,#1C3557,#1C3557);
                         color:white;
                         font-size:15px;
                         font-weight:800;
-                        box-shadow:0 15px 30px rgba(34,197,94,0.2);
+                        box-shadow:0 15px 30px rgba(28, 53, 87,0.2);
                         transition:0.25s ease;
                     "
                     onmouseover="this.style.transform='translateY(-2px)'"
                     onmouseout="this.style.transform='translateY(0)'">
 
-                    💾 Lưu thay đổi
+                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Lưu thay đổi
 
                 </button>
 
@@ -297,15 +297,15 @@
                         justify-content:center;
                         padding:16px 24px;
                         border-radius:18px;
-                        border:1px solid #dbe2ea;
+                        border:1px solid #E3E2DC;
                         background:white;
-                        color:#475569;
+                        color:#3F4651;
                         text-decoration:none;
                         font-size:15px;
                         font-weight:700;
                         transition:0.25s ease;
                     "
-                    onmouseover="this.style.background='#f8fafc'"
+                    onmouseover="this.style.background='#FBFAF6'"
                     onmouseout="this.style.background='white'">
 
                     Hủy bỏ

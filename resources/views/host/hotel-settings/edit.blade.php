@@ -7,17 +7,17 @@
 <style>
     /* Tổng thể & Typography */
     .edit-settings-container {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        font-family: inherit;
         max-width: 900px;
         margin: 0 auto;
         padding: 20px;
-        color: #1e293b;
+        color: #23272E;
     }
 
     .edit-settings-container h1 {
         font-size: 1.75rem;
         font-weight: 700;
-        color: #0f172a;
+        color: #1C3557;
         margin-top: 0;
         margin-bottom: 1.5rem;
     }
@@ -27,7 +27,7 @@
         background: white;
         padding: 2rem;
         border-radius: 12px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E3E2DC;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
 
@@ -39,11 +39,11 @@
     .form-section h2 {
         font-size: 1.1rem;
         font-weight: 600;
-        color: #475569;
+        color: #3F4651;
         margin-top: 0;
         margin-bottom: 1.5rem;
         padding-bottom: 0.5rem;
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid #F3F1EA;
         text-transform: uppercase;
         letter-spacing: 0.05em;
     }
@@ -51,7 +51,7 @@
     /* Hệ thống lưới ô nhập liệu (Grid Form) */
     .form-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
         gap: 1.25rem;
     }
 
@@ -69,7 +69,7 @@
     .form-group label {
         font-size: 0.85rem;
         font-weight: 600;
-        color: #475569;
+        color: #3F4651;
     }
 
     .form-group input[type="text"],
@@ -78,11 +78,11 @@
     .form-group input[type="number"],
     .form-group textarea {
         font-family: inherit;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #CFCDC4;
         border-radius: 8px;
         padding: 10px 14px;
         background-color: #fff;
-        color: #1e293b;
+        color: #23272E;
         font-size: 0.95rem;
         width: 100%;
         box-sizing: border-box;
@@ -92,13 +92,13 @@
     .form-group input:focus,
     .form-group textarea:focus {
         outline: none;
-        border-color: #2563eb;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        border-color: #1C3557;
+        box-shadow: 0 0 0 3px rgba(28, 53, 87, 0.1);
     }
 
     /* Định dạng thông báo lỗi validation */
     .error-message {
-        color: #dc2626;
+        color: #A3302A;
         font-size: 0.85rem;
         margin: 2px 0 0 0;
         font-weight: 500;
@@ -113,23 +113,23 @@
 
     .file-input-custom {
         font-size: 0.9rem;
-        color: #475569;
+        color: #3F4651;
     }
 
     .file-input-custom::-webkit-file-upload-button {
-        background: #f1f5f9;
-        border: 1px solid #cbd5e1;
+        background: #F3F1EA;
+        border: 1px solid #CFCDC4;
         padding: 8px 14px;
         border-radius: 6px;
         font-weight: 600;
-        color: #334155;
+        color: #2C3139;
         cursor: pointer;
         margin-right: 10px;
         transition: background 0.15s ease;
     }
 
     .file-input-custom::-webkit-file-upload-button:hover {
-        background: #e2e8f0;
+        background: #E3E2DC;
     }
 
     .current-image-preview {
@@ -138,8 +138,8 @@
         gap: 12px;
         margin-top: 0.5rem;
         padding: 8px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
+        background: #FBFAF6;
+        border: 1px solid #E3E2DC;
         border-radius: 8px;
         max-width: max-content;
     }
@@ -149,13 +149,13 @@
         height: 50px;
         object-fit: cover;
         border-radius: 4px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #CFCDC4;
     }
 
     /* Hệ thống nút bấm chính chủ của bạn */
     .btn-submit {
         padding: 12px 24px;
-        background: #16a34a;
+        background: #1C3557;
         color: white;
         border: none;
         border-radius: 8px;
@@ -169,7 +169,7 @@
     }
 
     .btn-submit:hover {
-        background: #15803d;
+        background: #142844;
     }
 
     .btn-submit:active {
@@ -194,7 +194,7 @@
                     <div class="form-group">
                         <label>Tỷ lệ đặt cọc (%)</label>
                         <input type="number" name="deposit_percent" min="1" max="99" value="{{ old('deposit_percent', $setting->deposit_percent ?? 30) }}" required>
-                        <small style="color:#64748b">
+                        <small style="color:#5A626E">
                             Tỷ lệ tiền cọc áp dụng cho đặt phòng. Số tiền còn lại = 100% - tiền cọc.
                         </small>
                         @error('deposit_percent') <p class="error-message">{{ $message }}</p> @enderror
@@ -225,11 +225,11 @@
                             @if($setting->hero_image)
                             <div class="current-image-preview">
                                 <img src="{{ asset('storage/' . $setting->hero_image) }}" alt="Ảnh Hero hiện tại">
-                                <div style="font-size: 0.85rem; color: #64748b;">
-                                    <span style="display:block; font-weight: 500; color: #334155;">
+                                <div style="font-size: 0.85rem; color: #5A626E;">
+                                    <span style="display:block; font-weight: 500; color: #2C3139;">
                                         Hiện tại:
                                     </span>
-                                    <span style="font-family: monospace; font-size: 0.8rem;">
+                                    <span style="font-family: inherit; font-size: 0.8rem;">
                                         {{ $setting->hero_image }}
                                     </span>
                                 </div>
@@ -285,7 +285,7 @@
                         <label>Google Maps Embed</label>
                         <textarea name="google_map_embed" rows="5">{{ old('google_map_embed', $setting->google_map_embed) }}</textarea>
 
-                        <small style="color:#64748b">
+                        <small style="color:#5A626E">
                             Dán mã iframe Google Maps
                         </small>
                     </div>
@@ -293,7 +293,7 @@
             </div>
 
             <!-- NÚT BẤM LƯU GỐC DUY NHẤT -->
-            <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #f1f5f9;">
+            <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #F3F1EA;">
                 <button type="submit" class="btn-submit">
                     Lưu thay đổi
                 </button>

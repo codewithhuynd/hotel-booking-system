@@ -4,34 +4,36 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Hóa đơn {{ $booking->booking_code }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Lora:wght@600&display=swap">
     {{-- Trang độc lập, CSS viết sẵn: in ra giấy A4 bằng nút "In" của trình duyệt (Ctrl + P). --}}
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; background: #f1f5f9; font-family: "Segoe UI", Arial, sans-serif; color: #0f172a; font-size: 14px; }
-        .page { max-width: 820px; margin: 24px auto; background: #fff; padding: 36px 40px; border-radius: 12px; box-shadow: 0 10px 30px #0f172a14; }
+        body { margin: 0; background: #F3F1EA; font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif; color: #1C3557; font-size: 14px; }
+        .page { max-width: 820px; margin: 24px auto; background: #fff; padding: 36px 40px; border-radius: 12px; box-shadow: 0 10px 30px rgba(28, 53, 87, 0.08); }
         .toolbar { max-width: 820px; margin: 24px auto 0; display: flex; gap: 10px; justify-content: flex-end; padding: 0 4px; }
         .toolbar a, .toolbar button { border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 14px; }
-        .btn-print { background: #0f766e; color: #fff; }
-        .btn-back { background: #e2e8f0; color: #0f172a; }
-        header { display: flex; justify-content: space-between; gap: 24px; border-bottom: 2px solid #0f172a; padding-bottom: 16px; }
-        h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: .04em; }
-        .muted { color: #64748b; }
+        .btn-print { background: #1C3557; color: #fff; }
+        .btn-back { background: #E3E2DC; color: #1C3557; }
+        header { display: flex; justify-content: space-between; gap: 24px; border-bottom: 2px solid #1C3557; padding-bottom: 16px; }
+        h1 { margin: 0 0 4px; font-family: Lora, 'Times New Roman', serif; font-size: 24px; letter-spacing: .02em; }
+        .muted { color: #5A626E; }
         .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-        .badge-draft { background: #fef3c7; color: #92400e; }
-        .badge-final { background: #dcfce7; color: #166534; }
+        .badge-draft { background: #FBF0D9; color: #7A5A12; }
+        .badge-final { background: #E3F1E7; color: #1F6B3A; }
         .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 32px; margin: 18px 0; }
-        .grid div span { color: #64748b; display: inline-block; min-width: 120px; }
+        .grid div span { color: #5A626E; display: inline-block; min-width: 120px; }
         table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-        th, td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
-        th { background: #f8fafc; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #475569; }
+        th, td { padding: 8px 6px; border-bottom: 1px solid #E3E2DC; text-align: left; vertical-align: top; }
+        th { background: #FBFAF6; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #3F4651; }
         .num { text-align: right; white-space: nowrap; }
         h2 { font-size: 15px; margin: 24px 0 4px; }
         .totals { margin-left: auto; width: 340px; margin-top: 12px; }
         .totals div { display: flex; justify-content: space-between; padding: 5px 0; }
-        .totals .grand { border-top: 2px solid #0f172a; font-weight: 800; font-size: 16px; margin-top: 4px; padding-top: 8px; }
-        .owe { color: #b91c1c; font-weight: 800; }
-        .footer { margin-top: 28px; font-size: 12px; color: #64748b; border-top: 1px dashed #cbd5e1; padding-top: 10px; }
-        @media (max-width: 640px) { .page { padding: 20px; margin: 12px; } header, .grid { display: block; } .totals { width: 100%; } }
+        .totals .grand { border-top: 2px solid #1C3557; font-weight: 800; font-size: 16px; margin-top: 4px; padding-top: 8px; }
+        .owe { color: #8A2722; font-weight: 800; }
+        .footer { margin-top: 28px; font-size: 12px; color: #5A626E; border-top: 1px dashed #CFCDC4; padding-top: 10px; }
+        @media (max-width: 640px) { .page { padding: 20px; margin: 12px; } header, .grid { display: block; } .totals { width: 100%; } table { display: block; overflow-x: auto; } .toolbar { margin: 12px 12px 0; } }
         @media print {
             body { background: #fff; }
             .toolbar { display: none; }

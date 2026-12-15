@@ -8,21 +8,21 @@
     $freeDays = (int) config('hotel.free_cancellation_days', 3);
 @endphp
 
-<div style="border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; margin:12px 0; background:#f8fafc; color:#334155; font-size:14px; line-height:1.6;">
+<div style="border:1px solid #E3E2DC; border-radius:12px; padding:12px 14px; margin:12px 0; background:#FBFAF6; color:#2C3139; font-size:14px; line-height:1.6;">
     <div style="font-weight:600; margin-bottom:4px;">Thông tin thanh toán khi hủy</div>
     <div>Trạng thái thanh toán: <strong>{{ $booking->paymentStatusLabel() }}</strong></div>
     <div>Đã thanh toán / đã chuyển: <strong>{{ $money($settlement['transferred']) }}</strong></div>
 
     @if($settlement['forfeited'] > 0)
-        <div style="color:#be123c;">
+        <div style="color:#A3302A;">
             Không được hoàn (tiền cọc, hủy trong vòng {{ $freeDays }} ngày trước ngày nhận phòng):
             <strong>{{ $money($settlement['forfeited']) }}</strong>
         </div>
     @endif
 
-    <div style="color:#15803d;">Số tiền được hoàn: <strong>{{ $money($settlement['refund']) }}</strong></div>
+    <div style="color:#1F6B3A;">Số tiền được hoàn: <strong>{{ $money($settlement['refund']) }}</strong></div>
 
-    <div style="color:#64748b; font-size:13px; margin-top:4px;">
+    <div style="color:#5A626E; font-size:13px; margin-top:4px;">
         @if($byHotel)
             Khách sạn chủ động hủy nên khách được hoàn toàn bộ số tiền đã thanh toán.
         @elseif($settlement['transferred'] <= 0)

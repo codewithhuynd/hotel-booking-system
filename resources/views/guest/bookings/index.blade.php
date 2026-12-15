@@ -17,15 +17,15 @@
 
             <div class="flex items-center gap-2 mb-2">
 
-                <span class="h-px w-6 bg-emerald-500"></span>
+                <span class="h-px w-6 bg-navy"></span>
 
-                <span class="text-xs uppercase tracking-[0.25em] text-emerald-400 font-semibold">
+                <span class="text-xs uppercase tracking-[0.25em] text-gold-text font-semibold">
                     Tài khoản thành viên
                 </span>
 
             </div>
 
-            <h1 class="font-serif-luxury text-4xl md:text-5xl text-white font-semibold">
+            <h1 class="font-serif-luxury text-4xl md:text-5xl text-navy font-semibold">
                 Đơn Đặt Phòng Của Tôi
             </h1>
 
@@ -36,14 +36,14 @@
     <!-- Alert Notifications -->
 
     @if(session('success'))
-    <div class="mb-8 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm flex items-center gap-3">
+    <div class="mb-8 p-4 rounded-2xl bg-ok-soft border border-ok-line text-ok text-sm flex items-center gap-3">
         <i class="fa-solid fa-circle-check"></i>
         <span class="font-medium">{{ session('success') }}</span>
     </div>
     @endif
 
     @if(session('error'))
-    <div class="mb-8 p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-center gap-3">
+    <div class="mb-8 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-3">
         <i class="fa-solid fa-triangle-exclamation"></i>
         <span class="font-medium">{{ session('error') }}</span>
     </div>
@@ -59,15 +59,15 @@
 
             <!-- HEADER -->
 
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-white/10">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-line">
 
                 <div>
 
-                    <span class="text-[10px] uppercase tracking-[0.2em] text-emerald-400 font-bold block mb-1">
+                    <span class="text-[10px] uppercase tracking-[0.2em] text-gold-text font-bold block mb-1">
                         TÊN PHÒNG NGHỈ DƯỠNG
                     </span>
 
-                    <h2 class="font-serif-luxury text-2xl md:text-3xl text-white font-semibold tracking-wide">
+                    <h2 class="font-serif-luxury text-2xl md:text-3xl text-navy font-semibold tracking-wide">
                         {{ $booking->room?->room_name ?? 'Phòng không còn tồn tại' }}
                     </h2>
 
@@ -75,26 +75,26 @@
 
                 <div class="flex flex-wrap items-center gap-3">
 
-                    <span class="text-xs font-semibold tracking-wider bg-slate-900/60 text-slate-300 border border-slate-700 px-3.5 py-1.5 rounded-xl">
+                    <span class="text-xs font-semibold tracking-wider bg-white text-charcoal border border-line px-3.5 py-1.5 rounded-xl">
                         Mã: {{ $booking->booking_code }}
                     </span>
 
                     {{-- UC08 bước 4: chọn một phiếu để xem chi tiết --}}
                     <a href="{{ route('guest.bookings.show', $booking) }}"
-                        class="text-xs font-bold px-3.5 py-1.5 rounded-xl border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10">
+                        class="text-xs font-bold px-3.5 py-1.5 rounded-xl border border-ok-line text-ok hover:bg-ok-soft">
                         <i class="fa-solid fa-eye mr-1"></i> Xem chi tiết
                     </a>
 
                     @php
                     $bStatus = $booking->status;
-                    $bStatusColor = 'text-amber-400 bg-amber-500/10 border-amber-500/20';
+                    $bStatusColor = 'text-wait bg-wait-soft border-amber-500/20';
 
                     if(in_array($bStatus, ['confirmed', 'completed'], true)) {
-                    $bStatusColor = 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+                    $bStatusColor = 'text-ok bg-ok-soft border-ok-line';
                     } elseif(in_array($bStatus, ['cancelled'], true)) {
-                    $bStatusColor = 'text-red-400 bg-red-500/10 border-red-500/20';
+                    $bStatusColor = 'text-red-700 bg-red-50 border-red-200';
                     } elseif(in_array($bStatus, ['checked_in', 'checked_out'], true)) {
-                    $bStatusColor = 'text-blue-400 bg-blue-500/10 border-blue-500/20';
+                    $bStatusColor = 'text-navy bg-navy-soft border-blue-500/20';
                     }
                     @endphp
 
@@ -108,44 +108,44 @@
 
             <!-- INFO -->
 
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 py-6 border-b border-white/10 text-sm">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 py-6 border-b border-line text-sm">
 
                 <div>
-                    <span class="block text-xs uppercase tracking-wider text-slate-400 font-medium mb-1">
+                    <span class="block text-xs uppercase tracking-wider text-muted font-medium mb-1">
                         Ngày nhận phòng
                     </span>
 
-                    <strong class="text-white font-semibold text-base">
+                    <strong class="text-navy font-semibold text-base">
                         {{ $booking->check_in_date?->format('d/m/Y') ?? $booking->check_in_date }}
                     </strong>
                 </div>
 
                 <div>
-                    <span class="block text-xs uppercase tracking-wider text-slate-400 font-medium mb-1">
+                    <span class="block text-xs uppercase tracking-wider text-muted font-medium mb-1">
                         Ngày trả phòng
                     </span>
 
-                    <strong class="text-white font-semibold text-base">
+                    <strong class="text-navy font-semibold text-base">
                         {{ $booking->check_out_date?->format('d/m/Y') ?? $booking->check_out_date }}
                     </strong>
                 </div>
 
                 <div>
-                    <span class="block text-xs uppercase tracking-wider text-slate-400 font-medium mb-1">
+                    <span class="block text-xs uppercase tracking-wider text-muted font-medium mb-1">
                         Số lượng khách
                     </span>
 
-                    <strong class="text-white font-semibold text-base">
+                    <strong class="text-navy font-semibold text-base">
                         {{ $booking->guest_count }} người
                     </strong>
                 </div>
 
                 <div>
-                    <span class="block text-xs uppercase tracking-wider text-slate-400 font-medium mb-1 text-right">
+                    <span class="block text-xs uppercase tracking-wider text-muted font-medium mb-1 text-right">
                         Tổng chi phí
                     </span>
 
-                    <p class="text-right text-xl md:text-2xl font-black text-emerald-400 tracking-tight">
+                    <p class="text-right text-xl md:text-2xl font-black text-ok tracking-tight">
                         {{ number_format($booking->total_price) }} VND
                     </p>
                 </div>
@@ -154,7 +154,7 @@
 
             <!-- STATUS MESSAGE -->
 
-            <div class="py-4 text-xs md:text-sm text-slate-300 flex items-center gap-2 font-medium">
+            <div class="py-4 text-xs md:text-sm text-charcoal flex items-center gap-2 font-medium">
 
                 <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
 
@@ -162,22 +162,22 @@
                 <span>Chờ host xác nhận đơn đặt phòng của bạn.</span>
 
                 @elseif($booking->status === 'awaiting_deposit')
-                <span class="text-amber-400">Vui lòng tiến hành thanh toán tiền cọc để giữ chỗ.</span>
+                <span class="text-wait">Vui lòng tiến hành thanh toán tiền cọc để giữ chỗ.</span>
 
                 @elseif($booking->status === 'confirmed')
-                <span class="text-emerald-400">Đơn đặt phòng đã được xác nhận chính thức.</span>
+                <span class="text-ok">Đơn đặt phòng đã được xác nhận chính thức.</span>
 
                 @elseif($booking->status === 'checked_in')
-                <span class="text-blue-400">Chúc bạn có một kỳ nghỉ tuyệt vời tại Resort.</span>
+                <span class="text-navy">Chúc bạn có một kỳ nghỉ tuyệt vời tại Resort.</span>
 
                 @elseif($booking->status === 'checked_out')
-                <span class="text-purple-400">Đã hoàn tất thủ tục trả phòng nghỉ dưỡng.</span>
+                <span class="text-gold-text">Đã hoàn tất thủ tục trả phòng nghỉ dưỡng.</span>
 
                 @elseif($booking->status === 'completed')
-                <span class="text-emerald-400">Đơn đặt phòng đã hoàn thành trọn vẹn.</span>
+                <span class="text-ok">Đơn đặt phòng đã hoàn thành trọn vẹn.</span>
 
                 @elseif($booking->status === 'cancelled')
-                <span class="text-red-400">Đơn đặt phòng đã bị hủy bỏ.</span>
+                <span class="text-red-700">Đơn đặt phòng đã bị hủy bỏ.</span>
                 @endif
 
             </div>
@@ -186,26 +186,26 @@
 
             @if($booking->depositPayment)
 
-            <div class="mt-4 p-5 rounded-2xl bg-slate-900/40 border border-white/10">
+            <div class="mt-4 p-5 rounded-2xl bg-white border border-line">
 
                 @php $deposit = $booking->depositPayment; @endphp
 
                 <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-4">
 
-                    <h3 class="text-sm uppercase tracking-wider text-white font-bold flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <h3 class="text-sm uppercase tracking-wider text-navy font-bold flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-navy"></span>
                         Khoản thanh toán đặt cọc
                     </h3>
 
                     @php
                     $dStatus = $deposit->status;
-                    $dStatusClass = 'border-slate-700 text-slate-300 bg-slate-800';
+                    $dStatusClass = 'border-line text-charcoal bg-sand';
 
-                    if($dStatus === 'paid') $dStatusClass = 'border-emerald-500/20 text-emerald-400 bg-emerald-500/10';
+                    if($dStatus === 'paid') $dStatusClass = 'border-ok-line text-ok bg-ok-soft';
 
-                    if($dStatus === 'pending') $dStatusClass = 'border-amber-500/20 text-amber-400 bg-amber-500/10';
+                    if($dStatus === 'pending') $dStatusClass = 'border-amber-500/20 text-wait bg-wait-soft';
 
-                    if($dStatus === 'expired') $dStatusClass = 'border-red-500/20 text-red-400 bg-red-500/10';
+                    if($dStatus === 'expired') $dStatusClass = 'border-red-200 text-red-700 bg-red-50';
                     @endphp
 
                     <span class="text-[11px] uppercase font-bold tracking-wider px-3 py-1 rounded-lg border {{ $dStatusClass }}">
@@ -214,18 +214,18 @@
 
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-400 mb-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-muted mb-4">
 
                     <p>
                         Số tiền cọc:
-                        <strong class="text-white text-sm font-bold ml-1">
+                        <strong class="text-navy text-sm font-bold ml-1">
                             {{ number_format($deposit->deposit_amount) }} VND
                         </strong>
                     </p>
 
                     <p class="sm:text-right">
                         Hạn chót thanh toán:
-                        <strong class="text-slate-200 ml-1 font-medium">
+                        <strong class="text-charcoal ml-1 font-medium">
                             {{ $deposit->deposit_deadline?->format('d/m/Y H:i') ?? '—' }}
                         </strong>
                     </p>
@@ -237,7 +237,7 @@
                 <div class="pt-2">
 
                     <a href="{{ route('guest.payments.show', $deposit) }}"
-                        class="inline-block btn-shimmer bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-semibold text-xs px-5 py-2.5 rounded-xl shadow-md transition-all duration-300">
+                        class="inline-block btn-shimmer bg-gradient-to-r from-navy to-navy-dark hover:from-navy hover:to-navy-dark text-white font-semibold text-xs px-5 py-2.5 rounded-xl shadow-md transition-all duration-300">
 
                         Thanh toán cọc ngay
 
@@ -247,19 +247,19 @@
 
                 @elseif($deposit->status === 'pending')
 
-                <p class="text-xs text-amber-400 font-semibold">
+                <p class="text-xs text-wait font-semibold">
                     Đang chờ quản trị viên Resort xác nhận giao dịch thanh toán cọc.
                 </p>
 
                 @elseif($deposit->status === 'paid')
 
-                <p class="text-xs text-emerald-400 font-semibold">
+                <p class="text-xs text-ok font-semibold">
                     Bạn đã hoàn thành việc đóng tiền cọc an toàn.
                 </p>
 
                 @elseif($deposit->status === 'expired')
 
-                <p class="text-xs text-red-400 font-semibold">
+                <p class="text-xs text-red-700 font-semibold">
                     Liên kết thanh toán tiền đặt cọc đã hết thời hạn.
                 </p>
 
@@ -273,26 +273,26 @@
 
             @if($booking->finalPayment)
 
-            <div class="mt-4 p-5 rounded-2xl bg-slate-900/40 border border-white/10">
+            <div class="mt-4 p-5 rounded-2xl bg-white border border-line">
 
                 @php $final = $booking->finalPayment; @endphp
 
                 <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-4">
 
-                    <h3 class="text-sm uppercase tracking-wider text-white font-bold flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                    <h3 class="text-sm uppercase tracking-wider text-navy font-bold flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-navy"></span>
                         Khoản thanh toán còn lại
                     </h3>
 
                     @php
                     $fStatus = $final->status;
-                    $fStatusClass = 'border-slate-700 text-slate-300 bg-slate-800';
+                    $fStatusClass = 'border-line text-charcoal bg-sand';
 
-                    if($fStatus === 'paid') $fStatusClass = 'border-emerald-500/20 text-emerald-400 bg-emerald-500/10';
+                    if($fStatus === 'paid') $fStatusClass = 'border-ok-line text-ok bg-ok-soft';
 
-                    if($fStatus === 'pending') $fStatusClass = 'border-amber-500/20 text-amber-400 bg-amber-500/10';
+                    if($fStatus === 'pending') $fStatusClass = 'border-amber-500/20 text-wait bg-wait-soft';
 
-                    if($fStatus === 'expired') $fStatusClass = 'border-red-500/20 text-red-400 bg-red-500/10';
+                    if($fStatus === 'expired') $fStatusClass = 'border-red-200 text-red-700 bg-red-50';
                     @endphp
 
                     <span class="text-[11px] uppercase font-bold tracking-wider px-3 py-1 rounded-lg border {{ $fStatusClass }}">
@@ -301,18 +301,18 @@
 
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-400 mb-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-muted mb-4">
 
                     <p>
                         Số tiền còn lại:
-                        <strong class="text-white text-sm font-bold ml-1">
+                        <strong class="text-navy text-sm font-bold ml-1">
                             {{ number_format($final->deposit_amount) }} VND
                         </strong>
                     </p>
 
                     <p class="sm:text-right">
                         Hạn chót thanh toán:
-                        <strong class="text-slate-200 ml-1 font-medium">
+                        <strong class="text-charcoal ml-1 font-medium">
                             {{ $final->deposit_deadline?->format('d/m/Y H:i') ?? '—' }}
                         </strong>
                     </p>
@@ -324,7 +324,7 @@
                 <div class="pt-2">
 
                     <a href="{{ route('guest.payments.show', $final) }}"
-                        class="inline-block btn-shimmer bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-semibold text-xs px-5 py-2.5 rounded-xl shadow-md transition-all duration-300">
+                        class="inline-block btn-shimmer bg-gradient-to-r from-navy to-navy-dark hover:from-navy hover:to-navy-dark text-white font-semibold text-xs px-5 py-2.5 rounded-xl shadow-md transition-all duration-300">
 
                         Thanh toán phần còn lại
 
@@ -342,10 +342,10 @@
 
             @if($booking->canBeReviewed() && $booking->room)
 
-            <div class="mt-6 pt-5 border-t border-white/10 text-right">
+            <div class="mt-6 pt-5 border-t border-line text-right">
 
                 <a href="{{ route('guest.bookings.show', $booking) }}#review"
-                    class="inline-flex items-center gap-1.5 border border-amber-400/30 bg-amber-400/10 hover:bg-amber-400 text-amber-300 hover:text-slate-900 font-bold text-xs px-5 py-2.5 rounded-xl transition-all duration-300 shadow-sm">
+                    class="inline-flex items-center gap-1.5 border border-gold bg-wait-soft hover:bg-gold text-wait hover:text-charcoal font-bold text-xs px-5 py-2.5 rounded-xl transition-all duration-300 shadow-sm">
 
                     <i class="fa-solid fa-star"></i>
 
@@ -361,11 +361,11 @@
 
             @if(!in_array($booking->status, ['checked_in', 'checked_out', 'completed', 'cancelled'], true))
 
-            <div class="mt-6 pt-5 border-t border-white/10 text-right">
+            <div class="mt-6 pt-5 border-t border-line text-right">
 
                 <button type="button"
                     data-cancel-open="cancel-modal-{{ $booking->id }}"
-                    class="inline-flex items-center gap-1.5 border border-red-500/20 bg-red-500/10 hover:bg-red-500 text-red-400 hover:text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-all duration-300 shadow-sm">
+                    class="inline-flex items-center gap-1.5 border border-red-200 bg-red-50 hover:bg-red-500 text-red-700 hover:text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-all duration-300 shadow-sm">
 
                     <i class="fa-solid fa-trash"></i>
 
@@ -374,7 +374,7 @@
                 </button>
 
                 <div id="cancel-modal-{{ $booking->id }}" data-cancel-modal
-                    class="fixed inset-0 z-[99999] hidden bg-black/60 backdrop-blur-md">
+                    class="fixed inset-0 z-[99999] hidden bg-navy/60 backdrop-blur-md">
 
                     <div class="absolute inset-0 flex items-center justify-center p-4">
 
@@ -392,12 +392,12 @@ animate-modal custom-scroll">
                             <div
                                 class="flex items-center justify-between
             px-7 py-5
-            border-b border-slate-200
+            border-b border-line
             bg-white">
 
                                 <div>
 
-                                    <p class="text-[11px] uppercase tracking-[0.35em] text-rose-500 font-bold">
+                                    <p class="text-[11px] uppercase tracking-[0.35em] text-red-600 font-bold">
                                         Xác nhận hủy
                                     </p>
 
@@ -411,8 +411,8 @@ animate-modal custom-scroll">
                                     type="button"
                                     data-cancel-close="cancel-modal-{{ $booking->id }}"
                                     class="h-11 w-11 rounded-full
-                bg-slate-100 hover:bg-rose-500
-                text-slate-500 hover:text-white
+                bg-sand hover:bg-rose-500
+                text-muted hover:text-white
                 transition-all duration-300
                 flex items-center justify-center">
 
@@ -427,7 +427,7 @@ animate-modal custom-scroll">
 
                                 <p class="mb-5 leading-7">
                                     Bạn có chắc chắn muốn hủy đơn đặt phòng
-                                    <strong class="text-slate-900">
+                                    <strong class="text-charcoal">
                                         {{ $booking->booking_code }}
                                     </strong>
                                     không?
@@ -441,7 +441,7 @@ animate-modal custom-scroll">
 
                                     <div>
 
-                                        <label for="reason-{{ $booking->id }}" class="block mb-2 text-xs uppercase tracking-[0.2em] text-slate-500 font-bold">
+                                        <label for="reason-{{ $booking->id }}" class="block mb-2 text-xs uppercase tracking-[0.2em] text-muted font-bold">
                                             Lý do hủy
                                         </label>
 
@@ -452,10 +452,10 @@ animate-modal custom-scroll">
                                             required
                                             class="w-full rounded-2xl
                         border border-slate-300
-                        bg-slate-50
+                        bg-ivory
                         p-4
                         text-sm text-slate-800
-                        placeholder:text-slate-400
+                        placeholder:text-muted
                         focus:border-rose-400
                         focus:ring-4
                         focus:ring-rose-200
@@ -480,8 +480,8 @@ animate-modal custom-scroll">
                                     <div
                                         class="rounded-2xl
                     border border-amber-300
-                    bg-amber-50
-                    p-4 text-sm text-amber-800">
+                    bg-wait-soft
+                    p-4 text-sm text-wait">
 
                                         Vui lòng nhập thông tin tài khoản để nhận lại {{ number_format($settlement['refund'], 0, ',', '.') }} VND.
 
@@ -491,7 +491,7 @@ animate-modal custom-scroll">
 
                                         <div class="md:col-span-2">
 
-                                            <label for="bank_name-{{ $booking->id }}" class="block mb-2 text-xs uppercase tracking-[0.2em] text-slate-500 font-bold">
+                                            <label for="bank_name-{{ $booking->id }}" class="block mb-2 text-xs uppercase tracking-[0.2em] text-muted font-bold">
                                                 Ngân hàng nhận refund
                                             </label>
 
@@ -503,7 +503,7 @@ animate-modal custom-scroll">
                                                 placeholder="Ví dụ: Vietcombank"
                                                 required
                                                 class="w-full rounded-2xl border border-slate-300
-                            bg-slate-50 p-4 text-slate-800
+                            bg-ivory p-4 text-slate-800
                             focus:border-rose-400
                             focus:ring-4 focus:ring-rose-200
                             outline-none transition-all @error('bank_name') border-rose-400 ring-4 ring-rose-100 @enderror">
@@ -515,7 +515,7 @@ animate-modal custom-scroll">
 
                                         <div>
 
-                                            <label for="bank_account_number-{{ $booking->id }}" class="block mb-2 text-xs uppercase tracking-[0.2em] text-slate-500 font-bold">
+                                            <label for="bank_account_number-{{ $booking->id }}" class="block mb-2 text-xs uppercase tracking-[0.2em] text-muted font-bold">
                                                 Số tài khoản
                                             </label>
 
@@ -527,7 +527,7 @@ animate-modal custom-scroll">
                                                 placeholder="Nhập số tài khoản"
                                                 required
                                                 class="w-full rounded-2xl border border-slate-300
-                            bg-slate-50 p-4 text-slate-800
+                            bg-ivory p-4 text-slate-800
                             focus:border-rose-400
                             focus:ring-4 focus:ring-rose-200
                             outline-none transition-all @error('bank_account_number') border-rose-400 ring-4 ring-rose-100 @enderror">
@@ -539,7 +539,7 @@ animate-modal custom-scroll">
 
                                         <div>
 
-                                            <label for="bank_account_name-{{ $booking->id }}" class="block mb-2 text-xs uppercase tracking-[0.2em] text-slate-500 font-bold">
+                                            <label for="bank_account_name-{{ $booking->id }}" class="block mb-2 text-xs uppercase tracking-[0.2em] text-muted font-bold">
                                                 Chủ tài khoản
                                             </label>
 
@@ -551,7 +551,7 @@ animate-modal custom-scroll">
                                                 placeholder="Ví dụ: NGUYEN VAN A"
                                                 required
                                                 class="w-full rounded-2xl border border-slate-300
-                            bg-slate-50 p-4 text-slate-800
+                            bg-ivory p-4 text-slate-800
                             focus:border-rose-400
                             focus:ring-4 focus:ring-rose-200
                             outline-none transition-all @error('bank_account_name') border-rose-400 ring-4 ring-rose-100 @enderror">
@@ -572,7 +572,7 @@ animate-modal custom-scroll">
                                             type="button"
                                             data-cancel-close="cancel-modal-{{ $booking->id }}"
                                             class="px-5 py-3 rounded-2xl
-                        bg-slate-200 hover:bg-slate-300
+                        bg-sand hover:bg-line
                         text-slate-700 font-bold
                         transition-all">
 
@@ -585,7 +585,7 @@ animate-modal custom-scroll">
                                             class="px-5 py-3 rounded-2xl
                         bg-gradient-to-r from-rose-500 to-red-500
                         hover:from-rose-400 hover:to-red-400
-                        text-white font-bold
+                        text-navy font-bold
                         shadow-lg shadow-rose-500/30
                         transition-all duration-300
                         hover:-translate-y-1">
@@ -614,25 +614,25 @@ animate-modal custom-scroll">
 
         @empty
 
-        <div class="luxury-card rounded-3xl p-12 text-center border border-white/10 max-w-xl mx-auto">
+        <div class="luxury-card rounded-3xl p-12 text-center border border-line max-w-xl mx-auto">
 
-            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-900 border border-white/10 text-slate-400 mb-4">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white border border-line text-muted mb-4">
 
                 <i class="fa-solid fa-calendar-xmark text-2xl"></i>
 
             </div>
 
             {{-- A2 (UC08): khách chưa có phiếu đặt phòng nào --}}
-            <h3 class="font-serif-luxury text-2xl text-white font-bold mb-2">
+            <h3 class="font-serif-luxury text-2xl text-navy font-bold mb-2">
                 Bạn chưa có lịch sử đặt phòng
             </h3>
 
-            <p class="text-slate-400 text-sm max-w-xs mx-auto mb-6">
+            <p class="text-muted text-sm max-w-xs mx-auto mb-6">
                 Các phiếu đặt phòng của bạn sẽ hiển thị tại đây sau khi bạn đặt phòng.
             </p>
 
             <a href="{{ route('rooms.index') }}"
-                class="inline-block btn-shimmer bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-semibold text-xs px-6 py-3 rounded-xl shadow-md transition-all duration-300">
+                class="inline-block btn-shimmer bg-gradient-to-r from-navy to-navy-dark hover:from-navy hover:to-navy-dark text-white font-semibold text-xs px-6 py-3 rounded-xl shadow-md transition-all duration-300">
 
                 Khám phá danh sách phòng nghỉ
 

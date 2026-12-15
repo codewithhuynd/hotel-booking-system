@@ -7,16 +7,16 @@
 <style>
     /* Tổng thể & Typography */
     .edit-section-container {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        font-family: inherit;
         max-width: 800px;
         margin: 0 auto;
         padding: 20px;
-        color: #1e293b;
+        color: #23272E;
     }
     .edit-section-container h1 {
         font-size: 1.75rem;
         font-weight: 700;
-        color: #0f172a;
+        color: #1C3557;
         margin-top: 0;
         margin-bottom: 1.5rem;
     }
@@ -26,7 +26,7 @@
         background: white;
         padding: 2rem;
         border-radius: 12px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E3E2DC;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
 
@@ -40,7 +40,7 @@
     .form-group label {
         font-size: 0.85rem;
         font-weight: 600;
-        color: #475569;
+        color: #3F4651;
         text-transform: uppercase;
         letter-spacing: 0.05em;
     }
@@ -49,11 +49,11 @@
     .form-group input[type="text"],
     .form-group textarea {
         font-family: inherit;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #CFCDC4;
         border-radius: 8px;
         padding: 10px 14px;
         background-color: #fff;
-        color: #1e293b;
+        color: #23272E;
         font-size: 0.95rem;
         width: 100%;
         box-sizing: border-box;
@@ -62,13 +62,13 @@
     .form-group input:focus,
     .form-group textarea:focus {
         outline: none;
-        border-color: #2563eb;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        border-color: #1C3557;
+        box-shadow: 0 0 0 3px rgba(28, 53, 87, 0.1);
     }
 
     /* Định dạng thông báo lỗi */
     .error-message {
-        color: #dc2626;
+        color: #A3302A;
         font-size: 0.85rem;
         margin: 2px 0 0 0;
         font-weight: 500;
@@ -77,7 +77,7 @@
     /* Nút bấm Lưu chỉnh sửa gốc của bạn */
     .btn-update {
         padding: 12px 24px;
-        background: #2563eb;
+        background: #1C3557;
         color: white;
         border: none;
         border-radius: 8px;
@@ -90,7 +90,7 @@
         justify-content: center;
     }
     .btn-update:hover {
-        background: #1d4ed8;
+        background: #142844;
     }
     .btn-update:active {
         transform: scale(0.98);
@@ -126,7 +126,7 @@
             </div>
 
             <!-- Chỉ giữ duy nhất nút Update gốc -->
-            <div style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid #f1f5f9;">
+            <div style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid #F3F1EA;">
                 <button type="submit" class="btn-update">
                     Cập nhật
                 </button>

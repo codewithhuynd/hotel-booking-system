@@ -2,39 +2,6 @@
 
 @section('title', 'Hồ Sơ Cá Nhân | Dolphins Hotel')
 
-@push('tailwind-config')
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-
-                    fontFamily: {
-                        serif: ['"Playfair Display"', 'serif'],
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-
-                    colors: {
-
-                        brand: {
-
-                            dark: '#020617',
-                            darkSoft: '#0f172a',
-
-                            blue: '#2563eb',
-                            blueLight: '#60a5fa',
-
-                            green: '#16a34a',
-
-                            text: '#e2e8f0',
-                            muted: '#94a3b8',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-@endpush
-
 @push('scripts')
     <script>
         // Chọn ảnh xong: hiện ảnh xem trước và nút "Lưu ảnh" (ảnh chỉ được lưu khi bấm nút).
@@ -64,7 +31,7 @@
 
     <div class="glass-card rounded-[34px] p-8 md:p-10 mb-10 relative overflow-hidden">
 
-        <div class="absolute top-0 right-0 w-72 h-72 bg-blue-500/10 blur-3xl rounded-full"></div>
+        <div class="absolute top-0 right-0 w-72 h-72 bg-navy-soft blur-3xl rounded-full"></div>
 
         <div class="relative z-10 flex flex-col md:flex-row md:items-center gap-8">
 
@@ -77,20 +44,20 @@
 
                 {{-- Xem trước ảnh vừa chọn, trước khi bấm Lưu ảnh --}}
                 <img id="avatar-preview" alt="Xem trước ảnh đại diện"
-                     class="hidden w-28 h-28 rounded-full object-cover border border-white/20 shadow-xl">
+                     class="hidden w-28 h-28 rounded-full object-cover border border-line shadow-xl">
 
                 <form method="POST" action="{{ route('profile.avatar.update') }}" enctype="multipart/form-data"
                       class="flex flex-col items-center gap-2">
                     @csrf
 
-                    <label class="cursor-pointer text-sm text-blue-300 hover:text-white">
+                    <label class="cursor-pointer text-sm text-navy hover:text-navy">
                         <i class="fa-solid fa-camera mr-1"></i>
                         {{ $user->avatar_path ? 'Đổi ảnh' : 'Chọn ảnh' }}
                         <input id="avatar-input" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" class="hidden" required>
                     </label>
 
                     <button id="avatar-save" type="submit"
-                            class="hidden text-xs font-semibold px-4 py-2 rounded-full bg-blue-500 hover:bg-blue-400 text-white">
+                            class="hidden text-xs font-semibold px-4 py-2 rounded-full bg-navy hover:bg-navy text-white">
                         Lưu ảnh
                     </button>
                 </form>
@@ -99,16 +66,16 @@
                     <form method="POST" action="{{ route('profile.avatar.destroy') }}">
                         @csrf @method('DELETE')
                         <button type="submit" onclick="return confirm('Xoá ảnh đại diện?')"
-                                class="text-xs text-slate-400 hover:text-rose-300">Xoá ảnh</button>
+                                class="text-xs text-muted hover:text-red-700">Xoá ảnh</button>
                     </form>
                 @endif
 
-                <p class="text-[11px] text-slate-500 text-center leading-4">JPG, PNG, WEBP<br>tối đa 2MB</p>
+                <p class="text-[11px] text-muted text-center leading-4">JPG, PNG, WEBP<br>tối đa 2MB</p>
             </div>
 
             <div>
 
-                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-4 text-sm text-blue-300 font-semibold">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-line mb-4 text-sm text-navy font-semibold">
 
                     <i class="fa-solid fa-crown"></i>
 
@@ -123,7 +90,7 @@
 
                 </h1>
 
-                <p class="text-slate-300 leading-8 max-w-2xl">
+                <p class="text-charcoal leading-8 max-w-2xl">
 
                     Quản lý thông tin tài khoản,
                     bảo mật và trải nghiệm cá nhân của bạn
@@ -141,7 +108,7 @@
 
     @if(session('success'))
 
-        <div class="mb-8 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-5 py-4 text-emerald-300 flex items-center gap-3">
+        <div class="mb-8 rounded-2xl border border-ok-line bg-ok-soft px-5 py-4 text-ok flex items-center gap-3">
 
             <i class="fa-solid fa-circle-check"></i>
 
@@ -153,7 +120,7 @@
 
     @if(session('error'))
 
-        <div class="mb-8 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-5 py-4 text-rose-200 flex items-center gap-3">
+        <div class="mb-8 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-700 flex items-center gap-3">
 
             <i class="fa-solid fa-circle-xmark"></i>
 
@@ -167,9 +134,9 @@
 
     @if($errors->any())
 
-        <div class="mb-8 rounded-2xl border border-red-500/20 bg-red-500/10 px-5 py-5">
+        <div class="mb-8 rounded-2xl border border-red-200 bg-red-50 px-5 py-5">
 
-            <div class="flex items-center gap-2 text-red-300 font-semibold mb-3">
+            <div class="flex items-center gap-2 text-red-700 font-semibold mb-3">
 
                 <i class="fa-solid fa-triangle-exclamation"></i>
 
@@ -177,7 +144,7 @@
 
             </div>
 
-            <ul class="list-disc pl-5 text-sm text-red-200 space-y-1">
+            <ul class="list-disc pl-5 text-sm text-red-700 space-y-1">
 
                 @foreach($errors->all() as $error)
 
@@ -201,7 +168,7 @@
 
             <div class="flex items-center gap-3 mb-8">
 
-                <div class="w-12 h-12 rounded-2xl bg-blue-500/20 flex items-center justify-center text-blue-400">
+                <div class="w-12 h-12 rounded-2xl bg-navy-soft flex items-center justify-center text-navy">
 
                     <i class="fa-solid fa-user text-lg"></i>
 
@@ -213,7 +180,7 @@
                         Thông Tin Cá Nhân
                     </h2>
 
-                    <p class="text-slate-400 text-sm mt-1">
+                    <p class="text-muted text-sm mt-1">
                         Cập nhật hồ sơ của bạn
                     </p>
 
@@ -229,7 +196,7 @@
 
                 <div>
 
-                    <label class="block text-sm text-slate-300 mb-2">
+                    <label class="block text-sm text-charcoal mb-2">
                         Họ và tên
                     </label>
 
@@ -246,7 +213,7 @@
 
                 <div>
 
-                    <label class="block text-sm text-slate-300 mb-2">
+                    <label class="block text-sm text-charcoal mb-2">
                         Email
                     </label>
 
@@ -260,14 +227,14 @@
                         required
                         maxlength="255">
 
-                    <p class="text-xs text-slate-400 mt-2">
+                    <p class="text-xs text-muted mt-2">
                         Đổi email: email mới chỉ được áp dụng sau khi bạn bấm link xác nhận gửi tới email đó.
                     </p>
                 </div>
 
                 <div>
 
-                    <label class="block text-sm text-slate-300 mb-2">
+                    <label class="block text-sm text-charcoal mb-2">
                         Số điện thoại
                     </label>
 
@@ -284,7 +251,7 @@
 
                 <div>
 
-                    <label class="block text-sm text-slate-300 mb-2">
+                    <label class="block text-sm text-charcoal mb-2">
                         Ngày sinh
                     </label>
 
@@ -307,7 +274,7 @@
 
             {{-- Đang có email mới chờ xác nhận (đặt ngoài form trên vì HTML không cho form lồng nhau). --}}
             @if($user->pending_email)
-                <div class="mt-6 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-5 py-4 text-sm text-amber-200">
+                <div class="mt-6 rounded-2xl border border-gold bg-wait-soft px-5 py-4 text-sm text-wait">
                     <p>
                         <i class="fa-solid fa-envelope-circle-check mr-1"></i>
                         Đang chờ xác nhận email mới <strong>{{ $user->pending_email }}</strong>.
@@ -315,7 +282,7 @@
                     </p>
                     <form method="POST" action="{{ route('profile.email.cancel') }}" class="mt-3">
                         @csrf
-                        <button type="submit" class="underline text-amber-100 hover:text-white">Huỷ đổi email</button>
+                        <button type="submit" class="underline text-wait hover:text-navy">Huỷ đổi email</button>
                     </form>
                 </div>
             @endif
@@ -328,7 +295,7 @@
 
             <div class="flex items-center gap-3 mb-8">
 
-                <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-white">
+                <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-navy">
 
                     <i class="fa-solid fa-lock text-lg"></i>
 
@@ -340,7 +307,7 @@
                         Đổi Mật Khẩu
                     </h2>
 
-                    <p class="text-slate-400 text-sm mt-1">
+                    <p class="text-muted text-sm mt-1">
                         Bảo vệ tài khoản của bạn bằng xác nhận email
                     </p>
 
@@ -356,7 +323,7 @@
 
                 <div>
 
-                    <label class="block text-sm text-slate-300 mb-2">
+                    <label class="block text-sm text-charcoal mb-2">
                         Mật khẩu hiện tại
                     </label>
 
@@ -370,7 +337,7 @@
 
                 <div>
 
-                    <label class="block text-sm text-slate-300 mb-2">
+                    <label class="block text-sm text-charcoal mb-2">
                         Mật khẩu mới
                     </label>
 
@@ -385,7 +352,7 @@
 
                 <div>
 
-                    <label class="block text-sm text-slate-300 mb-2">
+                    <label class="block text-sm text-charcoal mb-2">
                         Xác nhận mật khẩu
                     </label>
 
@@ -397,7 +364,7 @@
                         required>
                 </div>
 
-                <p class="text-xs text-slate-400 leading-6">
+                <p class="text-xs text-muted leading-6">
                     Sau khi gửi yêu cầu, hệ thống sẽ tạo link xác nhận có hiệu lực 15 phút và gửi về email của bạn.
                 </p>
 

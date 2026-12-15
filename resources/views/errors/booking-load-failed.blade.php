@@ -7,5 +7,5 @@
 
 @section('actions')
     <a href="{{ $retryUrl }}" class="primary">Thử lại</a>
-    <a href="{{ $backUrl }}">Quay lại</a>
+    <a href="{{ $backUrl }}" class="secondary">Quay lại</a>
 @endsection

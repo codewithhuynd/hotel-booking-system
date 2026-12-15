@@ -63,7 +63,7 @@
     <div class="card">
         <h2>Chi phí</h2>
         <div class="summary-row"><span>{{ number_format($quote->roomPrice) }} VND x {{ $quote->nights }} đêm</span><strong>{{ number_format($quote->totalPrice) }} VND</strong></div>
-        <div class="summary-row"><span>Tiền đặt cọc ({{ $percent }}%)</span><strong style="color:#15803d;">{{ number_format($quote->depositAmount) }} VND</strong></div>
+        <div class="summary-row"><span>Tiền đặt cọc ({{ $percent }}%)</span><strong style="color:#1F6B3A;">{{ number_format($quote->depositAmount) }} VND</strong></div>
         <div class="summary-row"><span>Còn lại (thanh toán khi trả phòng)</span><strong>{{ number_format($quote->remainingAmount()) }} VND</strong></div>
         <div class="summary-row"><span><strong>Tổng cộng</strong></span><span class="summary-total">{{ number_format($quote->totalPrice) }} VND</span></div>
 

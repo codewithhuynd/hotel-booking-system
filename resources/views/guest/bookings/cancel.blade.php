@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <title>Hủy booking</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Lora:wght@600&display=swap">
     <style>
         /* Thiết lập cơ bản */
         * {
@@ -11,9 +13,9 @@
             padding: 0;
         }
         body {
-            font-family: Arial, sans-serif;
-            background: #fff5f5; /* Nền trắng pha chút hồng đỏ rất nhẹ */
-            color: #2d3748;
+            font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+            background: #F9F7F2; /* Nền trắng ngà (phương án C) */
+            color: #23272E;
             padding: 40px 20px;
             display: flex;
             align-items: center;
@@ -27,25 +29,26 @@
             background: #ffffff; 
             padding: 35px;
             border-radius: 12px;
-            border: 1px solid #fee2e2; /* Viền đỏ nhạt nhẹ nhàng */
-            box-shadow: 0 4px 20px rgba(220, 38, 38, 0.05); /* Đổ bóng đỏ cực nhẹ */
+            border: 1px solid #E3E2DC;
+            box-shadow: 0 12px 32px rgba(28, 53, 87, 0.08);
         }
-        /* Tiêu đề màu đỏ */
+        /* Tiêu đề */
         h1 {
-            color: #dc2626; 
+            font-family: inherit;
+            color: #1C3557; 
             font-size: 26px;
             margin-bottom: 25px;
             text-align: center;
-            border-bottom: 2px solid #fee2e2;
+            border-bottom: 1px solid #E3E2DC;
             padding-bottom: 12px;
         }
         /* Khu vực hiển thị thông tin phòng */
         .info-group {
             margin-bottom: 25px;
-            background: #fafafa;
+            background: #FBFAF6;
             padding: 15px;
             border-radius: 8px;
-            border-left: 4px solid #dc2626; /* Vạch đứng màu đỏ */
+            border-left: 4px solid #D4BC8A;
         }
         .info-group p {
             margin-bottom: 8px;
@@ -60,14 +63,14 @@
             font-weight: bold;
             margin-bottom: 6px;
             font-size: 14px;
-            color: #4a5568;
+            color: #3F4651;
         }
         input,
         textarea {
             width: 100%;
             padding: 12px;
             margin-bottom: 6px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #CFCDC4;
             border-radius: 6px;
             font-family: inherit;
             font-size: 15px;
@@ -77,30 +80,30 @@
         /* Đổi màu viền sang đỏ khi click vào ô nhập */
         input:focus,
         textarea:focus {
-            border-color: #dc2626;
+            border-color: #1C3557;
             box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
         }
         /* Hộp báo lỗi dữ liệu */
         .error-box {
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #dc2626;
+            background: #FBF0EE;
+            border: 1px solid #F0C9C5;
+            color: #A3302A;
             padding: 15px;
             border-radius: 6px;
             margin-bottom: 20px;
             font-size: 14px;
         }
         .field-error {
-            color: #dc2626;
+            color: #A3302A;
             font-size: 13px;
             margin-bottom: 14px;
             line-height: 1.4;
         }
         /* Thông báo hoàn tiền */
         .muted {
-            background: #fff5f5;
-            border: 1px dashed #fecaca;
-            color: #991b1b;
+            background: #FBF0D9;
+            border: 1px dashed #D4BC8A;
+            color: #7A5A12;
             padding: 12px;
             border-radius: 6px;
             margin-bottom: 20px;
@@ -112,7 +115,7 @@
             width: 100%;
             padding: 14px;
             border: none;
-            background: #dc2626;
+            background: #A3302A;
             color: white;
             border-radius: 6px;
             cursor: pointer;
@@ -121,7 +124,7 @@
             transition: background 0.2s;
         }
         button:hover {
-            background: #b91c1c; /* Đỏ đậm hơn khi rê chuột vào */
+            background: #8A2722; /* Đỏ đậm hơn khi rê chuột vào */
         }
     </style>
 </head>

@@ -46,8 +46,8 @@
                         <td>{{ $booking->stay_guests_count }}</td>
                         <td style="white-space:nowrap;">
                             {{ $booking->check_in_date->format('d/m/Y') }} - {{ $booking->check_out_date->format('d/m/Y') }}
-                            @if ($booking->check_out_date->isToday()) <div class="muted" style="color:#b45309;">Trả phòng hôm nay</div> @endif
-                            @if ($booking->isOverdueStay()) <div style="color:#b91c1c;font-weight:700;font-size:.85rem;">Quá hạn trả phòng {{ $booking->check_out_date->diffInDays(today()) }} ngày</div> @endif
+                            @if ($booking->check_out_date->isToday()) <div class="muted" style="color:#7A5A12;">Trả phòng hôm nay</div> @endif
+                            @if ($booking->isOverdueStay()) <div style="color:#8A2722;font-weight:700;font-size:.85rem;">Quá hạn trả phòng {{ $booking->check_out_date->diffInDays(today()) }} ngày</div> @endif
                         </td>
                         <td style="text-align:right;">
                             <a href="{{ route('host.stays.show', $booking) }}" class="btn btn-primary" style="padding:7px 12px;font-size:.85rem;">Xem</a>
@@ -55,8 +55,8 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" style="text-align:center;padding:36px;color:#64748b;">
-                            <i class="fa-solid fa-magnifying-glass" style="display:block;font-size:22px;color:#94a3b8;margin-bottom:8px;"></i>
+                        <td colspan="6" style="text-align:center;padding:36px;color:#5A626E;">
+                            <i class="fa-solid fa-magnifying-glass" style="display:block;font-size:22px;color:#5A626E;margin-bottom:8px;"></i>
                             {{-- E2 --}}
                             {{ $notFoundMessage ?? 'Hiện không có khách nào đang lưu trú.' }}
                         </td>

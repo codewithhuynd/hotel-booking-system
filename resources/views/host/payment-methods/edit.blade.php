@@ -6,17 +6,17 @@
 
 <style>
     .form-container {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        font-family: inherit;
         max-width: 800px;
         margin: 0 auto;
         padding: 20px;
-        color: #1e293b;
+        color: #23272E;
     }
 
     .form-container h1 {
         font-size: 1.75rem;
         font-weight: 700;
-        color: #0f172a;
+        color: #1C3557;
         margin-bottom: 1.5rem;
     }
 
@@ -24,7 +24,7 @@
         background: white;
         padding: 2rem;
         border-radius: 12px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E3E2DC;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
 
@@ -48,23 +48,23 @@
     .form-group label {
         font-size: 0.85rem;
         font-weight: 600;
-        color: #475569;
+        color: #3F4651;
     }
 
     .form-control {
         width: 100%;
         padding: 10px 14px;
         font-size: 0.95rem;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #CFCDC4;
         border-radius: 8px;
-        color: #0f172a;
+        color: #1C3557;
         background-color: #fff;
     }
 
     .form-control:focus {
         outline: none;
-        border-color: #2563eb;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        border-color: #1C3557;
+        box-shadow: 0 0 0 3px rgba(28, 53, 87, 0.1);
     }
 
     textarea.form-control {
@@ -76,10 +76,10 @@
         display: flex;
         gap: 20px;
         align-items: flex-start;
-        background: #f8fafc;
+        background: #FBFAF6;
         padding: 1rem;
         border-radius: 8px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E3E2DC;
     }
 
     .qr-current {
@@ -91,7 +91,7 @@
     .qr-current span {
         font-size: 0.75rem;
         font-weight: 700;
-        color: #64748b;
+        color: #5A626E;
         text-transform: uppercase;
     }
 
@@ -100,7 +100,7 @@
         height: 120px;
         object-fit: cover;
         border-radius: 6px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #CFCDC4;
     }
 
     .qr-upload-box {
@@ -118,25 +118,25 @@
         cursor: pointer;
         font-size: 0.95rem;
         font-weight: 600;
-        color: #334155;
+        color: #2C3139;
         user-select: none;
     }
 
     .checkbox-container input {
         width: 18px;
         height: 18px;
-        accent-color: #2563eb;
+        accent-color: #1C3557;
     }
 
     .form-actions {
         margin-top: 2rem;
         padding-top: 1.5rem;
-        border-top: 1px solid #f1f5f9;
+        border-top: 1px solid #F3F1EA;
     }
 
     .btn-submit {
         padding: 10px 24px;
-        background: #2563eb;
+        background: #1C3557;
         color: white;
         border: none;
         border-radius: 8px;
@@ -146,7 +146,7 @@
     }
 
     .btn-submit:hover {
-        background: #1d4ed8;
+        background: #142844;
     }
 </style>
 
@@ -229,7 +229,7 @@
                         @endif
 
                         <div class="qr-upload-box">
-                            <span style="font-size:0.8rem;color:#64748b;margin-bottom:0.5rem;">
+                            <span style="font-size:0.8rem;color:#5A626E;margin-bottom:0.5rem;">
                                 @if($paymentMethod->qr_image)
                                     Tải lên để thay thế
                                 @else

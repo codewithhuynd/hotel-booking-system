@@ -7,16 +7,16 @@
 <style>
     /* Tổng thể & Typography */
     .form-container {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        font-family: inherit;
         max-width: 500px;
         margin: 2rem auto;
         padding: 0 20px;
-        color: #1e293b;
+        color: #23272E;
     }
     .form-container h1 {
         font-size: 1.75rem;
         font-weight: 700;
-        color: #0f172a;
+        color: #1C3557;
         margin-top: 0;
         margin-bottom: 1.5rem;
         text-align: center;
@@ -24,8 +24,8 @@
 
     /* Khối thông báo lỗi (Validation Errors) */
     .error-alert {
-        background-color: #fef2f2;
-        border: 1px solid #fee2e2;
+        background-color: #FBF0EE;
+        border: 1px solid #FBE7E5;
         border-radius: 8px;
         padding: 1rem;
         margin-bottom: 1.5rem;
@@ -33,14 +33,14 @@
     .error-alert-title {
         font-size: 0.9rem;
         font-weight: 700;
-        color: #dc2626;
+        color: #A3302A;
         margin-bottom: 0.5rem;
     }
     .error-list {
         margin: 0;
         padding-left: 1.25rem;
         font-size: 0.875rem;
-        color: #b91c1c;
+        color: #8A2722;
     }
     .error-list li {
         margin-bottom: 0.25rem;
@@ -51,7 +51,7 @@
         background: white;
         padding: 2rem;
         border-radius: 12px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E3E2DC;
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
     }
 
@@ -65,7 +65,7 @@
     .form-group label {
         font-size: 0.85rem;
         font-weight: 600;
-        color: #475569;
+        color: #3F4651;
     }
 
     /* Định dạng trường nhập liệu (Input) */
@@ -73,27 +73,27 @@
         width: 100%;
         padding: 11px 14px;
         font-size: 0.95rem;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #CFCDC4;
         border-radius: 8px;
-        color: #0f172a;
+        color: #1C3557;
         background-color: #fff;
         box-sizing: border-box;
         transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .form-control:focus {
         outline: none;
-        border-color: #4f46e5;
-        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        border-color: #1C3557;
+        box-shadow: 0 0 0 3px rgba(28, 53, 87, 0.1);
     }
     .form-control::placeholder {
-        color: #94a3b8;
+        color: #5A626E;
     }
 
     /* Nút Submit hành động */
     .btn-submit {
         width: 100%;
         padding: 12px 24px;
-        background: #4f46e5;
+        background: #1C3557;
         color: white;
         border: none;
         border-radius: 8px;
@@ -104,7 +104,7 @@
         transition: background-color 0.15s ease;
     }
     .btn-submit:hover {
-        background: #4338ca;
+        background: #142844;
     }
 
     /* Liên kết điều hướng phụ ở chân trang (Footer links) */
@@ -117,26 +117,26 @@
         font-size: 0.875rem;
     }
     .form-link {
-        color: #64748b;
+        color: #5A626E;
         text-decoration: none;
         transition: color 0.15s ease;
     }
     .form-link:hover {
-        color: #4f46e5;
+        color: #1C3557;
         text-decoration: underline;
     }
     .invite-note {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
+        background: #FBFAF6;
+        border: 1px solid #E3E2DC;
         border-radius: 8px;
         padding: 12px 14px;
         font-size: 0.85rem;
         line-height: 1.6;
-        color: #475569;
+        color: #3F4651;
         margin: 0 0 1rem;
     }
     .nav-divider {
-        color: #cbd5e1;
+        color: #CFCDC4;
     }
 </style>
 

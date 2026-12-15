@@ -22,8 +22,8 @@
 <div class="staff-page">
     <h1>Hoàn tiền · {{ $booking->booking_code }}</h1>
     <p class="subtitle">
-        <a href="{{ route('host.refunds.index') }}" style="color:#4f46e5;">← Danh sách hoàn tiền</a>
-        · <a href="{{ route('host.bookings.show', $booking) }}" style="color:#4f46e5;">Chi tiết đặt phòng</a>
+        <a href="{{ route('host.refunds.index') }}" style="color:#1C3557;">← Danh sách hoàn tiền</a>
+        · <a href="{{ route('host.bookings.show', $booking) }}" style="color:#1C3557;">Chi tiết đặt phòng</a>
     </p>
 
     @if (session('success'))
@@ -61,10 +61,10 @@
         <h2>Số tiền hoàn theo chính sách</h2>
         <div class="stats">
             <div class="stat"><span>Khách đã thanh toán</span><strong>{{ $money($paidTotal) }}</strong></div>
-            <div class="stat"><span>Giữ lại theo chính sách</span><strong style="color:#b91c1c;">{{ $money($cancellation->forfeited_amount) }}</strong></div>
+            <div class="stat"><span>Giữ lại theo chính sách</span><strong style="color:#8A2722;">{{ $money($cancellation->forfeited_amount) }}</strong></div>
             <div class="stat"><span>Được hoàn</span><strong>{{ $money($cancellation->refund_amount) }}</strong></div>
-            <div class="stat"><span>Đã hoàn</span><strong style="color:#15803d;">{{ $money($refunded) }}</strong></div>
-            <div class="stat"><span>Còn phải hoàn</span><strong style="color:{{ $remaining > 0 ? '#b45309' : '#0f172a' }};">{{ $money($remaining) }}</strong></div>
+            <div class="stat"><span>Đã hoàn</span><strong style="color:#1F6B3A;">{{ $money($refunded) }}</strong></div>
+            <div class="stat"><span>Còn phải hoàn</span><strong style="color:{{ $remaining > 0 ? '#7A5A12' : '#1C3557' }};">{{ $money($remaining) }}</strong></div>
         </div>
         <p class="muted" style="margin:12px 0 0;">
             @if ($cancellation->cancelled_by_type === 'system' && (float) $cancellation->forfeited_amount > 0)

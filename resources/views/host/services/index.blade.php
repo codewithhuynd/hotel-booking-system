@@ -7,11 +7,11 @@
 <style>
     /* Tổng thể & Typography */
     .services-container {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        font-family: inherit;
         max-width: 1100px;
         margin: 0 auto;
         padding: 20px;
-        color: #1e293b;
+        color: #23272E;
     }
     
     /* Thanh tiêu đề và nút Thêm mới */
@@ -24,14 +24,14 @@
     .page-header h1 {
         font-size: 1.75rem;
         font-weight: 700;
-        color: #0f172a;
+        color: #1C3557;
         margin: 0;
     }
     .btn-create {
         display: inline-flex;
         align-items: center;
         padding: 10px 16px;
-        background: #16a34a;
+        background: #1C3557;
         color: white !important;
         text-decoration: none;
         border-radius: 8px;
@@ -41,7 +41,7 @@
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     }
     .btn-create:hover {
-        background: #15803d;
+        background: #142844;
     }
 
     /* Khối thông báo thành công (Alert) */
@@ -51,9 +51,9 @@
         margin-bottom: 1.5rem;
         font-size: 0.95rem;
         font-weight: 500;
-        color: #15803d;
-        background: #f0fdf4;
-        border-left: 4px solid #16a34a;
+        color: #1F6B3A;
+        background: #EEF6F0;
+        border-left: 4px solid #1F6B3A;
     }
 
     /* Thiết kế Bảng quản trị hiện đại */
@@ -62,7 +62,7 @@
         overflow-x: auto;
         background: white;
         border-radius: 12px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E3E2DC;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
     .admin-table {
@@ -72,7 +72,7 @@
         font-size: 0.95rem;
     }
     .admin-table th {
-        background: #1e293b;
+        background:#1C3557;
         color: white;
         padding: 14px 16px;
         font-weight: 600;
@@ -82,19 +82,19 @@
     }
     .admin-table td {
         padding: 16px;
-        border-bottom: 1px solid #f1f5f9;
-        color: #334155;
+        border-bottom: 1px solid #F3F1EA;
+        color: #2C3139;
         vertical-align: middle;
     }
     .admin-table tr:last-child td {
         border-bottom: none;
     }
     .admin-table tr:hover td {
-        background-color: #f8fafc;
+        background-color: #FBFAF6;
     }
 
     /* Cố định kích thước các cột chức năng */
-    .col-id { width: 80px; font-weight: 600; color: #64748b !important; }
+    .col-id { width: 80px; font-weight: 600; color: #5A626E !important; }
     .col-title { width: 220px; font-weight: 600; color: #ffffff !important; }
     .col-actions { width: 160px; white-space: nowrap; }
 
@@ -106,7 +106,7 @@
     }
     .btn-edit {
         padding: 6px 12px;
-        background: #2563eb;
+        background: #1C3557;
         color: white !important;
         text-decoration: none;
         border-radius: 6px;
@@ -115,11 +115,11 @@
         transition: background-color 0.15s ease;
     }
     .btn-edit:hover {
-        background: #1d4ed8;
+        background: #142844;
     }
     .btn-delete {
         padding: 6px 12px;
-        background: #dc2626;
+        background: #A3302A;
         color: white;
         border: none;
         border-radius: 6px;
@@ -129,14 +129,14 @@
         transition: background-color 0.15s ease;
     }
     .btn-delete:hover {
-        background: #b91c1c;
+        background: #8A2722;
     }
 
     /* Trạng thái dữ liệu trống */
     .empty-row {
         text-align: center !important;
         padding: 3rem !important;
-        color: #94a3b8 !important;
+        color: #5A626E !important;
         font-style: italic;
     }
 </style>
@@ -169,7 +169,7 @@
                     <tr>
                         <td class="col-id">#{{ $service->id }}</td>
                         <td class="col-id">{{ $service->title }}</td>
-                        <td style="line-height: 1.5; color: #475569;">
+                        <td style="line-height: 1.5; color: #3F4651;">
                             {{ Str::limit($service->description, 120, '...') }}
                         </td>
                         <td class="col-actions">

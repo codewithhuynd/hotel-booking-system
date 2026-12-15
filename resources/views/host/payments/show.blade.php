@@ -7,17 +7,17 @@
 <style>
     /* Tổng thể & Typography */
     .payment-detail-container {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        font-family: inherit;
         max-width: 900px;
         margin: 0 auto;
         padding: 20px;
-        color: #1e293b;
-        background-color: #f8fafc;
+        color: #23272E;
+        background-color: #FBFAF6;
     }
     .payment-detail-container h1 {
         font-size: 1.75rem;
         font-weight: 700;
-        color: #0f172a;
+        color: #1C3557;
         margin-top: 0;
         margin-bottom: 0.25rem;
     }
@@ -25,7 +25,7 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        color: #64748b;
+        color: #5A626E;
         text-decoration: none;
         font-size: 0.95rem;
         font-weight: 500;
@@ -33,7 +33,7 @@
         margin-top: 1.5rem;
     }
     .payment-detail-container .back-link:hover {
-        color: #2563eb;
+        color: #1C3557;
     }
 
     /* Khối thông báo (Alerts) */
@@ -46,14 +46,14 @@
         border-left: 4px solid transparent;
     }
     .payment-detail-container .alert-success {
-        color: #15803d;
-        background: #f0fdf4;
-        border-left-color: #16a34a;
+        color: #1F6B3A;
+        background: #EEF6F0;
+        border-left-color: #1F6B3A;
     }
     .payment-detail-container .alert-error {
-        color: #b91c1c;
-        background: #fef2f2;
-        border-left-color: #dc2626;
+        color: #8A2722;
+        background: #FBF0EE;
+        border-left-color: #A3302A;
     }
 
     /* Khối thông tin (Card) */
@@ -62,7 +62,7 @@
         padding: 1.75rem;
         border-radius: 12px;
         margin-bottom: 1.5rem;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E3E2DC;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
     .payment-detail-container .card h2 {
@@ -70,9 +70,9 @@
         font-weight: 600;
         margin-top: 0;
         margin-bottom: 1.25rem;
-        color: #334155;
+        color: #2C3139;
         padding-bottom: 0.5rem;
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid #F3F1EA;
     }
 
     /* Hệ thống lưới thông tin (Grid) */
@@ -85,7 +85,7 @@
         display: block;
         font-size: 0.75rem;
         font-weight: 600;
-        color: #94a3b8;
+        color: #5A626E;
         margin-bottom: 0.35rem;
         text-transform: uppercase;
         letter-spacing: 0.05em;
@@ -93,11 +93,11 @@
     .payment-detail-container .field .value {
         font-size: 1rem;
         font-weight: 500;
-        color: #1e293b;
+        color: #23272E;
     }
     .payment-detail-container .code-highlight {
-        font-family: monospace;
-        background: #f1f5f9;
+        font-family: inherit;
+        background: #F3F1EA;
         padding: 2px 6px;
         border-radius: 4px;
         font-size: 0.9rem;
@@ -107,14 +107,14 @@
     .proof-wrapper {
         margin-top: 1.5rem;
         padding-top: 1.5rem;
-        border-top: 1px solid #f1f5f9;
+        border-top: 1px solid #F3F1EA;
     }
     .proof-image {
         max-width: 100%;
         width: 420px;
         height: auto;
         border-radius: 8px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E3E2DC;
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
     }
 
@@ -127,11 +127,11 @@
     }
     .form-group input[type="text"] {
         font-family: inherit;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #CFCDC4;
         border-radius: 6px;
         padding: 10px 12px;
         background-color: #fff;
-        color: #1e293b;
+        color: #23272E;
         font-size: 0.95rem;
         width: 100%;
         max-width: 360px;
@@ -140,14 +140,14 @@
     }
     .form-group input[type="text"]:focus {
         outline: none;
-        border-color: #2563eb;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        border-color: #1C3557;
+        box-shadow: 0 0 0 3px rgba(28, 53, 87, 0.1);
     }
 
     /* Nút bấm hành động */
     .btn-confirm {
         padding: 12px 24px;
-        background: #16a34a;
+        background: #1C3557;
         color: white;
         border: none;
         border-radius: 8px;
@@ -160,7 +160,7 @@
         justify-content: center;
     }
     .btn-confirm:hover {
-        background: #15803d;
+        background: #142844;
     }
     .btn-confirm:active {
         transform: scale(0.98);
@@ -170,7 +170,7 @@
 <div class="payment-detail-container">
 
     <h1>Chi tiết đơn thanh toán</h1>
-    <p style="color:#64748b; margin-top: 0; margin-bottom: 1.5rem; font-size: 0.95rem;">
+    <p style="color:#5A626E; margin-top: 0; margin-bottom: 1.5rem; font-size: 0.95rem;">
         Quản lý và phê duyệt thông tin giao dịch của khách hàng.
     </p>
 
@@ -198,7 +198,7 @@
 
             <div class="field">
                 <label>Trạng thái</label>
-                <div class="value" style="font-weight: 600; color: #0f172a;">
+                <div class="value" style="font-weight: 600; color: #1C3557;">
                     {{ $payment->displayStatusLabel() }}
                 </div>
             </div>
@@ -209,7 +209,7 @@
                     @if($payment->booking?->booking_code)
                         <span class="code-highlight">{{ $payment->booking->booking_code }}</span>
                     @else
-                        <span style="color: #94a3b8;">—</span>
+                        <span style="color: #5A626E;">—</span>
                     @endif
                 </div>
             </div>
@@ -226,7 +226,7 @@
 
             <div class="field">
                 <label>Số tiền</label>
-                <div class="value" style="color: #2563eb; font-weight: 600;">
+                <div class="value" style="color: #1C3557; font-weight: 600;">
                     {{ number_format($payment->deposit_amount) }} VNĐ
                 </div>
             </div>
@@ -234,7 +234,7 @@
             <div class="field">
                 <label>Phương thức</label>
                 <div class="value">
-                    <code style="background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 0.85rem;">
+                    <code style="background: #F3F1EA; padding: 2px 6px; border-radius: 4px; font-size: 0.85rem;">
                         {{ strtoupper($payment->payment_method) }}
                     </code>
                 </div>
@@ -247,14 +247,14 @@
 
             <div class="field">
                 <label>Hạn thanh toán</label>
-                <div class="value" style="color: #475569; font-size: 0.95rem;">
+                <div class="value" style="color: #3F4651; font-size: 0.95rem;">
                     {{ $payment->deposit_deadline?->format('d/m/Y H:i') ?? '—' }}
                 </div>
             </div>
 
             <div class="field">
                 <label>Thời gian thanh toán</label>
-                <div class="value" style="color: #475569; font-size: 0.95rem;">
+                <div class="value" style="color: #3F4651; font-size: 0.95rem;">
                     {{ $payment->paid_at?->format('d/m/Y H:i') ?? '—' }}
                 </div>
             </div>
@@ -262,7 +262,7 @@
 
         @if($payment->proof_image)
             <div class="proof-wrapper">
-                <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #94a3b8; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">
+                <label style="display: block; font-size: 0.75rem; font-weight: 600; color: #5A626E; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">
                     Hình ảnh minh chứng
                 </label>
                 <a href="{{ route('files.payment-proof', $payment) }}" target="_blank" title="Click để xem ảnh lớn">
@@ -282,9 +282,9 @@
             // Mặc định = phần cọc còn thiếu (đã trừ số khách trả trước đó), không vượt số còn phải trả.
             $suggestedAmount = (int) min($payment->booking->depositShortfall(), $payment->booking->remainingToPay());
         @endphp
-        <div class="card" style="border-top: 3px solid #16a34a;">
+        <div class="card" style="border-top: 3px solid #1C3557;">
             <h2>Phê duyệt thanh toán cọc</h2>
-            <p style="color:#64748b;font-size:0.9rem;margin-top:0;">
+            <p style="color:#5A626E;font-size:0.9rem;margin-top:0;">
                 Tiền cọc {{ number_format((float) $payment->booking->deposit_amount, 0, ',', '.') }} VND
                 · đã thu {{ number_format($payment->booking->paidAmount(), 0, ',', '.') }} VND
                 · còn thiếu {{ number_format($payment->booking->depositShortfall(), 0, ',', '.') }} VND.
@@ -292,7 +292,7 @@
             </p>
 
             @if($errors->any())
-                <div style="background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:10px 12px;border-radius:8px;margin-bottom:12px;">
+                <div style="background:#FBF0EE;border:1px solid #F0C9C5;color:#8A2722;padding:10px 12px;border-radius:8px;margin-bottom:12px;">
                     @foreach($errors->all() as $message)<div>{{ $message }}</div>@endforeach
                 </div>
             @endif
@@ -302,18 +302,18 @@
                 <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', (string) \Illuminate\Support\Str::uuid()) }}">
 
                 <div class="form-group">
-                    <label for="amount" style="font-size: 0.9rem; font-weight: 600; color: #475569;">Số tiền thực nhận (VND)</label>
+                    <label for="amount" style="font-size: 0.9rem; font-weight: 600; color: #3F4651;">Số tiền thực nhận (VND)</label>
                     <input type="text" inputmode="numeric" name="amount" id="amount" value="{{ old('amount', $suggestedAmount) }}" required>
                 </div>
 
                 @unless($isCashPayment)
                     <div class="form-group">
-                        <label for="transaction_code" style="font-size: 0.9rem; font-weight: 600; color: #475569;">Mã giao dịch ngân hàng</label>
+                        <label for="transaction_code" style="font-size: 0.9rem; font-weight: 600; color: #3F4651;">Mã giao dịch ngân hàng</label>
                         <input type="text" name="transaction_code" id="transaction_code" value="{{ old('transaction_code') }}" placeholder="Mã trên sao kê / ảnh minh chứng" required>
                     </div>
                 @endunless
 
-                <label style="display:flex;gap:8px;align-items:flex-start;font-size:0.9rem;color:#334155;margin:8px 0 14px;">
+                <label style="display:flex;gap:8px;align-items:flex-start;font-size:0.9rem;color:#2C3139;margin:8px 0 14px;">
                     <input type="checkbox" name="received_confirmed" value="1" @checked(old('received_confirmed')) style="width:auto;margin-top:3px;">
                     {{ $isCashPayment ? 'Tôi xác nhận đã nhận đủ số tiền mặt trên từ khách.' : 'Tôi xác nhận đã kiểm tra số tiền trên đã vào tài khoản khách sạn.' }}
                 </label>
@@ -325,7 +325,7 @@
         </div>
     @elseif($payment->status !== 'paid' && !in_array($payment->status, ['expired', 'refunded'], true))
         <div class="card">
-            <p style="color:#64748b;margin:0;">Khoản này không duyệt được ở đây (đặt phòng không còn ở bước chờ đặt cọc).
+            <p style="color:#5A626E;margin:0;">Khoản này không duyệt được ở đây (đặt phòng không còn ở bước chờ đặt cọc).
                 Ghi nhận tiền tại <a href="{{ route('host.payments.record', $payment->booking_id) }}">trang thu tiền theo đặt phòng</a>.</p>
         </div>
     @endif

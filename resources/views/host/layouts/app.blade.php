@@ -1,4 +1,8 @@
-
+{{--
+    Layout khu quản trị / lễ tân — phương án C "Coastal Modern".
+    CSS: resources/css/admin.css (token màu dùng chung ở public/css/tokens.css). Sau khi sửa CSS chạy: npm run build
+    Màn hình < 1024px: sidebar thành menu trượt, mở bằng nút ☰ trên thanh trên cùng.
+--}}
 <!DOCTYPE html>
 <html lang="vi">
 
@@ -6,500 +10,181 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>@yield('title')</title>
+    <title>@yield('title') · Dolphins</title>
 
-    <!-- FONT AWESOME -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 
-    <!-- GOOGLE FONT -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-
-            background:
-                radial-gradient(circle at top left,
-                    rgba(16, 185, 129, 0.08),
-                    transparent 25%),
-
-                radial-gradient(circle at bottom right,
-                    rgba(59, 130, 246, 0.08),
-                    transparent 25%),
-
-                #f1f5f9;
-
-            color: #0f172a;
-        }
-
-        .container {
-            display: flex;
-            min-height: 100vh;
-        }
-
-        /*
-        |------------------------------------------------------------------
-        | SIDEBAR
-        |------------------------------------------------------------------
-        */
-
-        .sidebar {
-            width: 290px;
-
-            background:
-                linear-gradient(180deg,
-                    #0f172a,
-                    #111827);
-
-            color: white;
-
-            padding: 28px 22px;
-
-            position: sticky;
-            top: 0;
-
-            height: 100vh;
-
-            overflow-y: auto;
-
-            border-right:
-                1px solid rgba(255, 255, 255, 0.06);
-
-            box-shadow:
-                10px 0 40px rgba(15, 23, 42, 0.18);
-        }
-
-        .sidebar::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .sidebar::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.12);
-            border-radius: 999px;
-        }
-
-        /*
-        |------------------------------------------------------------------
-        | BRAND
-        |------------------------------------------------------------------
-        */
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-
-            margin-bottom: 38px;
-        }
-
-        .brand-icon {
-            width: 56px;
-            height: 56px;
-
-            border-radius: 18px;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            background:
-                linear-gradient(135deg,
-                    #10b981,
-                    #22c55e);
-
-            box-shadow:
-                0 10px 25px rgba(16, 185, 129, 0.35);
-
-            font-size: 22px;
-        }
-
-        .brand-text {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .brand-text strong {
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: 1px;
-        }
-
-        .brand-text span {
-            font-size: 11px;
-            color: #94a3b8;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-
-        /*
-        |------------------------------------------------------------------
-        | MENU
-        |------------------------------------------------------------------
-        */
-
-        .menu-title {
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 3px;
-
-            color: #64748b;
-
-            margin-bottom: 14px;
-            padding-left: 10px;
-
-            font-weight: 700;
-        }
-
-        .sidebar-menu {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .sidebar a {
-            position: relative;
-
-            display: flex;
-            align-items: center;
-            gap: 14px;
-
-            color: #cbd5e1;
-            text-decoration: none;
-
-            padding: 14px 16px;
-
-            border-radius: 18px;
-
-            transition: all 0.28s ease;
-
-            font-size: 14px;
-            font-weight: 600;
-
-            overflow: hidden;
-        }
-
-        .sidebar a::before {
-
-            content: "";
-
-            position: absolute;
-
-            inset: 0;
-
-            background:
-                linear-gradient(135deg,
-                    rgba(16, 185, 129, 0.12),
-                    rgba(59, 130, 246, 0.12));
-
-            opacity: 0;
-
-            transition: .28s ease;
-        }
-
-        .sidebar a:hover::before {
-            opacity: 1;
-        }
-
-        .sidebar a:hover {
-
-            transform:
-                translateX(5px);
-
-            color: white;
-
-            background:
-                rgba(255, 255, 255, 0.04);
-        }
-
-        .sidebar a i {
-            width: 18px;
-            text-align: center;
-            font-size: 15px;
-        }
-
-        /*
-        |------------------------------------------------------------------
-        | CONTENT
-        |------------------------------------------------------------------
-        */
-
-        .content {
-            flex: 1;
-            padding: 34px;
-        }
-
-        /*
-        |------------------------------------------------------------------
-        | LOGOUT BUTTON
-        |------------------------------------------------------------------
-        */
-
-        .logout-wrapper {
-            margin-top: 28px;
-            padding-top: 22px;
-
-            border-top:
-                1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        .logout-btn {
-
-            width: 100%;
-
-            border: none;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-
-            padding: 15px;
-
-            border-radius: 18px;
-
-            background:
-                linear-gradient(135deg,
-                    #ef4444,
-                    #dc2626);
-
-            color: white;
-
-            font-size: 14px;
-            font-weight: 700;
-
-            cursor: pointer;
-
-            transition: all 0.3s ease;
-
-            box-shadow:
-                0 12px 24px rgba(239, 68, 68, 0.22);
-        }
-
-        .logout-btn:hover {
-
-            transform:
-                translateY(-3px);
-
-            box-shadow:
-                0 16px 28px rgba(239, 68, 68, 0.3);
-        }
-
-        /*
-        |------------------------------------------------------------------
-        | RESPONSIVE
-        |------------------------------------------------------------------
-        */
-
-        @media (max-width: 900px) {
-
-            .container {
-                flex-direction: column;
-            }
-
-            .sidebar {
-
-                width: 100%;
-
-                height: auto;
-
-                position: relative;
-            }
-
-            .content {
-                padding: 20px;
-            }
-        }
-    </style>
+    @vite('resources/css/admin.css')
 </head>
 
-<body>
+<body class="admin-body">
+    <a href="#admin-content" class="skip-link">Bỏ qua menu</a>
 
-    <div class="container">
+    @php
+        $user = auth()->user();
+        $isHost = $user->isHost();
 
-        <!-- SIDEBAR -->
+        // Nhóm menu. Mục có 'host' => true chỉ hiện cho chủ khách sạn;
+        // quyền thật sự vẫn do middleware "role" ở routes kiểm tra.
+        // 'active' là mẫu tên route để tô sáng mục đang mở.
+        $navGroups = [
+            'Tổng quan' => [
+                ['route' => 'host.dashboard', 'active' => ['host.dashboard'], 'icon' => 'fa-chart-line', 'label' => 'Thống kê', 'host' => true],
+                ['route' => 'home', 'active' => [], 'icon' => 'fa-house', 'label' => 'Trang chủ'],
+            ],
+            'Vận hành' => [
+                ['route' => 'host.bookings.create', 'active' => ['host.bookings.create', 'host.bookings.store'], 'icon' => 'fa-bell-concierge', 'label' => 'Tiếp nhận đặt phòng'],
+                ['route' => 'host.bookings.index', 'active' => ['host.bookings.*'], 'icon' => 'fa-calendar-check', 'label' => 'Quản lý đặt phòng'],
+                ['route' => 'host.check-in.index', 'active' => ['host.check-in.*'], 'icon' => 'fa-door-open', 'label' => 'Check-in'],
+                ['route' => 'host.stays.index', 'active' => ['host.stays.*'], 'icon' => 'fa-users-viewfinder', 'label' => 'Khách đang lưu trú'],
+                ['route' => 'host.room-assignments.index', 'active' => ['host.room-assignments.*'], 'icon' => 'fa-key', 'label' => 'Phân phòng'],
+                ['route' => 'host.room-status.index', 'active' => ['host.room-status.*'], 'icon' => 'fa-broom', 'label' => 'Trạng thái phòng'],
+            ],
+            'Tài chính' => [
+                ['route' => 'host.payments.bookings', 'active' => ['host.payments.*'], 'icon' => 'fa-wallet', 'label' => 'Thanh toán'],
+                ['route' => 'host.refunds.index', 'active' => ['host.refunds.*'], 'icon' => 'fa-rotate-left', 'label' => 'Hoàn tiền'],
+                ['route' => 'host.payment-methods.index', 'active' => ['host.payment-methods.*'], 'icon' => 'fa-credit-card', 'label' => 'Phương thức thanh toán', 'host' => true],
+            ],
+            'Khách sạn' => [
+                ['route' => 'host.rooms.index', 'active' => ['host.rooms.*'], 'icon' => 'fa-bed', 'label' => 'Quản lý phòng'],
+                ['route' => 'host.contact-messages.index', 'active' => ['host.contact-messages.*'], 'icon' => 'fa-envelope', 'label' => 'Tin nhắn liên hệ'],
+                ['route' => 'host.reviews.index', 'active' => ['host.reviews.*'], 'icon' => 'fa-star', 'label' => 'Đánh giá phòng', 'host' => true],
+                ['route' => 'host.services.index', 'active' => ['host.services.*'], 'icon' => 'fa-spa', 'label' => 'Dịch vụ khách sạn', 'host' => true],
+                ['route' => 'host.about-sections.index', 'active' => ['host.about-sections.*'], 'icon' => 'fa-circle-info', 'label' => 'Giới thiệu khách sạn', 'host' => true],
+                ['route' => 'host.hotel-settings.index', 'active' => ['host.hotel-settings.*'], 'icon' => 'fa-gear', 'label' => 'Cài đặt khách sạn', 'host' => true],
+            ],
+            'Tài khoản' => [
+                ['route' => 'host.users.index', 'active' => ['host.users.*'], 'icon' => 'fa-users', 'label' => 'Quản lý người dùng', 'host' => true],
+                ['route' => 'host.register-host.create', 'active' => ['host.register-host.*'], 'icon' => 'fa-user-plus', 'label' => 'Tạo tài khoản nhân viên', 'host' => true],
+                ['route' => 'profile.edit', 'active' => ['profile.*'], 'icon' => 'fa-user-gear', 'label' => 'Hồ sơ của tôi'],
+            ],
+        ];
 
-        <div class="sidebar">
+        // "Tiếp nhận đặt phòng" là trang con của bookings.*: không tô sáng cả hai mục cùng lúc.
+        $isCreateBooking = request()->routeIs('host.bookings.create', 'host.bookings.store');
 
-            <!-- BRAND -->
+        // Bỏ mục không dành cho vai trò hiện tại, đánh dấu mục đang mở; bỏ nhóm rỗng.
+        foreach ($navGroups as $groupTitle => $items) {
+            $visible = [];
+            foreach ($items as $item) {
+                if (! empty($item['host']) && ! $isHost) {
+                    continue;
+                }
+                $item['is_active'] = $item['active'] && request()->routeIs(...$item['active'])
+                    && ! ($item['route'] === 'host.bookings.index' && $isCreateBooking);
+                $visible[] = $item;
+            }
+            if ($visible) {
+                $navGroups[$groupTitle] = $visible;
+            } else {
+                unset($navGroups[$groupTitle]);
+            }
+        }
+    @endphp
 
-            <div class="brand">
+    <div class="admin-shell" id="admin-shell">
 
-                <div class="brand-icon">
-                    <i class="fa-solid fa-hotel"></i>
-                </div>
+        <aside class="admin-sidebar" id="admin-sidebar" aria-label="Menu quản trị">
+            <a href="{{ $isHost ? route('host.dashboard') : route('host.bookings.index') }}" class="admin-brand">
+                <span class="admin-brand-mark" aria-hidden="true"><i class="fa-solid fa-hotel"></i></span>
+                <span>
+                    <span class="admin-brand-name">Dolphins</span>
+                    <span class="admin-brand-role">{{ $user->roleLabel() }}</span>
+                </span>
+            </a>
 
-                <div class="brand-text">
-                    <strong>Dolphins</strong>
-                    <span>{{ auth()->user()->roleLabel() }}</span>
-                </div>
+            <nav class="admin-nav">
+                @foreach ($navGroups as $groupTitle => $items)
+                    <div class="admin-nav-group">
+                        <div class="admin-nav-title">{{ $groupTitle }}</div>
+                        @foreach ($items as $item)
+                            <a href="{{ route($item['route']) }}" @class(['is-active' => $item['is_active']]) @if ($item['is_active']) aria-current="page" @endif>
+                                <i class="fa-solid {{ $item['icon'] }}" aria-hidden="true"></i>
+                                <span>{{ $item['label'] }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                @endforeach
+            </nav>
 
-            </div>
-
-            <!-- MENU -->
-
-            <div class="menu-title">
-                Điều hướng hệ thống
-            </div>
-
-            <div class="sidebar-menu">
-
-                {{-- Mục nào chỉ dành cho chủ khách sạn thì bọc trong @if ($isHost).
-                     Quyền thật sự được kiểm tra ở routes (middleware "role"), ẩn menu chỉ để giao diện gọn. --}}
-                @php($isHost = auth()->user()->isHost())
-
-                @if ($isHost)
-                <a href="{{ route('host.dashboard') }}">
-                    <i class="fa-solid fa-chart-line"></i>
-                    <span>Thống kê</span>
-                </a>
-                @endif
-
-                <a href="{{ route('home') }}">
-                    <i class="fa-solid fa-house"></i>
-                    <span>Trang chủ</span>
-                </a>
-
-                @if ($isHost)
-                <a href="{{ route('host.users.index') }}">
-                    <i class="fa-solid fa-users"></i>
-                    <span>Quản lý người dùng</span>
-                </a>
-                @endif
-
-                <a href="{{ route('host.rooms.index') }}">
-                    <i class="fa-solid fa-bed"></i>
-                    <span>Quản lý phòng</span>
-                </a>
-
-                <a href="{{ route('host.check-in.index') }}">
-                    <i class="fa-solid fa-door-open"></i>
-                    <span>Check-in</span>
-                </a>
-
-                <a href="{{ route('host.stays.index') }}">
-                    <i class="fa-solid fa-users-viewfinder"></i>
-                    <span>Khách đang lưu trú</span>
-                </a>
-
-                <a href="{{ route('host.room-assignments.index') }}">
-                    <i class="fa-solid fa-key"></i>
-                    <span>Phân phòng</span>
-                </a>
-
-                <a href="{{ route('host.room-status.index') }}">
-                    <i class="fa-solid fa-door-open"></i>
-                    <span>Trạng thái phòng</span>
-                </a>
-
-                <a href="{{ route('host.bookings.index') }}">
-                    <i class="fa-solid fa-calendar-check"></i>
-                    <span>Quản lý đặt phòng</span>
-                </a>
-
-                <a href="{{ route('host.bookings.create') }}">
-                    <i class="fa-solid fa-bell-concierge"></i>
-                    <span>Tiếp nhận đặt phòng</span>
-                </a>
-
-                <a href="{{ route('host.payments.bookings') }}">
-                    <i class="fa-solid fa-wallet"></i>
-                    <span>Thanh toán</span>
-                </a>
-
-                <a href="{{ route('host.refunds.index') }}">
-                    <i class="fa-solid fa-rotate-left"></i>
-                    <span>Hoàn tiền</span>
-                </a>
-
-                @if ($isHost)
-                <a href="{{ route('host.hotel-settings.index') }}">
-                    <i class="fa-solid fa-gear"></i>
-                    <span>Cài đặt khách sạn</span>
-                </a>
-
-                <a href="{{ route('host.about-sections.index') }}">
-                    <i class="fa-solid fa-circle-info"></i>
-                    <span>Giới thiệu khách sạn</span>
-                </a>
-
-                <a href="{{ route('host.services.index') }}">
-                    <i class="fa-solid fa-bell-concierge"></i>
-                    <span>Dịch vụ khách sạn</span>
-                </a>
-
-                <a href="{{ route('host.reviews.index') }}">
-                    <i class="fa-solid fa-star"></i>
-                    <span>Đánh giá phòng</span>
-                </a>
-                @endif
-
-                <a href="{{ route('host.contact-messages.index') }}">
-                    <i class="fa-solid fa-envelope"></i>
-                    <span>Tin nhắn liên hệ</span>
-                </a>
-
-                @if ($isHost)
-                <a href="{{ route('host.payment-methods.index') }}">
-                    <i class="fa-solid fa-credit-card"></i>
-                    <span>Phương thức thanh toán</span>
-                </a>
-
-                <a href="{{ route('host.register-host.create') }}">
-                    <i class="fa-solid fa-user-plus"></i>
-                    <span>Tạo tài khoản nhân viên</span>
-                </a>
-                @endif
-
-                <a href="{{ route('profile.edit') }}">
-                    <i class="fa-solid fa-user-gear"></i>
-                    <span>Hồ sơ của tôi</span>
-                </a>
-
-            </div>
-
-            <!-- LOGOUT -->
-
-            <div class="logout-wrapper">
-
+            <div class="admin-sidebar-foot">
                 <form method="POST" action="{{ route('logout') }}">
-
                     @csrf
-
-                    <button type="submit" class="logout-btn">
-
-                        <i class="fa-solid fa-right-from-bracket"></i>
-
+                    <button type="submit" class="admin-logout">
+                        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
                         Đăng xuất
-
                     </button>
-
                 </form>
-
             </div>
+        </aside>
 
-        </div>
+        <div class="admin-overlay" id="admin-overlay" aria-hidden="true"></div>
 
-        <!-- CONTENT -->
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <button type="button" class="admin-menu-btn" id="admin-menu-btn"
+                    aria-label="Mở menu" aria-controls="admin-sidebar" aria-expanded="false">
+                    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                </button>
 
-        <div class="content">
+                <div class="admin-topbar-title">@yield('title')</div>
 
-            @yield('content')
+                <div class="admin-topbar-right">
+                    <a href="{{ route('notifications.index') }}" class="admin-icon-link" aria-label="Thông báo" title="Thông báo">
+                        <i class="fa-regular fa-bell" aria-hidden="true"></i>
+                    </a>
+                    <a href="{{ route('profile.edit') }}" class="admin-user" title="Hồ sơ của tôi">
+                        @if ($user->avatarUrl())
+                            <img src="{{ $user->avatarUrl() }}" alt="" class="admin-avatar" style="object-fit:cover">
+                        @else
+                            <span class="admin-avatar" aria-hidden="true">{{ $user->initial() }}</span>
+                        @endif
+                        <span class="admin-user-text">
+                            <span class="admin-user-name">{{ $user->full_name }}</span>
+                            <span class="admin-user-role">{{ $user->roleLabel() }}</span>
+                        </span>
+                    </a>
+                </div>
+            </header>
 
+            <main class="admin-content" id="admin-content" tabindex="-1">
+                @yield('content')
+            </main>
         </div>
 
         @include('partials.notification-modal')
-
     </div>
 
+    <script>
+        (function () {
+            const shell = document.getElementById('admin-shell');
+            const btn = document.getElementById('admin-menu-btn');
+            const overlay = document.getElementById('admin-overlay');
+            if (!shell || !btn) return;
+
+            // Menu dài: cuộn sẵn tới mục đang mở.
+            document.querySelector('.admin-nav a.is-active')?.scrollIntoView({ block: 'nearest' });
+
+            function setOpen(open) {
+                shell.classList.toggle('nav-open', open);
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                btn.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+            }
+
+            btn.addEventListener('click', () => setOpen(!shell.classList.contains('nav-open')));
+            overlay.addEventListener('click', () => setOpen(false));
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && shell.classList.contains('nav-open')) {
+                    setOpen(false);
+                    btn.focus();
+                }
+            });
+        })();
+    </script>
 </body>
 
 </html>
-

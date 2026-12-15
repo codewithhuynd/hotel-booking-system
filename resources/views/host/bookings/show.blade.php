@@ -42,32 +42,32 @@
 <style>
     /* Tổng thể & Typography */
     .booking-detail {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        font-family: inherit;
         max-width: 1000px;
         margin: 0 auto;
         padding: 20px;
-        color: #1e293b;
-        background-color: #f8fafc;
+        color: #23272E;
+        background-color: #FBFAF6;
     }
     .booking-detail h1 {
         font-size: 1.75rem;
         font-weight: 700;
         margin-top: 0.5rem;
         margin-bottom: 0.25rem;
-        color: #0f172a;
+        color: #1C3557;
     }
     .booking-detail .back-link {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        color: #64748b;
+        color: #5A626E;
         text-decoration: none;
         font-size: 0.9rem;
         font-weight: 500;
         transition: color 0.2s;
     }
     .booking-detail .back-link:hover {
-        color: #2563eb;
+        color: #1C3557;
     }
 
     /* Khối thông báo (Alerts) */
@@ -82,19 +82,19 @@
         border-left: 4px solid transparent;
     }
     .booking-detail .alert-success {
-        color: #15803d;
-        background: #f0fdf4;
-        border-left-color: #16a34a;
+        color: #1F6B3A;
+        background: #EEF6F0;
+        border-left-color: #1F6B3A;
     }
     .booking-detail .alert-error {
-        color: #b91c1c;
-        background: #fef2f2;
-        border-left-color: #dc2626;
+        color: #8A2722;
+        background: #FBF0EE;
+        border-left-color: #A3302A;
     }
     .booking-detail .alert-warning {
-        color: #b45309;
-        background: #fffbeb;
-        border-left-color: #d97706;
+        color: #7A5A12;
+        background: #FBF6EC;
+        border-left-color: #D4BC8A;
     }
 
     /* Cấu trúc các Thẻ (Cards) */
@@ -103,7 +103,7 @@
         padding: 1.5rem;
         border-radius: 12px;
         margin-bottom: 1.5rem;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E3E2DC;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
     .booking-detail .card h2 {
@@ -112,8 +112,8 @@
         margin-top: 0;
         margin-bottom: 1.25rem;
         padding-bottom: 0.75rem;
-        border-bottom: 1px solid #f1f5f9;
-        color: #334155;
+        border-bottom: 1px solid #F3F1EA;
+        color: #2C3139;
     }
 
     /* Hệ thống lưới thông tin (Grid) */
@@ -126,7 +126,7 @@
         display: block;
         font-size: 0.75rem;
         font-weight: 600;
-        color: #94a3b8;
+        color: #5A626E;
         margin-bottom: 0.35rem;
         text-transform: uppercase;
         letter-spacing: 0.05em;
@@ -134,11 +134,11 @@
     .booking-detail .field .value {
         font-size: 0.95rem;
         font-weight: 500;
-        color: #1e293b;
+        color: #23272E;
         word-break: break-word;
     }
     .booking-detail .field .value.muted {
-        color: #cbd5e1;
+        color: #CFCDC4;
         font-style: normal;
     }
 
@@ -150,29 +150,29 @@
         border-radius: 6px;
         font-size: 0.8rem;
         font-weight: 600;
-        background: #f1f5f9;
-        color: #475569;
+        background: #F3F1EA;
+        color: #3F4651;
     }
-    .booking-detail .status-badge.pending { background: #fef3c7; color: #d97706; }
-    .booking-detail .status-badge.awaiting_deposit { background: #ffedd5; color: #ea580c; }
-    .booking-detail .status-badge.confirmed { background: #dbeafe; color: #2563eb; }
-    .booking-detail .status-badge.checked_in { background: #d1fae5; color: #059669; }
-    .booking-detail .status-badge.checked_out { background: #f1f5f9; color: #475569; }
-    .booking-detail .status-badge.completed { background: #dcfce7; color: #16a34a; }
-    .booking-detail .status-badge.cancelled { background: #fee2e2; color: #dc2626; }
+    .booking-detail .status-badge.pending { background: #FBF0D9; color: #7A5A12; }
+    .booking-detail .status-badge.awaiting_deposit { background: #FBF0D9; color: #7A5A12; }
+    .booking-detail .status-badge.confirmed { background: #E4EAF2; color: #1C3557; }
+    .booking-detail .status-badge.checked_in { background: #E3F1E7; color: #1F6B3A; }
+    .booking-detail .status-badge.checked_out { background: #F3F1EA; color: #3F4651; }
+    .booking-detail .status-badge.completed { background: #E3F1E7; color: #1F6B3A; }
+    .booking-detail .status-badge.cancelled { background: #FBE7E5; color: #A3302A; }
 
     /* Nội dung phụ & Hộp ghi chú */
     .booking-detail .note-box {
-        background: #f8fafc;
+        background: #FBFAF6;
         padding: 1rem;
         border-radius: 8px;
-        border-left: 4px solid #cbd5e1;
-        color: #475569;
+        border-left: 4px solid #CFCDC4;
+        color: #3F4651;
         font-size: 0.95rem;
         white-space: pre-wrap;
     }
     .booking-detail .proof-link {
-        color: #2563eb;
+        color: #1C3557;
         text-decoration: none;
         font-weight: 500;
     }
@@ -208,35 +208,35 @@
     .booking-detail .btn-refund:active {
         transform: scale(0.98);
     }
-    .booking-detail .btn-confirm { background: #16a34a; }
-    .booking-detail .btn-confirm:hover { background: #15803d; }
-    .booking-detail .btn-checkin { background: #2563eb; }
-    .booking-detail .btn-checkin:hover { background: #1d4ed8; }
-    .booking-detail .btn-checkout { background: #7c3aed; }
-    .booking-detail .btn-checkout:hover { background: #6d28d9; }
-    .booking-detail .btn-cancel { background: #dc2626; width: auto; }
-    .booking-detail .btn-cancel:hover { background: #b91c1c; }
-    .booking-detail .btn-refund { background: #16a34a; margin-top: 1rem; }
-    .booking-detail .btn-refund:hover { background: #15803d; }
+    .booking-detail .btn-confirm { background: #1C3557; }
+    .booking-detail .btn-confirm:hover { background: #142844; }
+    .booking-detail .btn-checkin { background: #1C3557; color: #fff; border-radius: 8px; font-weight: 600; }
+    .booking-detail .btn-checkin:hover { background: #142844; }
+    .booking-detail .btn-checkout { background: #856830; }
+    .booking-detail .btn-checkout:hover { background: #6B5326; }
+    .booking-detail .btn-cancel { background: #A3302A; width: auto; }
+    .booking-detail .btn-cancel:hover { background: #8A2722; }
+    .booking-detail .btn-refund { background: #1C3557; margin-top: 1rem; }
+    .booking-detail .btn-refund:hover { background: #142844; }
 
     /* Inputs tinh chỉnh */
     .booking-detail input[type="text"],
     .booking-detail input[type="file"],
     .booking-detail textarea {
         font-family: inherit;
-        border: 1px solid #cbd5e1 !important;
+        border: 1px solid #CFCDC4 !important;
         border-radius: 6px !important;
         padding: 10px 12px !important;
         background-color: #fff;
-        color: #1e293b;
+        color: #23272E;
         font-size: 0.95rem;
         transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .booking-detail input[type="text"]:focus,
     .booking-detail textarea:focus {
         outline: none;
-        border-color: #2563eb !important;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        border-color: #1C3557 !important;
+        box-shadow: 0 0 0 3px rgba(28, 53, 87, 0.1);
     }
 </style>
 
@@ -245,9 +245,9 @@
     <a href="{{ route('host.bookings.index') }}" class="back-link">← Danh sách booking</a>
 
     <h1>Chi tiết booking</h1>
-    <p style="color:#64748b; margin-top: 0; margin-bottom:1.5rem; font-size: 0.95rem;">
-        Mã: <strong style="color: #0f172a;">{{ $booking->booking_code ?? '—' }}</strong>
-        <span style="color: #cbd5e1; margin: 0 6px;">·</span> ID: #{{ $booking->id }}
+    <p style="color:#5A626E; margin-top: 0; margin-bottom:1.5rem; font-size: 0.95rem;">
+        Mã: <strong style="color: #1C3557;">{{ $booking->booking_code ?? '—' }}</strong>
+        <span style="color: #CFCDC4; margin: 0 6px;">·</span> ID: #{{ $booking->id }}
     </p>
 
     @if(session('success'))
@@ -282,23 +282,23 @@
 
     {{-- UC09 bước 5: lễ tân thấy ngay phiếu có xác nhận được không --}}
     @if($booking->status === 'pending')
-        <div class="card" style="border-left:4px solid {{ $confirmationProblems ? '#dc2626' : '#16a34a' }};">
+        <div class="card" style="border-left:4px solid {{ $confirmationProblems ? '#A3302A' : '#1F6B3A' }};">
             <h2>Kiểm tra trước khi xác nhận</h2>
             @if($confirmationProblems)
-                <p style="margin:0 0 8px;color:#991b1b;font-weight:600;">Phiếu chưa thể xác nhận:</p>
-                <ul style="margin:0;padding-left:18px;color:#991b1b;">
+                <p style="margin:0 0 8px;color:#8A2722;font-weight:600;">Phiếu chưa thể xác nhận:</p>
+                <ul style="margin:0;padding-left:18px;color:#8A2722;">
                     @foreach($confirmationProblems as $problem)
                         <li>{{ $problem }}</li>
                     @endforeach
                 </ul>
-                <p style="margin:10px 0 0;color:#64748b;font-size:14px;">Bạn có thể từ chối yêu cầu ở mục Thao tác bên dưới (cần nhập lý do).</p>
+                <p style="margin:10px 0 0;color:#5A626E;font-size:14px;">Bạn có thể từ chối yêu cầu ở mục Thao tác bên dưới (cần nhập lý do).</p>
             @else
-                <ul style="margin:0;padding-left:18px;color:#166534;line-height:1.8;">
+                <ul style="margin:0;padding-left:18px;color:#1F6B3A;line-height:1.8;">
                     <li>Ngày nhận phòng hợp lệ (chưa qua).</li>
                     <li>Số khách ({{ $booking->guest_count }}) không vượt sức chứa phòng (tối đa {{ $booking->room?->capacity }}).</li>
                     <li>Phòng không bảo trì và không trùng lịch với phiếu khác.</li>
                 </ul>
-                <p style="margin:10px 0 0;color:#475569;font-size:14px;">
+                <p style="margin:10px 0 0;color:#3F4651;font-size:14px;">
                     Sau khi xác nhận: phiếu chuyển sang <strong>Chờ đặt cọc</strong>, khách cần đặt cọc
                     <strong>{{ number_format($booking->deposit_amount, 0, ',', '.') }} VND</strong>
                     trong <strong>{{ config('hotel.deposit_deadline_hours', 24) }} giờ</strong>.
@@ -345,7 +345,7 @@
             @if($booking->depositPayment?->deposit_deadline && ! $booking->depositPayment->isPaid())
                 <div class="field">
                     <label>Hạn chót đặt cọc</label>
-                    <div class="value" style="color:#dc2626;font-weight:600;">{{ $booking->depositPayment->deposit_deadline->format('d/m/Y H:i') }}</div>
+                    <div class="value" style="color:#A3302A;font-weight:600;">{{ $booking->depositPayment->deposit_deadline->format('d/m/Y H:i') }}</div>
                 </div>
             @endif
             {{-- QĐ08 (UC07): kênh đặt và nhân viên tiếp nhận, phục vụ tra cứu / đối soát --}}
@@ -359,12 +359,12 @@
                     <label>Check-in</label>
                     <div class="value">
                         {{ $booking->checked_in_at->format('d/m/Y H:i') }}
-                        <span style="color:#64748b;font-weight:400;">({{ $booking->checkedInBy?->full_name ?? '—' }})</span>
+                        <span style="color:#5A626E;font-weight:400;">({{ $booking->checkedInBy?->full_name ?? '—' }})</span>
                         @foreach($booking->stayGuests as $stayGuest)
-                            <div style="color:#64748b;font-weight:400;">{{ $stayGuest->full_name }} · {{ $stayGuest->documentTypeLabel() }} {{ $stayGuest->maskedDocumentNumber() }}</div>
+                            <div style="color:#5A626E;font-weight:400;">{{ $stayGuest->full_name }} · {{ $stayGuest->documentTypeLabel() }} {{ $stayGuest->maskedDocumentNumber() }}</div>
                         @endforeach
                         {{-- UC16 --}}
-                        <a href="{{ route('host.stays.show', $booking) }}" style="color:#4f46e5;font-weight:400;">Xem / cập nhật thông tin lưu trú</a>
+                        <a href="{{ route('host.stays.show', $booking) }}" style="color:#1C3557;font-weight:400;">Xem / cập nhật thông tin lưu trú</a>
                     </div>
                 </div>
             @endif
@@ -375,10 +375,10 @@
                 <div class="value">
                     {{ $booking->assignmentStatusLabel() }}
                     @if($booking->assigned_at)
-                        <span style="color:#64748b;font-weight:400;">({{ $booking->assigned_at->format('d/m/Y H:i') }} · {{ $booking->assignedBy?->full_name ?? '—' }})</span>
+                        <span style="color:#5A626E;font-weight:400;">({{ $booking->assigned_at->format('d/m/Y H:i') }} · {{ $booking->assignedBy?->full_name ?? '—' }})</span>
                     @endif
                     @if(! $booking->assignmentBlockReason())
-                        · <a href="{{ route('host.room-assignments.show', $booking) }}" style="color:#4f46e5;">{{ $booking->assigned_at ? 'Đổi phòng' : 'Phân phòng' }}</a>
+                        · <a href="{{ route('host.room-assignments.show', $booking) }}" style="color:#1C3557;">{{ $booking->assigned_at ? 'Đổi phòng' : 'Phân phòng' }}</a>
                     @endif
                 </div>
             </div>
@@ -388,7 +388,7 @@
                     <div class="value">
                         {{ $booking->createdBy?->full_name ?? '—' }}
                         @if($booking->createdBy)
-                            <span style="color:#64748b;font-weight:400;">({{ $booking->createdBy->roleLabel() }})</span>
+                            <span style="color:#5A626E;font-weight:400;">({{ $booking->createdBy->roleLabel() }})</span>
                         @endif
                     </div>
                 </div>
@@ -460,7 +460,7 @@
                 <div class="value">{{ $booking->room?->capacity ?? '—' }} khách</div>
             </div>
             <div class="field">
-                <label>Giá phòng hiện tại <span style="font-weight:400;color:#94a3b8;">(phiếu này tính theo giá lúc đặt, xem mục Giá booking)</span></label>
+                <label>Giá phòng hiện tại <span style="font-weight:400;color:#5A626E;">(phiếu này tính theo giá lúc đặt, xem mục Giá booking)</span></label>
                 <div class="value">
                     @if($booking->room?->price !== null)
                         {{ number_format($booking->room->price, 0, ',', '.') }} VND/đêm
@@ -478,7 +478,7 @@
             @if($booking->room?->description)
                 <div class="field" style="grid-column: 1 / -1;">
                     <label>Mô tả phòng</label>
-                    <div class="value" style="color:#475569; font-size:0.9rem;">{{ $booking->room->description }}</div>
+                    <div class="value" style="color:#3F4651; font-size:0.9rem;">{{ $booking->room->description }}</div>
                 </div>
             @endif
         </div>
@@ -511,7 +511,7 @@
             </div>
             <div class="field">
                 <label>Tiền phòng</label>
-                <div class="value" style="color:#2563eb; font-weight:600;">{{ number_format($booking->total_price, 0, ',', '.') }} VND</div>
+                <div class="value" style="color:#1C3557; font-weight:600;">{{ number_format($booking->total_price, 0, ',', '.') }} VND</div>
             </div>
             <div class="field">
                 <label>Dịch vụ phát sinh</label>
@@ -519,31 +519,31 @@
             </div>
             <div class="field">
                 <label>Tổng phải trả</label>
-                <div class="value" style="color:#1d4ed8; font-weight:700;">{{ number_format($booking->grandTotal(), 0, ',', '.') }} VND</div>
+                <div class="value" style="color:#142844; font-weight:700;">{{ number_format($booking->grandTotal(), 0, ',', '.') }} VND</div>
             </div>
             <div class="field">
                 <label>Tiền cọc</label>
-                <div class="value" style="color:#16a34a; font-weight:600;">{{ number_format($booking->deposit_amount, 0, ',', '.') }} VND</div>
+                <div class="value" style="color:#1F6B3A; font-weight:600;">{{ number_format($booking->deposit_amount, 0, ',', '.') }} VND</div>
             </div>
             <div class="field">
                 <label>Số đêm</label>
                 <div class="value">
                     {{ $booking->nights() }} đêm
                     @if($booking->leftEarly())
-                        <div style="color:#b45309;font-weight:400;font-size:.85rem;">Trả phòng sớm ngày {{ $booking->check_out_date->format('d/m/Y') }} (đặt đến {{ $booking->original_check_out_date->format('d/m/Y') }}), ở thực tế {{ $booking->stayedNights() }} đêm</div>
+                        <div style="color:#7A5A12;font-weight:400;font-size:.85rem;">Trả phòng sớm ngày {{ $booking->check_out_date->format('d/m/Y') }} (đặt đến {{ $booking->original_check_out_date->format('d/m/Y') }}), ở thực tế {{ $booking->stayedNights() }} đêm</div>
                     @endif
                 </div>
             </div>
             {{-- UC10 - QĐ08: số đã trả / còn lại tính từ sổ thu tiền --}}
             <div class="field">
                 <label>Đã thanh toán</label>
-                <div class="value" style="color:#16a34a; font-weight:600;">{{ number_format($booking->paidAmount(), 0, ',', '.') }} VND</div>
+                <div class="value" style="color:#1F6B3A; font-weight:600;">{{ number_format($booking->paidAmount(), 0, ',', '.') }} VND</div>
             </div>
             <div class="field">
                 <label>Còn phải trả</label>
-                <div class="value" style="color:#dc2626; font-weight:600;">
+                <div class="value" style="color:#A3302A; font-weight:600;">
                     {{ number_format($booking->remainingToPay(), 0, ',', '.') }} VND
-                    · <a href="{{ route('host.payments.record', $booking) }}" style="color:#4f46e5;">Thu tiền / lịch sử</a>
+                    · <a href="{{ route('host.payments.record', $booking) }}" style="color:#1C3557;">Thu tiền / lịch sử</a>
                 </div>
             </div>
         </div>
@@ -560,12 +560,12 @@
             </div>
 
             @if($booking->charges->isEmpty())
-                <p style="color:#64748b;">Chưa có dịch vụ phát sinh.</p>
+                <p style="color:#5A626E;">Chưa có dịch vụ phát sinh.</p>
             @else
                 <div style="overflow-x:auto;">
                     <table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:.9rem;">
                         <thead>
-                            <tr style="text-align:left;color:#64748b;border-bottom:1px solid #e2e8f0;">
+                            <tr style="text-align:left;color:#5A626E;border-bottom:1px solid #E3E2DC;">
                                 <th style="padding:8px;">Dịch vụ</th><th style="padding:8px;text-align:right;">SL</th>
                                 <th style="padding:8px;text-align:right;">Đơn giá</th><th style="padding:8px;text-align:right;">Thành tiền</th>
                                 <th style="padding:8px;">Người nhập</th><th></th>
@@ -573,17 +573,17 @@
                         </thead>
                         <tbody>
                             @foreach($booking->charges as $charge)
-                                <tr style="border-bottom:1px solid #f1f5f9;">
-                                    <td style="padding:8px;">{{ $charge->description }}@if($charge->note)<div style="color:#94a3b8;font-size:.8rem;">{{ $charge->note }}</div>@endif</td>
+                                <tr style="border-bottom:1px solid #F3F1EA;">
+                                    <td style="padding:8px;">{{ $charge->description }}@if($charge->note)<div style="color:#5A626E;font-size:.8rem;">{{ $charge->note }}</div>@endif</td>
                                     <td style="padding:8px;text-align:right;">{{ $charge->quantity }}</td>
                                     <td style="padding:8px;text-align:right;">{{ number_format((float) $charge->unit_price, 0, ',', '.') }}</td>
                                     <td style="padding:8px;text-align:right;font-weight:600;">{{ number_format((float) $charge->amount, 0, ',', '.') }}</td>
-                                    <td style="padding:8px;color:#64748b;">{{ $charge->createdBy?->full_name ?? '—' }}<div style="font-size:.8rem;">{{ $charge->created_at?->format('d/m H:i') }}</div></td>
+                                    <td style="padding:8px;color:#5A626E;">{{ $charge->createdBy?->full_name ?? '—' }}<div style="font-size:.8rem;">{{ $charge->created_at?->format('d/m H:i') }}</div></td>
                                     <td style="padding:8px;text-align:right;">
                                         @if($booking->status === 'checked_in')
                                             <form method="POST" action="{{ route('host.bookings.charges.destroy', [$booking, $charge]) }}" onsubmit="return confirm('Xóa dịch vụ này?')">
                                                 @csrf @method('DELETE')
-                                                <button type="submit" style="border:0;background:none;color:#dc2626;cursor:pointer;">Xóa</button>
+                                                <button type="submit" style="border:0;background:none;color:#A3302A;cursor:pointer;">Xóa</button>
                                             </form>
                                         @endif
                                     </td>
@@ -601,23 +601,23 @@
                 <form method="POST" action="{{ route('host.bookings.charges.store', $booking) }}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px;align-items:end;">
                     @csrf
                     <div style="grid-column:span 2;min-width:0;">
-                        <label style="font-size:.8rem;color:#64748b;">Tên dịch vụ</label>
-                        <input type="text" name="description" list="charge-suggestions" value="{{ old('description') }}" required maxlength="150" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+                        <label style="font-size:.8rem;color:#5A626E;">Tên dịch vụ</label>
+                        <input type="text" name="description" list="charge-suggestions" value="{{ old('description') }}" required maxlength="150" style="width:100%;padding:8px;border:1px solid #CFCDC4;border-radius:8px;">
                         <datalist id="charge-suggestions">
                             @foreach(\App\Models\BookingCharge::SUGGESTIONS as $suggestion)<option value="{{ $suggestion }}">@endforeach
                         </datalist>
                     </div>
                     <div>
-                        <label style="font-size:.8rem;color:#64748b;">Số lượng</label>
-                        <input type="number" name="quantity" min="1" max="1000" value="{{ old('quantity', 1) }}" required style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+                        <label style="font-size:.8rem;color:#5A626E;">Số lượng</label>
+                        <input type="number" name="quantity" min="1" max="1000" value="{{ old('quantity', 1) }}" required style="width:100%;padding:8px;border:1px solid #CFCDC4;border-radius:8px;">
                     </div>
                     <div>
-                        <label style="font-size:.8rem;color:#64748b;">Đơn giá (VND)</label>
-                        <input type="text" inputmode="numeric" name="unit_price" value="{{ old('unit_price') }}" required placeholder="vd. 150000" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+                        <label style="font-size:.8rem;color:#5A626E;">Đơn giá (VND)</label>
+                        <input type="text" inputmode="numeric" name="unit_price" value="{{ old('unit_price') }}" required placeholder="vd. 150000" style="width:100%;padding:8px;border:1px solid #CFCDC4;border-radius:8px;">
                     </div>
                     <div style="grid-column:span 2;min-width:0;">
-                        <label style="font-size:.8rem;color:#64748b;">Ghi chú (tùy chọn)</label>
-                        <input type="text" name="note" value="{{ old('note') }}" maxlength="255" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+                        <label style="font-size:.8rem;color:#5A626E;">Ghi chú (tùy chọn)</label>
+                        <input type="text" name="note" value="{{ old('note') }}" maxlength="255" style="width:100%;padding:8px;border:1px solid #CFCDC4;border-radius:8px;">
                     </div>
                     <button type="submit" class="btn-checkin" style="padding:9px 14px;">Thêm dịch vụ</button>
                 </form>
@@ -630,8 +630,8 @@
 
         @if($booking->payments->count())
             @foreach($booking->payments as $payment)
-                <div style="border:1px solid #e2e8f0; border-radius:8px; padding:16px; margin-bottom:16px; background-color:#f8fafc;">
-                    <h3 style="margin-top:0; margin-bottom:12px; font-size:0.85rem; letter-spacing:0.05em; color:#64748b;">
+                <div style="border:1px solid #E3E2DC; border-radius:8px; padding:16px; margin-bottom:16px; background-color:#FBFAF6;">
+                    <h3 style="margin-top:0; margin-bottom:12px; font-size:0.85rem; letter-spacing:0.05em; color:#5A626E;">
                         {{ strtoupper($payment->type) }} PAYMENT
                     </h3>
 
@@ -735,7 +735,7 @@
                         <div class="field" style="grid-column: 1 / -1;">
                             <label>Trạng thái refund</label>
                             <div class="value">
-                                <span style="color:#b45309; font-weight:500;">Chờ khách cung cấp tài khoản nhận hoàn tiền</span>
+                                <span style="color:#7A5A12; font-weight:500;">Chờ khách cung cấp tài khoản nhận hoàn tiền</span>
                             </div>
                         </div>
                     @endif
