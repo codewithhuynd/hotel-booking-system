@@ -15,12 +15,6 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
-/**
- * Bổ sung cho đơn đặt qua lễ tân:
- *   (a) email xác nhận kèm thông tin đặt cọc;
- *   (b) trang tra cứu công khai bằng mã đặt phòng + SĐT;
- *   (c) lễ tân chọn hạn đặt cọc dài hơn.
- */
 class WalkInFollowUpTest extends TestCase
 {
     use RefreshDatabase;
@@ -66,8 +60,6 @@ class WalkInFollowUpTest extends TestCase
             ], $overrides));
     }
 
-    // ================= (a) Email xác nhận =================
-
     public function test_a_walk_in_without_account_gets_email_with_deposit_info_and_lookup_link(): void
     {
         $this->walkIn()->assertSessionHas('success', fn ($message) => str_contains($message, 'Đã gửi email xác nhận cho khách.'));
@@ -77,10 +69,10 @@ class WalkInFollowUpTest extends TestCase
         Mail::assertSent(BookingConfirmedMail::class, function (BookingConfirmedMail $mail) use ($booking) {
             $mail->assertSeeInHtml($booking->booking_code)
                 ->assertSeeInHtml('300.000 VND')
-                ->assertSeeInHtml('10:00 15/12/2026')                                     // hạn mặc định 24h
+                ->assertSeeInHtml('10:00 15/12/2026')
                 ->assertSeeInHtml(e(route('booking-lookup.show', ['code' => $booking->booking_code])), false)
                 ->assertSeeInHtml('đặt cọc tại quầy lễ tân hoặc chuyển khoản')
-                ->assertDontSeeInHtml('Thanh toán tiền cọc</a>');                        // không có tài khoản -> không có link thanh toán online
+                ->assertDontSeeInHtml('Thanh toán tiền cọc</a>');
 
             return $mail->hasTo('tranb@example.com')
                 && $mail->envelope()->subject === 'Đặt phòng '.$booking->booking_code.' đã được xác nhận - vui lòng đặt cọc';
@@ -137,8 +129,6 @@ class WalkInFollowUpTest extends TestCase
         $this->assertSame(1, Booking::count());
     }
 
-    // ================= (c) Hạn đặt cọc =================
-
     public function test_c_default_deadline_is_24_hours(): void
     {
         $this->walkIn();
@@ -166,7 +156,6 @@ class WalkInFollowUpTest extends TestCase
 
         $this->assertSame(0, Booking::count());
 
-        // Nhận phòng còn xa thì 7 ngày hợp lệ.
         $this->walkIn(['deposit_deadline_hours' => 168])->assertSessionHas('success');
         $this->assertTrue(Payment::sole()->deposit_deadline->equalTo(now()->addDays(7)));
     }
@@ -194,8 +183,6 @@ class WalkInFollowUpTest extends TestCase
             ->assertSee('7 ngày');
     }
 
-    // ================= (b) Tra cứu công khai =================
-
     private function bookingForLookup(array $overrides = []): Booking
     {
         $this->walkIn(array_merge(['contact_phone' => '0912 345 678'], $overrides));
@@ -216,7 +203,6 @@ class WalkInFollowUpTest extends TestCase
         $booking = $this->bookingForLookup();
         auth()->logout();
 
-        // Mã chữ thường, SĐT dạng +84 có dấu cách vẫn khớp.
         $this->post(route('booking-lookup.search'), ['booking_code' => strtolower($booking->booking_code), 'phone' => '+84 912 345 678'])
             ->assertRedirect(route('booking-lookup.show'));
 
@@ -227,13 +213,13 @@ class WalkInFollowUpTest extends TestCase
             ->assertSee('Chờ đặt cọc')
             ->assertSee('Phòng Biển')
             ->assertSee('24/12/2026')
-            ->assertSee('1,000,000 VND')        // tổng
+            ->assertSee('1,000,000 VND')
             ->assertSee('Còn phải thanh toán')
-            ->assertSee('10:00 15/12/2026')     // hạn cọc
+            ->assertSee('10:00 15/12/2026')
             ->assertSee('Vietcombank')
             ->assertSee('0123456789')
             ->assertSee('Nội dung chuyển khoản')
-            ->assertDontSee('tranb@example.com'); // không lộ email khách
+            ->assertDontSee('tranb@example.com');
     }
 
     public function test_b_wrong_phone_or_code_gives_same_message(): void
@@ -271,8 +257,8 @@ class WalkInFollowUpTest extends TestCase
         $this->followingRedirects()
             ->post(route('booking-lookup.search'), ['booking_code' => $booking->booking_code, 'phone' => '0912345678'])
             ->assertSee('Đã xác nhận')
-            ->assertSee('300,000 VND')   // đã thanh toán
-            ->assertSee('700,000 VND')   // còn lại
+            ->assertSee('300,000 VND')
+            ->assertSee('700,000 VND')
             ->assertDontSee('Cách đặt cọc');
     }
 

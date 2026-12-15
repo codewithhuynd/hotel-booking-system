@@ -8,29 +8,10 @@ use App\Enums\UserRole;
 use App\Models\Payment;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Xử lý các khoản cọc quá hạn.
- * Được gọi bởi lệnh `payments:expire-deposits` (scheduler chạy mỗi 5 phút)
- * và khi nhân viên mở trang danh sách thanh toán.
- */
 class DepositPaymentService
 {
     public function __construct(private BookingCancellationService $cancellations) {}
 
-    /**
-     * Khách không trả cọc trước hạn -> khoản cọc "Hết hạn" và phiếu bị huỷ.
-     *
-     * Quét cả khoản "Chờ thanh toán tiền mặt": khách chỉ HẸN mang tiền tới, chưa trả đồng nào,
-     * nên không được giữ phòng quá hạn chót. Khoản "Chờ xác nhận" (khách đã gửi minh chứng chuyển khoản)
-     * thì KHÔNG tự huỷ vì tiền có thể đã vào tài khoản -> chờ nhân viên kiểm tra
-     * (danh sách đặt phòng hiện cảnh báo, xem Booking::scopeUnreviewedDepositProof()).
-     *
-     * Phiếu bị huỷ qua chính sách huỷ (BookingCancellationService) với tư cách "hệ thống":
-     * nếu khách đã trả một phần cọc thì có hồ sơ huỷ ghi rõ số phải hoàn (hoàn toàn bộ, vì phiếu
-     * chưa bao giờ được giữ chỗ chắc chắn) -> lễ tân thấy ngay ở mục Hoàn tiền.
-     *
-     * @return int Số khoản cọc vừa bị đánh dấu hết hạn.
-     */
     public function expireOverduePayments(): int
     {
         $payments = Payment::query()
@@ -47,7 +28,6 @@ class DepositPaymentService
             $booking = $payment->booking;
 
             if ($booking?->hasStatus(BookingStatus::Pending, BookingStatus::AwaitingDeposit)) {
-                // Huỷ phiếu cũng đánh dấu luôn các khoản chưa trả là "Hết hạn".
                 $cancellation = $this->cancellations->cancel(
                     $booking,
                     byHotel: true,
@@ -76,7 +56,6 @@ class DepositPaymentService
                         ]);
                 }
             } else {
-                // Phiếu đã ở bước khác (đã huỷ / đã xác nhận...) -> chỉ đóng khoản cọc treo.
                 DB::transaction(fn () => $payment->update(['status' => PaymentStatus::Expired->value]));
             }
 

@@ -8,9 +8,6 @@ use Illuminate\Support\Facades\Notification;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
-/**
- * Gửi và xác minh email sau khi đăng ký.
- */
 class EmailVerificationTest extends TestCase
 {
     use RefreshDatabase;

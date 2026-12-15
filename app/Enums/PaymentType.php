@@ -2,14 +2,10 @@
 
 namespace App\Enums;
 
-/**
- * Loại khoản thanh toán của một booking (cột payments.type).
- * Mỗi booking có tối đa một khoản cọc và một khoản thanh toán cuối.
- */
 enum PaymentType: string
 {
-    case Deposit = 'deposit'; // Tiền cọc, tạo khi host duyệt booking
-    case Final = 'final';     // Phần còn lại, tạo khi khách check-out
+    case Deposit = 'deposit';
+    case Final = 'final';
 
     public function label(): string
     {
@@ -19,7 +15,6 @@ enum PaymentType: string
         };
     }
 
-    /** @return array<string, string> */
     public static function options(): array
     {
         return collect(self::cases())

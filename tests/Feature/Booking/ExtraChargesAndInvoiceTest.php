@@ -12,10 +12,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
-/**
- * Dịch vụ phát sinh trong lúc lưu trú + hoá đơn khi check-out.
- * Phiếu mẫu: tiền phòng 1.000.000 đã trả đủ, khách đang ở.
- */
 class ExtraChargesAndInvoiceTest extends TestCase
 {
     use RefreshDatabase;

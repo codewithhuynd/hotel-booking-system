@@ -1,4 +1,3 @@
-{{-- UC13 bước 1-3: danh sách phòng cùng trạng thái hiện tại; tìm theo mã / tên, lọc theo trạng thái. --}}
 @extends('host.layouts.app')
 
 @section('title', 'Trạng thái phòng')
@@ -24,7 +23,6 @@
         <div class="alert alert-error">{{ session('error') }}</div>
     @endif
 
-    {{-- QĐ01 / QĐ02: số phòng theo từng trạng thái, bấm để lọc --}}
     <div class="stats" style="margin-bottom:16px;">
         @foreach (\App\Enums\RoomStatus::cases() as $status)
             <a href="{{ route('host.room-status.index', ['status' => $status->value]) }}" class="stat" style="text-decoration:none;color:inherit;{{ request('status') === $status->value ? 'outline:2px solid #1C3557;' : '' }}">
@@ -104,7 +102,6 @@
                     <tr>
                         <td colspan="7" style="text-align:center;padding:36px;color:#5A626E;">
                             <i class="fa-solid fa-magnifying-glass" style="display:block;font-size:22px;color:#5A626E;margin-bottom:8px;"></i>
-                            {{-- A2 --}}
                             {{ $notFoundMessage ?? 'Không có phòng nào ở trạng thái này.' }}
                         </td>
                     </tr>

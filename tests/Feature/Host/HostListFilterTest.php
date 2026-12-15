@@ -8,9 +8,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Tìm kiếm, lọc, phân trang ở các trang danh sách của host.
- */
 class HostListFilterTest extends TestCase
 {
     use RefreshDatabase;
@@ -58,7 +55,6 @@ class HostListFilterTest extends TestCase
     public function test_host_can_filter_payments_by_type_and_status(): void
     {
         $host = User::factory()->create(['role' => 'host']);
-        // Danh sách thanh toán hiển thị mã booking, nên kiểm tra theo mã booking.
         $paidDeposit = Payment::factory()->create(['status' => 'paid']);
         $unpaidDeposit = Payment::factory()->create(['status' => 'unpaid']);
 

@@ -6,16 +6,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Trang hồ sơ cá nhân của khách và host.
- */
 class ProfileTest extends TestCase
 {
     use RefreshDatabase;
 
     public function test_profile_update_returns_vietnamese_validation_errors_for_invalid_input(): void
     {
-        /** @var User $user */
         $user = User::factory()->create([
             'role' => 'guest',
             'full_name' => 'Nguyễn Văn A',

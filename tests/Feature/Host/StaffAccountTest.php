@@ -10,11 +10,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
-/**
- * Quản lý tài khoản nhân viên theo thực tế:
- *   1. Mời nhân viên qua email, nhân viên TỰ đặt mật khẩu (chủ khách sạn không biết mật khẩu).
- *   2. Khoá / mở khoá tài khoản thay vì xoá để giữ lịch sử.
- */
 class StaffAccountTest extends TestCase
 {
     use RefreshDatabase;
@@ -28,7 +23,6 @@ class StaffAccountTest extends TestCase
         $this->host = User::factory()->create(['role' => 'host', 'email' => 'chu@example.com']);
     }
 
-    /** Chủ khách sạn mời lễ tân, trả về [user, token lấy từ mail]. */
     private function inviteReceptionist(string $email = 'letan-moi@example.com'): array
     {
         Mail::fake();
@@ -61,8 +55,6 @@ class StaffAccountTest extends TestCase
                 'password_confirmation' => $password,
             ]);
     }
-
-    // ================= 1. LINK MỜI NHÂN VIÊN =================
 
     public function test_invite_form_has_no_password_fields(): void
     {
@@ -97,7 +89,6 @@ class StaffAccountTest extends TestCase
                 && str_contains($html, 'lễ tân');
         });
 
-        // Danh sách người dùng hiện "Chờ kích hoạt" và nút gửi lại.
         $this->get(route('host.users.index'))
             ->assertSee('Chờ kích hoạt')
             ->assertSee(route('host.users.resend-invitation', $staff), false);
@@ -107,7 +98,6 @@ class StaffAccountTest extends TestCase
     {
         [$staff] = $this->inviteReceptionist();
 
-        // Không ai biết mật khẩu ngẫu nhiên lúc tạo, kể cả chủ khách sạn.
         $this->post(route('login'), ['email' => $staff->email, 'password' => 'abc12345'])
             ->assertSessionHasErrors('email');
         $this->assertGuest();
@@ -128,7 +118,7 @@ class StaffAccountTest extends TestCase
 
         $staff->refresh();
         $this->assertTrue(Hash::check('matkhau123', $staff->password));
-        $this->assertNotNull($staff->email_verified_at); // Bấm link mời = email đã được xác minh.
+        $this->assertNotNull($staff->email_verified_at);
 
         $this->post(route('login'), ['email' => $staff->email, 'password' => 'matkhau123'])
             ->assertRedirect(route('host.bookings.index'));
@@ -179,7 +169,7 @@ class StaffAccountTest extends TestCase
     {
         [$staff, $oldToken] = $this->inviteReceptionist();
 
-        $this->travel(2)->minutes(); // Qua thời gian chờ 60 giây giữa 2 lần gửi.
+        $this->travel(2)->minutes();
 
         Mail::fake();
         $this->actingAs($this->host)
@@ -202,7 +192,6 @@ class StaffAccountTest extends TestCase
     {
         [$staff] = $this->inviteReceptionist();
 
-        // Vừa mời xong, gửi lại ngay -> phải chờ.
         $this->actingAs($this->host)
             ->post(route('host.users.resend-invitation', $staff))
             ->assertSessionHasErrors();
@@ -224,8 +213,6 @@ class StaffAccountTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'abc@yopmail.com']);
     }
 
-    // ================= 2. KHOÁ TÀI KHOẢN THAY VÌ XOÁ =================
-
     public function test_host_locks_receptionist_who_then_cannot_log_in(): void
     {
         $staff = User::factory()->create(['role' => 'receptionist', 'password' => Hash::make('matkhau123')]);
@@ -238,7 +225,6 @@ class StaffAccountTest extends TestCase
         $this->get(route('host.users.index'))->assertSee('Đã khoá')->assertSee('Mở khoá');
         $this->post(route('logout'));
 
-        // Đúng mật khẩu vẫn không vào được.
         $this->post(route('login'), ['email' => $staff->email, 'password' => 'matkhau123'])
             ->assertSessionHasErrors(['email' => 'Tài khoản của bạn đã bị khoá. Vui lòng liên hệ khách sạn để được hỗ trợ.']);
         $this->assertGuest();
@@ -248,12 +234,11 @@ class StaffAccountTest extends TestCase
     {
         $staff = User::factory()->create(['role' => 'receptionist', 'password' => Hash::make('matkhau123')]);
 
-        // Đăng nhập thật qua form (actingAs không lưu đăng nhập vào session).
         $this->post(route('login'), ['email' => $staff->email, 'password' => 'matkhau123']);
         $this->get(route('host.bookings.index'))->assertOk();
 
-        $staff->forceFill(['locked_at' => now()])->save(); // Chủ khách sạn bấm "Khoá" ở máy khác.
-        $this->app['auth']->forgetGuards(); // Giả lập lần tải trang mới (đọc lại user từ CSDL).
+        $staff->forceFill(['locked_at' => now()])->save();
+        $this->app['auth']->forgetGuards();
 
         $this->get(route('host.bookings.index'))
             ->assertRedirect(route('login'))
@@ -308,7 +293,6 @@ class StaffAccountTest extends TestCase
         $this->assertModelExists($staff);
 
         $this->get(route('host.users.index'))
-            // URL xoá trùng URL "Xem" nên kiểm tra theo form xoá (action=... kèm nút Xóa).
             ->assertDontSee('action="'.route('host.users.destroy', $staff).'"', false)
             ->assertSee(route('host.users.lock', $staff), false);
     }

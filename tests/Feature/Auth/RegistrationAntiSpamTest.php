@@ -8,10 +8,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
-/**
- * 3 lớp chống phá cho chức năng đăng ký:
- *   1. Giới hạn tần suất  2. Ô bẫy bot (honeypot)  3. Tự xoá tài khoản chưa xác minh sau 24 giờ.
- */
 class RegistrationAntiSpamTest extends TestCase
 {
     use RefreshDatabase;
@@ -26,8 +22,6 @@ class RegistrationAntiSpamTest extends TestCase
             'password_confirmation' => 'matkhau123',
         ], $overrides);
     }
-
-    // ---------- Lớp 1: giới hạn tần suất ----------
 
     public function test_one_ip_can_create_at_most_three_accounts_in_ten_minutes(): void
     {
@@ -46,7 +40,6 @@ class RegistrationAntiSpamTest extends TestCase
 
         $this->assertSame(3, User::count());
 
-        // Hết 10 phút thì đăng ký lại được.
         $this->travel(11)->minutes();
 
         $this->post(route('register'), $this->validData('khach4@example.com'))
@@ -58,7 +51,6 @@ class RegistrationAntiSpamTest extends TestCase
     {
         Notification::fake();
 
-        // 5 lần nhập sai mật khẩu xác nhận: không tạo tài khoản nên không bị tính.
         for ($i = 0; $i < 5; $i++) {
             $this->post(route('register'), $this->validData('khach@example.com', ['password_confirmation' => 'sai12345']));
         }
@@ -76,8 +68,6 @@ class RegistrationAntiSpamTest extends TestCase
 
         $this->post(route('register'), [])->assertStatus(429);
     }
-
-    // ---------- Lớp 2: ô bẫy bot ----------
 
     public function test_register_form_contains_hidden_honeypot_field(): void
     {
@@ -111,8 +101,6 @@ class RegistrationAntiSpamTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => 'nguoi-that@example.com']);
     }
 
-    // ---------- Lớp 3: tự xoá tài khoản chưa xác minh sau 24 giờ ----------
-
     public function test_prune_deletes_only_old_unverified_guest_accounts(): void
     {
         $oldUnverified = User::factory()->unverified()->create(['created_at' => now()->subHours(25)]);
@@ -128,10 +116,10 @@ class RegistrationAntiSpamTest extends TestCase
         $this->artisan('model:prune', ['--model' => [User::class]])->assertSuccessful();
 
         $this->assertModelMissing($oldUnverified);
-        $this->assertModelExists($newUnverified);       // Chưa đủ 24 giờ, còn thời gian xác minh.
-        $this->assertModelExists($oldVerified);         // Đã xác minh.
-        $this->assertModelExists($oldUnverifiedHost);   // Chỉ dọn tài khoản khách.
-        $this->assertModelExists($oldUnverifiedWithBooking); // Có đơn đặt phòng thì không xoá.
+        $this->assertModelExists($newUnverified);
+        $this->assertModelExists($oldVerified);
+        $this->assertModelExists($oldUnverifiedHost);
+        $this->assertModelExists($oldUnverifiedWithBooking);
     }
 
     public function test_email_of_pruned_account_can_be_registered_again(): void
@@ -143,7 +131,7 @@ class RegistrationAntiSpamTest extends TestCase
         ]);
 
         $this->post(route('register'), $this->validData('bi-chiem@example.com'))
-            ->assertSessionHasErrors('email'); // Đang bị chiếm.
+            ->assertSessionHasErrors('email');
 
         $this->artisan('model:prune', ['--model' => [User::class]]);
 

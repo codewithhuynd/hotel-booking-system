@@ -13,14 +13,6 @@ use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-/**
- * UC12 - Xử lý hoàn tiền.
- *
- * Số tiền được hoàn đã được CHỐT lúc huỷ (UC11 - BookingCancellationService, cột refund_amount)
- * theo chính sách huỷ (QĐ02, QĐ04-QĐ06). Ở đây lễ tân chỉ ghi nhận việc đã trả tiền thực tế:
- *   - mỗi lần hoàn trích từ một giao dịch thu tiền ban đầu (QĐ09);
- *   - tổng các lần hoàn không vượt số được hoàn (QĐ03) và không vượt số đã thu của từng giao dịch (QĐ11).
- */
 class RefundService
 {
     private static function money(float $value): string
@@ -28,24 +20,18 @@ class RefundService
         return number_format($value, 0, ',', '.').' VND';
     }
 
-    /**
-     * Lý do KHÔNG xử lý hoàn tiền được cho đặt phòng này (null = xử lý được). Dùng cho cả trang và lúc lưu.
-     */
     public function blockReason(Booking $booking, ?BookingCancellation $cancellation = null): ?string
     {
         $cancellation ??= $booking->cancellation;
 
-        // A2 / QĐ01
         if (! $booking->hasStatus(BookingStatus::Cancelled)) {
             return 'Đặt phòng '.$booking->booking_code.' chưa bị hủy nên không thể xử lý hoàn tiền.';
         }
 
-        // A3 / QĐ01: chưa từng thanh toán gì.
         if (! $cancellation || ((float) $cancellation->refund_amount <= 0 && (float) $cancellation->forfeited_amount <= 0)) {
             return 'Đặt phòng '.$booking->booking_code.' chưa phát sinh thanh toán nên không có khoản tiền cần hoàn.';
         }
 
-        // A4 / QĐ05: huỷ muộn, toàn bộ số đã trả bị giữ theo chính sách.
         if ((float) $cancellation->refund_amount <= 0) {
             return 'Khách hàng không đủ điều kiện hoàn tiền: số tiền được hoàn là 0 VND (khách hủy muộn, khách sạn giữ lại '
                 .self::money((float) $cancellation->forfeited_amount).' theo chính sách hủy).';
@@ -58,13 +44,6 @@ class RefundService
         return null;
     }
 
-    /**
-     * Các khoản khách đã trả có thể chọn để hoàn (QĐ09):
-     *   - "tx:ID"      giao dịch thu tiền thành công còn phần chưa hoàn;
-     *   - "payment:ID" khoản khách đã gửi minh chứng chuyển khoản nhưng chưa được duyệt trước khi huỷ.
-     *
-     * @return Collection<int, array{key: string, label: string, amount: float, refundable: float}>
-     */
     public function sources(Booking $booking): Collection
     {
         $transactions = $booking->transactions()
@@ -95,19 +74,9 @@ class RefundService
             ->values();
     }
 
-    /**
-     * Bước 10-11: ghi nhận MỘT lần hoàn tiền đã thực hiện thực tế (QĐ08).
-     *
-     * @param  array{source: string, amount: int|float, method: string, reference_code?: ?string, bank_name?: ?string, bank_account_number?: ?string, bank_account_name?: ?string, note?: ?string, idempotency_key: string}  $data
-     *
-     * @throws RefundRejectedException
-     */
     public function record(Booking $booking, array $data, User $staff): RefundTransaction
     {
-        // Transaction: lỗi ở bất kỳ bước nào thì không có gì được lưu, trạng thái hoàn tiền giữ nguyên (A9).
         return DB::transaction(function () use ($booking, $data, $staff) {
-            // Khoá phiếu huỷ: hai lễ tân cùng bấm hoàn cho một phiếu thì người sau phải chờ
-            // và thấy số đã hoàn mới nhất -> không hoàn trùng (QĐ11).
             $booking = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
             $cancellation = BookingCancellation::query()->where('booking_id', $booking->id)->lockForUpdate()->first();
 
@@ -115,7 +84,6 @@ class RefundService
                 throw new RefundRejectedException($reason);
             }
 
-            // QĐ12: vượt hạn mức của lễ tân -> phải được chủ khách sạn duyệt trước.
             if (! $staff->isHost() && $cancellation->needsOwnerApproval()) {
                 throw new RefundRejectedException('Khoản hoàn '.self::money((float) $cancellation->refund_amount)
                     .' vượt hạn mức lễ tân được xử lý ('.self::money((float) config('hotel.refund_approval_threshold')).'). '
@@ -125,7 +93,6 @@ class RefundService
             $amount = round((float) $data['amount'], 2);
             $remaining = $cancellation->remainingRefund();
 
-            // A6 / QĐ03
             if ($amount > $remaining) {
                 throw new RefundRejectedException('Số tiền hoàn không hợp lệ: theo chính sách hủy, khách chỉ còn được hoàn tối đa '
                     .self::money($remaining).'. Vui lòng kiểm tra lại.', 'amount');
@@ -133,7 +100,6 @@ class RefundService
 
             $transaction = $this->resolveSource($booking, (string) $data['source'], $staff);
 
-            // QĐ11: không hoàn nhiều hơn số đã thu của chính giao dịch đó.
             if ($amount > $transaction->refundableAmount()) {
                 throw new RefundRejectedException('Số tiền hoàn vượt quá phần chưa hoàn của giao dịch '.$transaction->transaction_code
                     .' (tối đa '.self::money($transaction->refundableAmount()).'). Vui lòng kiểm tra lại.', 'amount');
@@ -159,7 +125,6 @@ class RefundService
                 'refunded_at' => now(),
             ]);
 
-            // Giao dịch thu đã được hoàn hết -> đánh dấu "Đã hoàn tiền" (không còn tính vào "đã thanh toán").
             if ($transaction->refundableAmount() <= 0) {
                 $transaction->update(['status' => PaymentTransaction::STATUS_REFUNDED]);
 
@@ -172,7 +137,6 @@ class RefundService
 
             $updates = [];
 
-            // Lưu lại tài khoản nhận tiền nếu phiếu huỷ chưa có (khách tại quầy đọc số tài khoản cho lễ tân).
             if ($banking && blank($cancellation->bank_account_number)) {
                 $updates += [
                     'bank_name' => $data['bank_name'],
@@ -182,7 +146,6 @@ class RefundService
                 ];
             }
 
-            // Bước 11: hoàn đủ số được hoàn -> trạng thái hoàn tiền "Đã hoàn tiền".
             if ($cancellation->remainingRefund() <= 0) {
                 $updates += [
                     'refund_completed' => true,
@@ -199,7 +162,6 @@ class RefundService
         });
     }
 
-    /** Tìm giao dịch thu tiền ban đầu từ lựa chọn trên form (QĐ09). */
     private function resolveSource(Booking $booking, string $source, User $staff): PaymentTransaction
     {
         [$type, $id] = array_pad(explode(':', $source, 2), 2, null);
@@ -225,11 +187,8 @@ class RefundService
                 ->first();
 
             if ($payment) {
-                // Khách đã chuyển khoản (có minh chứng) nhưng phiếu bị huỷ trước khi duyệt:
-                // lễ tân hoàn tiền tức là đã xác nhận có nhận khoản này -> ghi vào sổ thu trước,
-                // để lần hoàn liên kết được với giao dịch thu ban đầu.
                 $payment->forceFill(['status' => PaymentStatus::Paid->value, 'paid_at' => $payment->paid_at ?? now()])
-                    ->saveQuietly(); // không chạy hook tự tạo giao dịch của Payment (tạo ngay bên dưới)
+                    ->saveQuietly();
 
                 return $payment->transactions()->create([
                     'transaction_code' => PaymentTransaction::generateCode(),

@@ -1,4 +1,3 @@
-{{-- Gửi quá nhiều lần (đăng nhập sai liên tục, bấm đăng ký liên tục...). --}}
 @extends('errors.layout')
 
 @section('code', '429')

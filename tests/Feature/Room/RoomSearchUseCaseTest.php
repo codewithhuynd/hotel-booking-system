@@ -9,10 +9,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
-/**
- * Kiểm thử UC04 - Tìm kiếm phòng.
- * Tên test ghi rõ mục được kiểm tra: luồng chính, A1-A6, QĐ01-QĐ06.
- */
 class RoomSearchUseCaseTest extends TestCase
 {
     use RefreshDatabase;
@@ -41,8 +37,6 @@ class RoomSearchUseCaseTest extends TestCase
         ]);
     }
 
-    // ================= Luồng chính =================
-
     public function test_steps_1_2_search_form_has_dates_and_guest_count(): void
     {
         foreach ([route('home'), route('rooms.index')] as $page) {
@@ -61,10 +55,10 @@ class RoomSearchUseCaseTest extends TestCase
         $this->search($this->dates() + ['guests' => 2])
             ->assertOk()
             ->assertSee('Phòng Biển')
-            ->assertSee('800,000 VND')           // QĐ06: giá lấy từ CSDL
-            ->assertSee('Còn trống')             // tình trạng khả dụng
+            ->assertSee('800,000 VND')
+            ->assertSee('Còn trống')
             ->assertSee('Tạm tính 2 đêm')
-            ->assertSee('1,600,000 VND')         // 2 đêm x 800.000
+            ->assertSee('1,600,000 VND')
             ->assertSee('phòng còn trống');
     }
 
@@ -74,7 +68,6 @@ class RoomSearchUseCaseTest extends TestCase
         $criteria = $this->dates() + ['guests' => 2];
 
         $this->search($criteria)
-            // e(): trong HTML, dấu & của URL được Blade ghi thành &amp;
             ->assertSee(e(route('rooms.show', ['room' => $room] + $criteria)), false)
             ->assertSee(e(route('guest.bookings.create', ['room' => $room] + $criteria)), false);
     }
@@ -97,8 +90,6 @@ class RoomSearchUseCaseTest extends TestCase
             ->assertSee('Phòng Lễ Tân Xem')
             ->assertDontSee(route('guest.bookings.create', $room), false);
     }
-
-    // ================= Luồng thay thế =================
 
     public function test_a1_only_one_date_is_rejected(): void
     {
@@ -171,7 +162,7 @@ class RoomSearchUseCaseTest extends TestCase
 
         foreach ($statuses as $status) {
             $room = Room::factory()->create(['room_name' => "Phòng {$status}"]);
-            $this->bookRoom($room, $status, 2, 4); // Trùng 1 đêm với khoảng tìm 3 -> 5.
+            $this->bookRoom($room, $status, 2, 4);
         }
 
         $cancelled = Room::factory()->create(['room_name' => 'Phòng Đơn Bị Huỷ']);
@@ -182,13 +173,13 @@ class RoomSearchUseCaseTest extends TestCase
         foreach ($statuses as $status) {
             $response->assertDontSee("Phòng {$status}");
         }
-        $response->assertSee('Phòng Đơn Bị Huỷ'); // Đơn đã huỷ không giữ phòng.
+        $response->assertSee('Phòng Đơn Bị Huỷ');
     }
 
     public function test_back_to_back_stays_do_not_count_as_overlap(): void
     {
         $room = Room::factory()->create(['room_name' => 'Phòng Nối Tiếp']);
-        $this->bookRoom($room, 'confirmed', 1, 3); // Khách trước trả phòng đúng ngày khách sau nhận.
+        $this->bookRoom($room, 'confirmed', 1, 3);
 
         $this->search($this->dates(3, 5))->assertSee('Phòng Nối Tiếp');
     }
@@ -211,7 +202,7 @@ class RoomSearchUseCaseTest extends TestCase
     public function test_a6_system_error_shows_failure_message_instead_of_500(): void
     {
         Room::factory()->create(['capacity' => 2]);
-        Schema::drop('bookings'); // Giả lập CSDL lỗi ở bước kiểm tra đặt phòng trùng.
+        Schema::drop('bookings');
 
         $this->search($this->dates())
             ->assertOk()

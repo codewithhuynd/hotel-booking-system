@@ -18,10 +18,6 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
-/**
- * Kiểm tra tổng quát dự án: các lỗi đã tìm thấy và đã sửa (mã lỗi theo báo cáo kiểm tra).
- * Mỗi test trước đây khẳng định hành vi SAI; nay khẳng định kết quả MONG ĐỢI.
- */
 class AuditFixesTest extends TestCase
 {
     use RefreshDatabase;
@@ -35,7 +31,6 @@ class AuditFixesTest extends TestCase
         ], $staff->id);
     }
 
-    /** BUG-01: doanh thu tính từ sổ thu tiền, gồm cả tiền thu trong lúc lưu trú. */
     public function test_bug01_dashboard_revenue_counts_every_collected_payment(): void
     {
         $staff = User::factory()->create(['role' => 'receptionist']);
@@ -52,7 +47,6 @@ class AuditFixesTest extends TestCase
         $this->assertSame(1000000.0, (float) $stats['collectedTotal']);
     }
 
-    /** BUG-02: tiền hoàn đọc từ sổ hoàn tiền (UC12) và được trừ khỏi doanh thu. */
     public function test_bug02_refunds_come_from_refund_ledger_and_reduce_revenue(): void
     {
         $host = User::factory()->create(['role' => 'host']);
@@ -73,7 +67,6 @@ class AuditFixesTest extends TestCase
         $this->assertSame(200000.0, (float) $stats['totalRevenue']);
     }
 
-    /** BUG-03: khoản cọc "hẹn trả tiền mặt" quá hạn cũng bị huỷ, phòng được giải phóng. */
     public function test_bug03_overdue_pending_cash_deposit_expires(): void
     {
         $booking = Booking::factory()->create(['status' => 'awaiting_deposit']);
@@ -91,7 +84,6 @@ class AuditFixesTest extends TestCase
         $this->assertNull($booking->room->unavailableReason($booking->check_in_date->toDateString(), $booking->check_out_date->toDateString()));
     }
 
-    /** Khoản đã gửi minh chứng chuyển khoản thì KHÔNG tự huỷ (tiền có thể đã vào tài khoản). */
     public function test_bug03_deposit_with_transfer_proof_is_not_auto_cancelled(): void
     {
         $booking = Booking::factory()->create(['status' => 'awaiting_deposit']);
@@ -105,7 +97,6 @@ class AuditFixesTest extends TestCase
         $this->assertSame('awaiting_deposit', $booking->fresh()->status);
     }
 
-    /** BUG-04: quá hạn cọc khi khách đã trả một phần -> có hồ sơ huỷ, số đã trả vào hàng chờ hoàn. */
     public function test_bug04_partially_paid_expired_booking_gets_refund_record(): void
     {
         $staff = User::factory()->create(['role' => 'receptionist']);
@@ -126,7 +117,6 @@ class AuditFixesTest extends TestCase
         $this->assertTrue($booking->cancellation->awaitsGuestBankInfo());
     }
 
-    /** BUG-05: no-show giữ tiền cọc, phần trả dư phải hoàn; có hồ sơ huỷ. */
     public function test_bug05_no_show_keeps_deposit_and_refunds_the_rest(): void
     {
         $booking = Booking::factory()->create([
@@ -144,7 +134,6 @@ class AuditFixesTest extends TestCase
         $this->assertSame(700000.0, (float) $cancellation->refund_amount);
     }
 
-    /** Phiếu chờ xác nhận quá hạn cũng có hồ sơ huỷ (số hoàn = 0, đã xong phần hoàn tiền). */
     public function test_stale_pending_booking_gets_system_cancellation_record(): void
     {
         $booking = Booking::factory()->create(['status' => 'pending', 'booked_at' => now()->subDays(3)]);
@@ -156,7 +145,6 @@ class AuditFixesTest extends TestCase
         $this->assertSame('Hệ thống tự động', $booking->fresh()->cancellation->cancelledByTypeLabel());
     }
 
-    /** Khách bổ sung tài khoản nhận hoàn tiền cho phiếu hệ thống huỷ; dữ liệu sai bị chặn như form huỷ. */
     public function test_guest_submits_refund_bank_for_system_cancellation(): void
     {
         $guest = User::factory()->create();
@@ -179,7 +167,6 @@ class AuditFixesTest extends TestCase
         $this->assertSame('0123456789', $booking->cancellation->fresh()->bank_account_number);
     }
 
-    /** BUG-07: trả phòng sớm -> các đêm còn lại mở bán lại, tiền phòng vẫn theo kỳ đã đặt. */
     public function test_bug07_early_check_out_releases_remaining_nights(): void
     {
         $staff = User::factory()->create(['role' => 'receptionist']);
@@ -201,14 +188,9 @@ class AuditFixesTest extends TestCase
         $this->assertSame($staff->id, $booking->checked_out_by_user_id);
         $this->assertNull($room->fresh()->unavailableReason(today()->addDay()->toDateString(), today()->addDays(3)->toDateString()));
 
-        // Bấm check-out lần nữa: không làm gì thêm.
         $this->post(route('host.bookings.check-out', $booking))->assertSessionHas('error');
     }
 
-    /**
-     * BUG-07: trả phòng ngay trong ngày nhận phòng -> giữ tối thiểu 1 đêm (ràng buộc CSDL check_dates:
-     * trả phòng > nhận phòng; SQLite trong test không có ràng buộc này nên kiểm tra trực tiếp giá trị).
-     */
     public function test_bug07_same_day_departure_keeps_at_least_one_night(): void
     {
         $staff = User::factory()->create(['role' => 'receptionist']);
@@ -227,7 +209,6 @@ class AuditFixesTest extends TestCase
         $this->assertNull($room->fresh()->unavailableReason(today()->addDay()->toDateString(), today()->addDays(3)->toDateString()));
     }
 
-    /** BUG-08: không hạ sức chứa xuống dưới số khách của phiếu còn hiệu lực. */
     public function test_bug08_room_capacity_cannot_drop_below_active_booking(): void
     {
         $host = User::factory()->create(['role' => 'host']);
@@ -244,7 +225,6 @@ class AuditFixesTest extends TestCase
         $this->assertSame(5, $room->fresh()->capacity);
     }
 
-    /** BUG-09: một tài khoản không giữ được quá N yêu cầu chờ xác nhận, và tối đa M đêm mỗi lần. */
     public function test_bug09_guest_pending_requests_and_nights_are_limited(): void
     {
         config(['hotel.max_pending_bookings_per_guest' => 3, 'hotel.max_nights_online' => 30]);
@@ -265,7 +245,6 @@ class AuditFixesTest extends TestCase
         $this->assertSame(3, Booking::where('user_id', $guest->id)->count());
     }
 
-    /** BUG-10 + BUG-12: cảnh báo đầu trang cho khách ở quá hạn và minh chứng cọc chưa duyệt. */
     public function test_bug10_bug12_staff_sees_attention_list(): void
     {
         $staff = User::factory()->create(['role' => 'receptionist']);
@@ -288,7 +267,6 @@ class AuditFixesTest extends TestCase
         $this->get(route('host.bookings.show', $overdue))->assertSee('Khách đã quá ngày trả phòng');
     }
 
-    /** BUG-12: phòng còn khách ở quá hạn không nhận khách mới vào trong hôm nay; check-in báo rõ lý do. */
     public function test_bug12_overdue_stay_blocks_same_day_arrival(): void
     {
         $room = Room::factory()->create(['status' => 'occupied']);
@@ -309,7 +287,6 @@ class AuditFixesTest extends TestCase
         $this->assertTrue(collect($messages)->contains(fn ($m) => str_contains($m, $overdue->booking_code.' ở quá hạn trả phòng')));
     }
 
-    /** UX-11: xác nhận phiếu online tự ghi nhận phân phòng -> đủ cọc là check-in được ngay. */
     public function test_ux11_confirming_online_booking_assigns_the_chosen_room(): void
     {
         $staff = User::factory()->create(['role' => 'receptionist']);
@@ -323,10 +300,9 @@ class AuditFixesTest extends TestCase
         $this->assertNotNull($booking->assigned_at);
         $this->assertSame($staff->id, $booking->assigned_by_user_id);
         $this->assertDatabaseHas('room_assignments', ['booking_id' => $booking->id, 'room_id' => $booking->room_id, 'from_room_id' => null]);
-        $this->assertSame(['payment'], array_column($booking->checkInProblems(), 0)); // chỉ còn thiếu cọc
+        $this->assertSame(['payment'], array_column($booking->checkInProblems(), 0));
     }
 
-    /** BUG-14: duyệt minh chứng khi chưa đủ cọc -> phiếu vẫn "Chờ đặt cọc"; đủ cọc mới "Đã xác nhận". */
     public function test_bug14_proof_approval_requires_full_deposit(): void
     {
         $staff = User::factory()->create(['role' => 'receptionist']);
@@ -335,17 +311,14 @@ class AuditFixesTest extends TestCase
         $this->recordPayment($booking, 100000, $staff);
         $deposit->update(['status' => 'pending']);
 
-        // Thiếu xác nhận đã nhận tiền / thiếu mã giao dịch -> không ghi gì.
         $this->actingAs($staff)->post(route('host.payments.confirm', $deposit), ['amount' => 200000, 'idempotency_key' => 'k0'])
             ->assertSessionHasErrors(['transaction_code', 'received_confirmed']);
 
-        // Khách mới chuyển thêm 50.000 -> vẫn thiếu cọc.
         $this->post(route('host.payments.confirm', $deposit), $this->confirmDepositData($deposit, ['amount' => 50000]))->assertSessionHas('success');
         $this->assertSame('awaiting_deposit', $booking->fresh()->status);
         $this->assertSame('unpaid', $deposit->fresh()->status);
         $this->assertSame(150000.0, $booking->fresh()->depositShortfall());
 
-        // Đủ cọc -> xác nhận.
         $deposit->update(['status' => 'pending']);
         $this->post(route('host.payments.confirm', $deposit), $this->confirmDepositData($deposit))->assertSessionHas('success');
         $this->assertSame('confirmed', $booking->fresh()->status);
@@ -353,7 +326,6 @@ class AuditFixesTest extends TestCase
         $this->assertSame(300000.0, $booking->fresh()->paidAmount());
     }
 
-    /** SEC-01: lệnh chuyển ảnh minh chứng cũ sang disk riêng tư; ảnh vẫn xem được qua route có kiểm tra quyền. */
     public function test_sec01_old_public_proofs_are_moved_to_private_disk(): void
     {
         Storage::fake('public');
@@ -371,7 +343,6 @@ class AuditFixesTest extends TestCase
         $this->actingAs($guest)->get(route('files.payment-proof', $payment))->assertOk();
     }
 
-    /** SEC-02: ô bản đồ chỉ nhận link Google Maps; trang khách không in HTML thô. */
     public function test_sec02_map_embed_only_accepts_google_maps(): void
     {
         $this->assertSame('https://www.google.com/maps/embed?pb=abc',
@@ -383,7 +354,6 @@ class AuditFixesTest extends TestCase
         $this->get(route('home'))->assertOk()->assertDontSee('<script>alert("xss")</script>', false);
     }
 
-    /** KIỂM-06: xoá mềm phòng có lịch sử đặt -> các trang liên quan vẫn mở được. */
     public function test_check06_deleted_room_pages_still_render(): void
     {
         $host = User::factory()->create(['role' => 'host']);
@@ -401,7 +371,6 @@ class AuditFixesTest extends TestCase
         $this->actingAs($host)->get(route('host.dashboard'))->assertOk();
     }
 
-    /** KIỂM-15: khách không xem / thao tác được dữ liệu của người khác (kể cả hoá đơn). */
     public function test_check15_guest_cannot_touch_other_guests_data(): void
     {
         $owner = User::factory()->create();

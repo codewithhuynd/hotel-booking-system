@@ -5,7 +5,6 @@
 @section('content')
 
 <style>
-    /* Tổng thể & Typography */
     .message-detail-container {
         font-family: inherit;
         max-width: 900px;
@@ -21,7 +20,6 @@
         margin-bottom: 1.5rem;
     }
 
-    /* Khối thông báo thành công (Alert) */
     .alert-success {
         padding: 1rem;
         border-radius: 8px;
@@ -33,7 +31,6 @@
         border-left: 4px solid #1F6B3A;
     }
 
-    /* Khối thẻ chứa nội dung chính (Card) */
     .detail-card {
         background: white;
         padding: 2rem;
@@ -42,7 +39,6 @@
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
 
-    /* Cấu trúc hàng thông tin (Metadata) */
     .meta-grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
@@ -69,7 +65,6 @@
         font-weight: 500;
     }
 
-    /* Trạng thái tin nhắn (Badge) */
     .status-badge {
         display: inline-block;
         padding: 4px 8px;
@@ -82,7 +77,6 @@
         width: fit-content;
     }
 
-    /* Các khối nội dung văn bản dài */
     .content-section {
         margin-bottom: 1.5rem;
     }
@@ -115,7 +109,6 @@
         white-space: pre-line;
     }
 
-    /* Nút bấm hành động tương tác form */
     .btn-action-primary {
         padding: 10px 20px;
         background: #1C3557;

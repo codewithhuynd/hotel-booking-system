@@ -1,21 +1,12 @@
-{{--
-    Navbar dùng chung cho các trang của khách (layouts/guest.blade.php tự include).
-    CSS: public/css/components/guest-navbar.css
-
-    Mục ứng với trang đang mở được gắn class "is-active" (dùng request()->routeIs()).
---}}
 @php
     $user = auth()->user();
     $isGuest = $user?->role === 'guest';
     $isStaff = $user?->isStaff() ?? false;
-    // Chủ khách sạn vào trang thống kê, lễ tân vào danh sách đặt phòng.
     $staffHome = $user?->homeRouteName();
 
-    // Danh sách mục menu: [tên route, class màu, icon, nhãn, các route được coi là "đang ở mục này"]
     $menuItems = array_filter([
         ['home', 'nav-home', 'fa-house', 'Trang Chủ', 'home'],
         ['rooms.index', 'nav-room', 'fa-bed', 'Phòng', 'rooms.*'],
-        // Chưa đăng nhập: cho khách đặt qua lễ tân tra cứu bằng mã đặt phòng + SĐT.
         ! $user ? ['booking-lookup.show', 'nav-booking', 'fa-magnifying-glass', 'Tra cứu đặt phòng', 'booking-lookup.*'] : null,
         $isGuest ? ['guest.bookings.index', 'nav-booking', 'fa-calendar-check', 'Đặt phòng của tôi', 'guest.bookings.*'] : null,
         $isGuest ? ['profile.edit', 'nav-profile', 'fa-user', 'Hồ sơ cá nhân', 'profile.*'] : null,
@@ -109,7 +100,6 @@
     </div>
 </nav>
 
-{{-- Mở/đóng menu trên điện thoại (nút ☰). --}}
 <script>
     (function () {
         const toggle = document.getElementById('menuToggle');

@@ -12,15 +12,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
-/**
- * UC14 - Phân phòng: lễ tân chọn đặt phòng, xem các phòng phù hợp và chốt phòng cụ thể cho khách.
- */
 class RoomAssignmentController extends Controller
 {
-    /** Trạng thái đặt phòng còn phân phòng được (QĐ02). */
     private const ASSIGNABLE = [BookingStatus::Pending->value, BookingStatus::AwaitingDeposit->value, BookingStatus::Confirmed->value];
 
-    /** Bước 1-3: danh sách đặt phòng cần phân phòng. */
     public function index(Request $request)
     {
         $filters = $request->validate([
@@ -31,7 +26,6 @@ class RoomAssignmentController extends Controller
         $keyword = trim((string) ($filters['q'] ?? ''));
         $state = $filters['state'] ?? 'pending';
 
-        // Gõ đúng mã đặt phòng -> mở thẳng trang phân phòng.
         if (preg_match('/^BK-[A-Z0-9]{4,}$/i', $keyword)) {
             if ($exact = Booking::where('booking_code', strtoupper($keyword))->first()) {
                 return redirect()->route('host.room-assignments.show', $exact);
@@ -60,7 +54,6 @@ class RoomAssignmentController extends Controller
 
         $pendingCount = $base()->whereNull('assigned_at')->count();
 
-        // A2
         $notFoundMessage = $bookings->isEmpty() && $keyword !== ''
             ? (preg_match('/^BK-/i', $keyword) ? 'Không tìm thấy đặt phòng có mã "'.$keyword.'". Đặt phòng không tồn tại.' : 'Không tìm thấy đặt phòng nào phù hợp.')
             : null;
@@ -68,23 +61,21 @@ class RoomAssignmentController extends Controller
         return view('host.room-assignments.index', compact('bookings', 'state', 'pendingCount', 'notFoundMessage'));
     }
 
-    /** Bước 4-6: thông tin đặt phòng và danh sách phòng (phòng phù hợp trước). */
     public function show(Booking $booking, RoomAssignmentService $assignments)
     {
         $booking->load(['user', 'room', 'assignedBy', 'roomAssignments' => fn ($query) => $query->with(['room', 'fromRoom', 'assignedBy'])]);
 
-        $blockReason = $booking->assignmentBlockReason(); // A3
+        $blockReason = $booking->assignmentBlockReason();
         $candidates = $blockReason ? collect() : $assignments->candidates($booking);
 
         return view('host.room-assignments.show', [
             'booking' => $booking,
             'blockReason' => $blockReason,
             'candidates' => $candidates,
-            'hasSuitable' => $candidates->contains(fn (array $candidate) => $candidate['problem'] === null), // A4
+            'hasSuitable' => $candidates->contains(fn (array $candidate) => $candidate['problem'] === null),
         ]);
     }
 
-    /** Bước 7-10: kiểm tra phòng được chọn và lưu phân phòng. A8: bấm "Hủy" -> không gửi form. */
     public function store(Request $request, Booking $booking, RoomAssignmentService $assignments)
     {
         $validated = $request->validate([
@@ -103,7 +94,6 @@ class RoomAssignmentController extends Controller
         } catch (RoomAssignmentRejectedException $exception) {
             return back()->withInput()->withErrors(['room_id' => $exception->getMessage()]);
         } catch (\Throwable $exception) {
-            // A9: transaction bị huỷ -> phân phòng cũ giữ nguyên.
             Log::error('Phân phòng thất bại.', ['booking_id' => $booking->id, 'staff_id' => Auth::id(), 'exception' => $exception]);
 
             return back()->withInput()->withErrors(['room_id' => 'Phân phòng thất bại do lỗi hệ thống. Thông tin phân phòng chưa thay đổi, vui lòng thử lại.']);
@@ -121,7 +111,6 @@ class RoomAssignmentController extends Controller
                 ]);
         }
 
-        // Bước 10
         return redirect()->route('host.room-assignments.show', $booking)
             ->with('success', 'Đã phân phòng '.$room->room_code.' ('.$room->room_name.') cho đặt phòng '.$booking->booking_code
                 .($changed ? ' (đổi từ phòng '.$fromRoom->room_code.')' : '').' lúc '.$assignment->assigned_at->format('H:i d/m/Y').'.');

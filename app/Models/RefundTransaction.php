@@ -5,9 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
-/**
- * UC12 - Một lần hoàn tiền cho khách (QĐ10), gắn với giao dịch thu tiền ban đầu (QĐ09).
- */
 class RefundTransaction extends Model
 {
     public const STATUS_COMPLETED = 'completed';
@@ -35,7 +32,6 @@ class RefundTransaction extends Model
         'refunded_at' => 'datetime',
     ];
 
-    /** Mã hoàn tiền nội bộ dạng HT-XXXXXXXX, không trùng. */
     public static function generateCode(): string
     {
         do {
@@ -55,7 +51,6 @@ class RefundTransaction extends Model
         return $this->belongsTo(Booking::class);
     }
 
-    /** QĐ09: giao dịch thu tiền ban đầu được hoàn lại. */
     public function paymentTransaction()
     {
         return $this->belongsTo(PaymentTransaction::class);
@@ -66,7 +61,6 @@ class RefundTransaction extends Model
         return $this->belongsTo(User::class, 'refunded_by_user_id');
     }
 
-    /** QĐ07: cùng hai phương thức như lúc thu tiền (tiền mặt / chuyển khoản). */
     public function methodLabel(): string
     {
         return PaymentTransaction::methodOptions()[$this->method] ?? $this->method;

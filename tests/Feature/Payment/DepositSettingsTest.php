@@ -7,9 +7,6 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
-/**
- * Tính tiền cọc theo phần trăm trong cài đặt khách sạn.
- */
 class DepositSettingsTest extends TestCase
 {
     protected function setUp(): void

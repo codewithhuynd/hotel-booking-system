@@ -1,4 +1,3 @@
-{{-- Phân trang cho trang quản trị host (layout host không dùng Tailwind). --}}
 @if ($paginator->hasPages())
     <nav style="display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-top:20px;font-family:inherit;" aria-label="Phân trang">
 

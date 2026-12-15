@@ -1,4 +1,3 @@
-{{-- UC12 bước 1-3: danh sách đặt phòng đã hủy có phát sinh thanh toán; chọn phiếu để xử lý hoàn tiền. --}}
 @extends('host.layouts.app')
 
 @section('title', 'Xử lý hoàn tiền')
@@ -89,7 +88,6 @@
                     <tr>
                         <td colspan="8" style="text-align:center;padding:36px;color:#5A626E;">
                             <i class="fa-solid fa-magnifying-glass" style="display:block;font-size:22px;color:#5A626E;margin-bottom:8px;"></i>
-                            {{-- A1 --}}
                             {{ $notFoundMessage ?? 'Không có đặt phòng nào trong mục này.' }}
                         </td>
                     </tr>

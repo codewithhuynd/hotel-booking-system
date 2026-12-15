@@ -6,7 +6,6 @@
 
 <div style="font-family: inherit; padding: 24px; color: #1C3557; max-width: 850px; margin: 0 auto;">
 
-    <!-- HEADER -->
     <div style="
         display: flex;
         justify-content: space-between;
@@ -60,7 +59,6 @@
 
     </div>
 
-    <!-- ERROR MESSAGE -->
     @if($errors->any())
 
         <div style="
@@ -105,7 +103,6 @@
 
     @endif
 
-    <!-- FORM -->
     <form method="POST"
           action="{{ route('host.rooms.store') }}"
           style="
@@ -118,7 +115,6 @@
 
         @csrf
 
-        <!-- ROOM CODE & NAME -->
         <div style="
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
@@ -126,7 +122,6 @@
             margin-bottom: 24px;
         ">
 
-            <!-- ROOM CODE -->
             <div>
 
                 <label style="
@@ -163,7 +158,6 @@
 
             </div>
 
-            <!-- ROOM NAME -->
             <div>
 
                 <label style="
@@ -202,7 +196,6 @@
 
         </div>
 
-        <!-- DESCRIPTION -->
         <div style="margin-bottom: 24px;">
 
             <label style="
@@ -240,7 +233,6 @@
 
         </div>
 
-        <!-- PRICE / CAPACITY / STATUS -->
         <div style="
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
@@ -248,7 +240,6 @@
             margin-bottom: 32px;
         ">
 
-            <!-- PRICE -->
             <div>
 
                 <label style="
@@ -284,7 +275,6 @@
 
             </div>
 
-            <!-- CAPACITY -->
             <div>
 
                 <label style="
@@ -320,7 +310,6 @@
 
             </div>
 
-            <!-- STATUS -->
             <div>
 
                 <label style="
@@ -352,7 +341,6 @@
                             height: 52px;
                         ">
 
-                    {{-- Danh sách trạng thái lấy từ App\Enums\RoomStatus để luôn khớp với validate --}}
                     @foreach (\App\Enums\RoomStatus::cases() as $roomStatus)
                         <option value="{{ $roomStatus->value }}" @selected(old('status', 'available') === $roomStatus->value)>
                             {{ $roomStatus->label() }}
@@ -365,7 +353,6 @@
 
         </div>
 
-        <!-- ACTION BUTTON -->
         <div style="
             display: flex;
             gap: 14px;

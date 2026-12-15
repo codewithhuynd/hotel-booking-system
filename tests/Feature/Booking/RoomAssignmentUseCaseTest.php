@@ -9,11 +9,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Kiểm thử UC14 - Phân phòng.
- * Tên test ghi rõ mục được kiểm tra: luồng chính, A1-A9, QĐ01-QĐ08.
- * Phiếu mẫu: 2 khách, phòng đôi P101 (khách chọn khi đặt), nhận phòng sau 10 ngày, ở 2 đêm.
- */
 class RoomAssignmentUseCaseTest extends TestCase
 {
     use RefreshDatabase;
@@ -58,15 +53,11 @@ class RoomAssignmentUseCaseTest extends TestCase
             ->post(route('host.room-assignments.store', $booking), ['room_id' => $room instanceof Room ? $room->id : $room] + $extra);
     }
 
-    // ================= Luồng chính =================
-
     public function test_main_flow_assign_requested_room(): void
     {
-        // Bước 1-2
         $this->actingAs($this->receptionist)->get(route('host.room-assignments.index'))
             ->assertOk()->assertSee('BK-ASSIGN01')->assertSee('Chưa phân phòng');
 
-        // Bước 4-5
         $this->actingAs($this->receptionist)->get(route('host.room-assignments.show', $this->booking))
             ->assertOk()
             ->assertSee('Khách Hùng')
@@ -75,7 +66,6 @@ class RoomAssignmentUseCaseTest extends TestCase
             ->assertSee('P101')->assertSee('P102')
             ->assertSee('Phòng khách chọn khi đặt');
 
-        // Bước 6-10
         $this->travelTo(now()->setTime(9, 0));
         $this->assign($this->requested, ['note' => 'Khách quen'])
             ->assertRedirect(route('host.room-assignments.show', $this->booking))
@@ -86,7 +76,6 @@ class RoomAssignmentUseCaseTest extends TestCase
         $this->assertSame($this->receptionist->id, $booking->assigned_by_user_id);
         $this->assertSame('Đã phân phòng', $booking->assignmentStatusLabel());
 
-        // QĐ07
         $assignment = RoomAssignment::sole();
         $this->assertSame([$this->booking->id, $this->requested->id, $this->receptionist->id, 'Khách quen'],
             [$assignment->booking_id, $assignment->room_id, $assignment->assigned_by_user_id, $assignment->note]);
@@ -105,12 +94,9 @@ class RoomAssignmentUseCaseTest extends TestCase
         $this->assertSame($this->requested->id, RoomAssignment::sole()->from_room_id);
         $this->assertSame('Đặt phòng được đổi phòng', $this->guest->notifications()->first()?->data['title']);
 
-        // Chọn lại đúng phòng đang được phân -> báo, không ghi thêm
         $this->assign($this->other)->assertSessionHasErrors('room_id');
         $this->assertSame(1, RoomAssignment::count());
     }
-
-    // ================= A1 - A4 =================
 
     public function test_a1_qd01_must_login_and_be_staff(): void
     {
@@ -150,20 +136,17 @@ class RoomAssignmentUseCaseTest extends TestCase
         $this->assertSame($this->requested->id, $this->booking->fresh()->room_id);
         $this->assertSame(0, RoomAssignment::count());
 
-        // Không nằm trong danh sách cần phân phòng
         $this->actingAs($this->receptionist)->get(route('host.room-assignments.index'))
             ->assertDontSee('<td style="font-weight:700;">BK-ASSIGN01', false);
     }
 
     public function test_a4_no_suitable_room(): void
     {
-        $this->booking->update(['guest_count' => 3]); // cả hai phòng đôi đều không đủ chỗ
+        $this->booking->update(['guest_count' => 3]);
 
         $this->actingAs($this->receptionist)->get(route('host.room-assignments.show', $this->booking))
             ->assertSee('Hiện không có phòng nào đáp ứng yêu cầu của đặt phòng này');
     }
-
-    // ================= A5 - A7 =================
 
     public function test_a5_qd06_room_with_overlapping_booking_is_rejected(): void
     {
@@ -198,7 +181,6 @@ class RoomAssignmentUseCaseTest extends TestCase
         $this->other->update(['status' => 'maintenance']);
         $this->assign($this->other)->assertSessionHasErrors(['room_id' => 'Phòng P102 đang bảo trì, không thể phân bổ cho khách.']);
 
-        // Đang dọn: chỉ chặn khi khách nhận phòng ngay hôm nay
         $this->other->update(['status' => 'cleaning']);
         $this->booking->update(['check_in_date' => today()->toDateString(), 'check_out_date' => today()->addDay()->toDateString()]);
         $this->assign($this->other)->assertSessionHasErrors(['room_id' => 'Phòng P102 đang ở trạng thái "Đang dọn", chưa sẵn sàng đón khách hôm nay.']);
@@ -225,8 +207,6 @@ class RoomAssignmentUseCaseTest extends TestCase
         ]);
     }
 
-    // ================= A8 - A9 =================
-
     public function test_a8_leaving_without_confirming_keeps_assignment(): void
     {
         $this->actingAs($this->receptionist)->get(route('host.room-assignments.show', $this->booking))
@@ -252,8 +232,6 @@ class RoomAssignmentUseCaseTest extends TestCase
         $this->assertNull($booking->assigned_at);
     }
 
-    // ================= QĐ08 =================
-
     public function test_qd08_assignment_does_not_change_room_status(): void
     {
         $this->assign($this->other)->assertSessionHas('success');
@@ -261,8 +239,6 @@ class RoomAssignmentUseCaseTest extends TestCase
         $this->assertSame('available', $this->other->fresh()->status);
         $this->assertSame('confirmed', $this->booking->fresh()->status);
     }
-
-    // ================= Liên kết với các chức năng khác =================
 
     public function test_booking_detail_shows_assignment_status_and_link(): void
     {

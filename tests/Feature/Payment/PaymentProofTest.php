@@ -13,9 +13,6 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-/**
- * Khách gửi minh chứng thanh toán; ảnh minh chứng được bảo vệ.
- */
 class PaymentProofTest extends TestCase
 {
     use RefreshDatabase;

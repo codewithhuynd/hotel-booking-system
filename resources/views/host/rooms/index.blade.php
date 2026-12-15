@@ -6,7 +6,6 @@
 
 <div style="max-width:1280px;margin:0 auto;font-family: inherit;color:#23272E;">
 
-    <!-- HEADER -->
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
 
         <div>
@@ -27,7 +26,6 @@
 
     </div>
 
-    <!-- SUCCESS -->
     @if(session('success'))
         <div style="padding:14px 16px;background:#EEF6F0;border-left:4px solid #1F6B3A;border-radius:8px;margin-bottom:18px;color:#1F6B3A;font-weight:600;">
             {{ session('success') }}
@@ -46,7 +44,6 @@
         </div>
     @endif
 
-    <!-- TABLE -->
     <div style="background:#fff;border:1px solid #E3E2DC;border-radius:12px;overflow:hidden;">
 
         <table style="width:100%;border-collapse:collapse;min-width:900px;">
@@ -68,7 +65,6 @@
                 @foreach($rooms as $room)
 
                 @php
-                    // UC13 - QĐ02: nhãn lấy từ RoomStatus để mọi trang hiển thị giống nhau.
                     $statusText = $room->statusLabel();
                     [$statusBg, $statusColor] = match ($room->status) {
                         'available' => ['#E3F1E7', '#1F6B3A'],
@@ -121,7 +117,6 @@
                             Trạng thái
                         </a>
 
-                        {{-- Sửa / xoá phòng chỉ dành cho chủ khách sạn --}}
                         @if (auth()->user()->isHost())
                         <a href="{{ route('host.rooms.edit', $room) }}"
                            style="background:#FBF6EC;color:#7A5A12;padding:6px 10px;border-radius:8px;text-decoration:none;font-weight:700;font-size:12px;">

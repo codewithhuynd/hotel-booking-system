@@ -6,9 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\TitleDescriptionRequest;
 use App\Models\AboutSection;
 
-/**
- * Host quản lý các mục "Giới thiệu" hiển thị ở trang chủ.
- */
 class AboutSectionController extends Controller
 {
     public function index()

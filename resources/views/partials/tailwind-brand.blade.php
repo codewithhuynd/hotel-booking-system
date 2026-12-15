@@ -1,9 +1,3 @@
-{{--
-    Tailwind CDN + bảng màu phương án C "Coastal Modern" cho các trang khách dùng class Tailwind.
-    Tên màu: ivory (nền), sand (nền nhấn), line (viền), navy (hành động), gold (điểm nhấn),
-    charcoal (chữ), muted (chữ phụ), ok / wait (trạng thái).
-    Lưu ý: gold chỉ làm nền/viền; chữ màu vàng dùng gold-text.
---}}
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
     tailwind.config = {

@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Mail;
 
 class ContactMessageController extends Controller
 {
-    // LIST
     public function index()
     {
         $messages = ContactMessage::with('user')
@@ -21,10 +20,8 @@ class ContactMessageController extends Controller
         return view('host.contact-messages.index', compact('messages'));
     }
 
-    // SHOW DETAIL
     public function show(ContactMessage $contactMessage)
     {
-        // auto mark as read
         if ($contactMessage->status === 'unread') {
             $contactMessage->update([
                 'status' => 'read',
@@ -36,7 +33,6 @@ class ContactMessageController extends Controller
         return view('host.contact-messages.show', compact('contactMessage'));
     }
 
-    // MARK AS REPLIED (KHÔNG GỬI MAIL)
     public function reply(ContactMessage $contactMessage)
     {
         $contactMessage->update([
@@ -81,7 +77,6 @@ class ContactMessageController extends Controller
             ->with('success', 'Gửi phản hồi thành công');
     }
 
-    // DELETE
     public function destroy(ContactMessage $contactMessage)
     {
         $contactMessage->delete();

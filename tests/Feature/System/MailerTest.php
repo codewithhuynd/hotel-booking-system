@@ -10,9 +10,6 @@ use Symfony\Component\Mailer\Bridge\Brevo\Transport\BrevoApiTransport;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Tests\TestCase;
 
-/**
- * Gửi mail qua Brevo HTTP API.
- */
 class MailerTest extends TestCase
 {
     protected function setUp(): void

@@ -27,7 +27,6 @@
             <input type="hidden" name="token" value="{{ $token }}">
             <div>
                 <label for="email" class="mb-2 block text-sm text-charcoal">Email được mời</label>
-                {{-- Chỉ đọc: email đã gắn với link mời, nhân viên không cần sửa. --}}
                 <input id="email" name="email" type="email" value="{{ old('email', $email) }}" required readonly
                        class="w-full rounded-lg border border-line bg-sand px-4 py-3 text-muted outline-none">
             </div>

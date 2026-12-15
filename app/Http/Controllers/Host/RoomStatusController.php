@@ -14,13 +14,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
-/**
- * UC13 - Quản lý trạng thái phòng: lễ tân theo dõi tình trạng các phòng và cập nhật
- * Còn trống / Có khách / Đang dọn / Bảo trì mà không mâu thuẫn với lưu trú và lịch đặt phòng.
- */
 class RoomStatusController extends Controller
 {
-    /** Bước 1-3: danh sách phòng cùng trạng thái hiện tại, tìm theo mã / tên, lọc theo trạng thái. */
     public function index(Request $request)
     {
         $filters = $request->validate([
@@ -30,7 +25,6 @@ class RoomStatusController extends Controller
 
         $keyword = trim((string) ($filters['q'] ?? ''));
 
-        // Gõ đúng mã phòng -> mở thẳng trang cập nhật của phòng đó.
         if ($keyword !== '' && $exact = Room::where('room_code', $keyword)->first()) {
             return redirect()->route('host.room-status.show', $exact);
         }
@@ -48,10 +42,8 @@ class RoomStatusController extends Controller
             ->orderBy('room_code')
             ->get();
 
-        // QĐ01 / QĐ02: số phòng theo từng trạng thái.
         $counts = Room::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 
-        // A2: không tìm thấy phòng.
         $notFoundMessage = $rooms->isEmpty() && $keyword !== ''
             ? 'Không tìm thấy phòng có mã hoặc tên "'.$keyword.'". Phòng không tồn tại.'
             : null;
@@ -59,7 +51,6 @@ class RoomStatusController extends Controller
         return view('host.room-status.index', compact('rooms', 'counts', 'notFoundMessage'));
     }
 
-    /** Bước 4-5: thông tin phòng, khách đang ở, lịch đặt sắp tới, chọn trạng thái mới và lịch sử. */
     public function show(Room $room)
     {
         $room->load(['statusChangedBy', 'statusLogs' => fn ($query) => $query->with(['changedBy', 'booking'])->limit(20)]);
@@ -68,7 +59,6 @@ class RoomStatusController extends Controller
             'value' => $status->value,
             'label' => $status->label(),
             'current' => $status->value === $room->status,
-            // Bước 6 làm sẵn: trạng thái nào không chọn được thì hiện luôn lý do.
             'problem' => $status->value === $room->status ? null : $room->statusChangeProblem($status->value),
         ]);
 
@@ -80,7 +70,6 @@ class RoomStatusController extends Controller
         ]);
     }
 
-    /** Bước 6-9: kiểm tra, lưu trạng thái mới và báo kết quả. A6: bấm "Hủy" -> không gửi form. */
     public function update(Request $request, Room $room, RoomStatusService $statuses)
     {
         $validated = $request->validate([
@@ -99,13 +88,11 @@ class RoomStatusController extends Controller
         } catch (RoomStatusRejectedException $exception) {
             return back()->withInput()->withErrors(['status' => $exception->getMessage()]);
         } catch (\Throwable $exception) {
-            // A7: transaction bị huỷ -> trạng thái phòng giữ nguyên.
             Log::error('Cập nhật trạng thái phòng thất bại.', ['room_id' => $room->id, 'staff_id' => Auth::id(), 'exception' => $exception]);
 
             return back()->withInput()->withErrors(['status' => 'Cập nhật trạng thái phòng thất bại do lỗi hệ thống. Phòng vẫn giữ trạng thái "'.$from.'", vui lòng thử lại.']);
         }
 
-        // Bước 9
         return redirect()->route('host.room-status.show', $room)
             ->with('success', 'Đã cập nhật phòng '.$room->room_code.': "'.$from.'" → "'.$room->statusLabel().'" lúc '
                 .$room->status_changed_at->format('H:i d/m/Y').' bởi '.Auth::user()->full_name.'.');

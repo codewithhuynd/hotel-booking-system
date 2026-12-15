@@ -7,10 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Người đang đăng nhập mà bị chủ khách sạn khoá tài khoản thì bị đăng xuất ngay ở lần tải trang tiếp theo
- * (không phải chờ phiên hết hạn). Gắn cho mọi trang web trong bootstrap/app.php.
- */
 class EnsureAccountIsNotLocked
 {
     public function handle(Request $request, Closure $next): Response

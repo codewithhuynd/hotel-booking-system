@@ -1,8 +1,3 @@
-{{--
-    UC07 bước 1-5: lễ tân tiếp nhận đặt phòng tại quầy / qua điện thoại.
-    Phần 1 (GET): nhập ngày + số khách để tìm phòng trống.
-    Phần 2 (POST): chọn phòng + nhập thông tin khách -> sang trang xem lại (chưa tạo đơn).
---}}
 @extends('host.layouts.app')
 
 @section('title', 'Tiếp nhận đặt phòng')
@@ -19,7 +14,6 @@
     <h1>Tiếp nhận đặt phòng</h1>
     <p class="subtitle">Dành cho khách đặt tại quầy hoặc qua điện thoại. Phiếu chỉ được tạo sau khi bạn xem lại và bấm xác nhận.</p>
 
-    {{-- A1: liệt kê đủ các trường cần bổ sung / sửa --}}
     @if ($errors->any())
         <div class="alert alert-error">
             <strong>Vui lòng kiểm tra lại thông tin:</strong>
@@ -31,7 +25,6 @@
         </div>
     @endif
 
-    {{-- Phần 1: thời gian lưu trú và số khách (bước 4) --}}
     <div class="card">
         <h2>1. Thời gian lưu trú &amp; số khách</h2>
         <form method="GET" action="{{ route('host.bookings.create') }}">
@@ -61,7 +54,6 @@
 
     @if ($searched)
         @if ($rooms->isEmpty())
-            {{-- A6: không có phòng đáp ứng --}}
             <div class="alert alert-warning">
                 <strong>Không có phòng nào đáp ứng yêu cầu</strong>
                 ({{ $guests }} khách, từ {{ \Illuminate\Support\Carbon::parse($checkIn)->format('d/m/Y') }}
@@ -69,7 +61,6 @@
                 Hãy đổi ngày lưu trú hoặc chia khách ra nhiều phòng.
             </div>
         @else
-            {{-- Phần 2: chọn phòng (bước 5) và nhập thông tin khách (bước 3) --}}
             <form method="POST" action="{{ route('host.bookings.store') }}">
                 @csrf
                 <input type="hidden" name="check_in_date" value="{{ $checkIn }}">
@@ -134,7 +125,6 @@
                         <div class="hint">Không tích: phiếu ở trạng thái "Chờ đặt cọc", xác nhận cọc sau ở trang Thanh toán.</div>
                     </div>
 
-                    {{-- Hạn đặt cọc khi khách chưa cọc: có thể dài hơn mặc định (khách đặt trước nhiều ngày) --}}
                     <div id="deadline-wrap" style="margin-top:14px;max-width:320px;">
                         <label for="deposit_deadline_hours">Hạn đặt cọc</label>
                         <select id="deposit_deadline_hours" name="deposit_deadline_hours" class="{{ $fieldClass('deposit_deadline_hours') }}">

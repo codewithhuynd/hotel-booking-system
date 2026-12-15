@@ -9,13 +9,8 @@ use App\Models\StayInfoLog;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
-/**
- * UC16 bước 10: lưu thông tin lưu trú (người đứng tên + người đi cùng) và ghi lịch sử (QĐ05).
- * QĐ04: chỉ đụng tới bảng stay_guests; mã đặt phòng và thanh toán không bị thay đổi ở đây.
- */
 class StayInfoService
 {
-    /** Tên mục hiển thị trong lịch sử (QĐ06: chỉ ghi tên mục, không ghi giá trị). */
     private const FIELD_LABELS = [
         'full_name' => 'họ tên',
         'date_of_birth' => 'ngày sinh',
@@ -26,25 +21,17 @@ class StayInfoService
         'email' => 'email',
     ];
 
-    /**
-     * @return StayInfoLog|null null = không có gì thay đổi
-     *
-     * @throws StayInfoRejectedException
-     */
     public function update(Booking $booking, array $data, User $staff): ?StayInfoLog
     {
-        // Lỗi ở bất kỳ bước nào thì không có gì được lưu, dữ liệu cũ giữ nguyên (E7).
         return DB::transaction(function () use ($booking, $data, $staff) {
             $booking = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
 
-            // E3 / QĐ02: kiểm tra lại trong transaction (khách có thể vừa check-out).
             if ($reason = $booking->stayInfoUpdateBlockReason()) {
                 throw new StayInfoRejectedException($reason);
             }
 
             $changes = [];
 
-            // Người đứng tên
             $primary = $booking->primaryStayGuest()->first()
                 ?? new StayGuest(['booking_id' => $booking->id, 'is_primary' => true, 'recorded_by_user_id' => $staff->id]);
 
@@ -56,7 +43,6 @@ class StayInfoService
                 $changes[] = 'Người đứng tên: '.implode(', ', array_map(fn ($field) => self::FIELD_LABELS[$field], $dirty));
             }
 
-            // Người đi cùng: sửa dòng có id, thêm dòng mới, xoá dòng không còn trong form.
             $existing = $booking->stayGuests()->where('is_primary', false)->get()->keyBy('id');
             $kept = [];
             $added = $edited = 0;
@@ -104,7 +90,6 @@ class StayInfoService
         });
     }
 
-    /** Gán dữ liệu form vào hồ sơ; ô số giấy tờ để trống = giữ số cũ. */
     private function fillPerson(StayGuest $guest, array $person): void
     {
         $guest->fill([
@@ -119,7 +104,6 @@ class StayInfoService
         }
 
         if (blank($guest->document_type)) {
-            // Không có giấy tờ (vd trẻ em đi cùng)
             $guest->fill(['document_number' => null, 'document_last4' => null]);
         } elseif (filled($person['document_number'] ?? null)) {
             $guest->fill(['document_number' => $person['document_number'], 'document_last4' => substr($person['document_number'], -4)]);

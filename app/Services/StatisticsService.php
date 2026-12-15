@@ -9,11 +9,6 @@ use App\Models\RefundTransaction;
 use App\Models\Room;
 use Carbon\Carbon;
 
-/**
- * Số liệu dashboard của chủ khách sạn.
- *   - Doanh thu = tiền khách thực trả (sổ thu) - tiền đã hoàn (sổ hoàn), gom theo tháng.
- *   - Công suất = số đêm có khách / (số phòng × số ngày trong kỳ).
- */
 class StatisticsService
 {
     public function forPeriod(Carbon $start, Carbon $end): array
@@ -29,9 +24,6 @@ class StatisticsService
             $cursor->addMonth();
         }
 
-        // Doanh thu lấy từ SỔ THU TIỀN (payment_transactions): mọi lần khách thực trả - cọc, tiền thu
-        // trong lúc lưu trú, dịch vụ phát sinh - theo thời điểm ghi nhận. Tính cả giao dịch đã bị hoàn
-        // (status "refunded") vì tiền hoàn được trừ riêng bên dưới theo thời điểm hoàn.
         $collected = PaymentTransaction::query()
             ->whereIn('status', [PaymentTransaction::STATUS_SUCCESS, PaymentTransaction::STATUS_REFUNDED])
             ->whereBetween('recorded_at', [$periodStart, $periodEnd])
@@ -41,7 +33,6 @@ class StatisticsService
             $monthlyRevenue[$transaction->recorded_at->format('Y-m')] += (float) $transaction->amount;
         }
 
-        // Tiền đã hoàn cho khách (UC12 - sổ hoàn tiền) trừ vào doanh thu của tháng hoàn.
         $refunds = RefundTransaction::query()
             ->whereBetween('refunded_at', [$periodStart, $periodEnd])
             ->get(['amount', 'refunded_at']);
@@ -55,8 +46,6 @@ class StatisticsService
         $bookings = Booking::query()
             ->whereBetween('booked_at', [$periodStart, $periodEnd]);
         $periodBookings = (clone $bookings)->with('room')->get();
-        // Chỉ tính booking đã chắc chắn giữ phòng (đã cọc trở đi); booking đang
-        // chờ duyệt / chờ cọc có thể bị huỷ nên không làm tăng công suất.
         $occupancyBookings = Booking::query()
             ->whereIn('status', BookingStatus::occupyingValues())
             ->overlapping($periodStart->toDateString(), $exclusiveEnd->toDateString())

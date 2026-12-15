@@ -1,7 +1,3 @@
-{{--
-    UC06 bước 8: khách xem lại thông tin và chi phí trước khi gửi yêu cầu đặt phòng.
-    Chưa có đơn nào được tạo ở trang này (A6). Bấm "Xác nhận" mới tạo đơn (bước 9-10).
---}}
 @extends('layouts.guest')
 
 @section('title')
@@ -33,7 +29,6 @@ Xem lại đặt phòng - {{ $room->room_name }}
             Vui lòng kiểm tra kỹ. Đơn đặt phòng <strong>chỉ được tạo khi bạn bấm "Xác nhận đặt phòng"</strong>.
         </p>
 
-        {{-- Thông tin lưu trú --}}
         <div class="grid sm:grid-cols-2 gap-4 mb-8 text-sm">
             <div class="meta-box"><span class="text-muted">Phòng</span><strong class="text-charcoal">{{ $room->room_name }} ({{ $room->room_code }})</strong></div>
             <div class="meta-box"><span class="text-muted">Số khách</span><strong class="text-charcoal">{{ $data['guest_count'] }} / tối đa {{ $room->capacity }}</strong></div>
@@ -49,7 +44,6 @@ Xem lại đặt phòng - {{ $room->room_name }}
             @endif
         </div>
 
-        {{-- Bước 7: chi phí dự kiến --}}
         <div class="estimate-box mb-8">
             <p class="text-xs uppercase tracking-[0.2em] text-muted font-bold mb-4">Chi phí dự kiến</p>
 
@@ -74,14 +68,12 @@ Xem lại đặt phòng - {{ $room->room_name }}
             </div>
         </div>
 
-        {{-- QĐ08, QĐ09 --}}
         <div class="mb-8 rounded-2xl border border-line bg-navy-soft p-4 text-sm text-navy leading-6">
             <i class="fa-solid fa-circle-info mr-1"></i>
             Sau khi xác nhận, đơn ở trạng thái <strong>Chờ xác nhận</strong>. <strong>Bạn chưa phải thanh toán ngay</strong>:
             khi khách sạn xác nhận đơn, bạn sẽ được thông báo để chuyển tiền cọc.
         </div>
 
-        {{-- Gửi lại toàn bộ dữ liệu đã kiểm tra; máy chủ sẽ kiểm tra lại lần nữa khi bấm Xác nhận. --}}
         <form method="POST" action="{{ route('guest.bookings.store', $room) }}">
             @csrf
             @foreach(['check_in_date', 'check_out_date', 'guest_count', 'contact_name', 'contact_phone', 'contact_email', 'note'] as $field)

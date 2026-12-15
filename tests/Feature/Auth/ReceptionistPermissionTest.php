@@ -17,14 +17,6 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
-/**
- * Phân quyền 3 vai trò: chủ khách sạn (host), lễ tân (receptionist), khách hàng (guest).
- *
- * - Lễ tân: đặt phòng, thanh toán, mở lại phòng, tin nhắn liên hệ, thông báo, hồ sơ.
- * - Chỉ chủ khách sạn: thống kê, thêm/sửa/xoá phòng + ảnh, phương thức thanh toán, hoàn cọc,
- *   người dùng, tạo tài khoản nhân viên, đánh giá, cài đặt, giới thiệu, dịch vụ.
- * - Chủ khách sạn kế thừa toàn bộ quyền của lễ tân.
- */
 class ReceptionistPermissionTest extends TestCase
 {
     use RefreshDatabase;
@@ -44,7 +36,6 @@ class ReceptionistPermissionTest extends TestCase
         $this->guest = User::factory()->create(['role' => 'guest']);
     }
 
-    /** Các trang (GET) chỉ chủ khách sạn được mở. */
     private function hostOnlyPages(): array
     {
         $room = Room::factory()->create();
@@ -66,7 +57,6 @@ class ReceptionistPermissionTest extends TestCase
         ];
     }
 
-    /** Các trang (GET) lễ tân được mở. */
     private function receptionistPages(): array
     {
         $booking = Booking::factory()->create(['user_id' => $this->guest->id]);
@@ -99,8 +89,6 @@ class ReceptionistPermissionTest extends TestCase
         ]);
     }
 
-    // ===== Lễ tân bị chặn ở khu vực chỉ dành cho chủ khách sạn =====
-
     public function test_receptionist_gets_403_on_host_only_pages(): void
     {
         foreach ($this->hostOnlyPages() as $url) {
@@ -132,7 +120,6 @@ class ReceptionistPermissionTest extends TestCase
             ['post', route('host.rooms.images.store', $room), []],
             ['post', route('host.rooms.images.main', $image), []],
             ['delete', route('host.rooms.images.destroy', $image), []],
-            // UC12 - QĐ12: lễ tân được hoàn tiền nhưng không tự duyệt khoản vượt hạn mức.
             ['post', route('host.refunds.approve', $booking), []],
             ['post', route('host.reviews.toggle', $review), []],
             ['delete', route('host.users.destroy', $this->guest), []],
@@ -146,7 +133,6 @@ class ReceptionistPermissionTest extends TestCase
             $this->actingAs($this->receptionist)->{$httpVerb}($url, $data)->assertForbidden();
         }
 
-        // Dữ liệu không bị thay đổi
         $this->assertNotNull($room->fresh());
         $this->assertNotNull($image->fresh());
         $this->assertFalse($review->fresh()->is_hidden);
@@ -156,8 +142,6 @@ class ReceptionistPermissionTest extends TestCase
         $this->assertNotNull($message->fresh());
         $this->assertDatabaseMissing('users', ['email' => 'x@example.com']);
     }
-
-    // ===== Lễ tân vào được khu vực của mình =====
 
     public function test_receptionist_can_open_own_pages(): void
     {
@@ -200,7 +184,6 @@ class ReceptionistPermissionTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertSame('cancelled', $booking->fresh()->status);
-        // Lễ tân huỷ vẫn tính là "phía khách sạn huỷ", người huỷ cụ thể lưu ở cancelled_by_user_id.
         $this->assertSame('host', $booking->cancellation->cancelled_by_type);
         $this->assertSame($this->receptionist->id, $booking->cancellation->cancelled_by_user_id);
     }
@@ -228,8 +211,6 @@ class ReceptionistPermissionTest extends TestCase
         $this->assertSame('replied', $message->fresh()->status);
     }
 
-    // ===== Chủ khách sạn kế thừa quyền lễ tân =====
-
     public function test_host_can_open_both_host_only_and_receptionist_pages(): void
     {
         foreach ([...$this->hostOnlyPages(), ...$this->receptionistPages()] as $url) {
@@ -249,8 +230,6 @@ class ReceptionistPermissionTest extends TestCase
         $this->actingAs($this->host)->get('/host')->assertRedirect(route('host.dashboard'));
         $this->actingAs($this->receptionist)->get('/host')->assertRedirect(route('host.bookings.index'));
     }
-
-    // ===== Menu chỉ hiện mục thuộc quyền =====
 
     public function test_sidebar_hides_host_only_links_from_receptionist(): void
     {
@@ -284,8 +263,6 @@ class ReceptionistPermissionTest extends TestCase
             ->assertDontSee(route('host.rooms.edit', $room), false)
             ->assertDontSee(route('host.rooms.create'), false);
     }
-
-    // ===== Tạo tài khoản lễ tân =====
 
     public function test_host_can_create_receptionist_account(): void
     {
@@ -324,8 +301,6 @@ class ReceptionistPermissionTest extends TestCase
             ->assertSee($this->receptionist->email)
             ->assertDontSee($this->guest->email);
     }
-
-    // ===== Thông báo vận hành gửi cho cả lễ tân =====
 
     public function test_new_booking_notifies_host_and_receptionist(): void
     {

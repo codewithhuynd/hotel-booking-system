@@ -1,4 +1,3 @@
-{{-- UC16 bước 1-3: danh sách khách đang lưu trú; tìm theo mã đặt phòng, tên khách, SĐT, mã phòng. --}}
 @extends('host.layouts.app')
 
 @section('title', 'Khách đang lưu trú')
@@ -57,7 +56,6 @@
                     <tr>
                         <td colspan="6" style="text-align:center;padding:36px;color:#5A626E;">
                             <i class="fa-solid fa-magnifying-glass" style="display:block;font-size:22px;color:#5A626E;margin-bottom:8px;"></i>
-                            {{-- E2 --}}
                             {{ $notFoundMessage ?? 'Hiện không có khách nào đang lưu trú.' }}
                         </td>
                     </tr>

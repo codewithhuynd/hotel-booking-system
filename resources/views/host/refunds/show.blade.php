@@ -1,7 +1,3 @@
-{{--
-    UC12 bước 4-11: thông tin đặt phòng, khách, số đã thanh toán, lý do hủy, số được hoàn theo chính sách,
-    form hoàn tiền (tiền mặt / chuyển khoản) và lịch sử các lần hoàn.
---}}
 @extends('host.layouts.app')
 
 @section('title', 'Hoàn tiền '.$booking->booking_code)
@@ -44,7 +40,6 @@
         </div>
     @endif
 
-    {{-- Bước 4: đặt phòng, khách hàng, lý do hủy --}}
     <div class="card">
         <h2>Đặt phòng &amp; khách hàng</h2>
         <div class="summary-row"><span>Khách hàng</span><strong>{{ $booking->customerName() }} · {{ $booking->contact_phone }}</strong></div>
@@ -56,7 +51,6 @@
         <div class="summary-row"><span>Lý do hủy</span><strong>{{ $cancellation->reason ?? '—' }}</strong></div>
     </div>
 
-    {{-- Bước 5: số được hoàn theo chính sách --}}
     <div class="card">
         <h2>Số tiền hoàn theo chính sách</h2>
         <div class="stats">
@@ -83,10 +77,8 @@
     </div>
 
     @if ($blockReason)
-        {{-- A4 / đã hoàn đủ --}}
         <div class="alert alert-info">{{ $blockReason }}</div>
     @elseif ($needsApproval)
-        {{-- QĐ12: vượt hạn mức lễ tân --}}
         <div class="card">
             <h2>Cần chủ khách sạn xác nhận</h2>
             <p>Khoản hoàn {{ $money($cancellation->refund_amount) }} vượt hạn mức lễ tân được xử lý
@@ -120,7 +112,6 @@
             <div class="alert alert-info">Chủ khách sạn {{ $cancellation->approvedBy?->full_name }} đã duyệt lúc {{ $cancellation->refund_approved_at->format('d/m/Y H:i') }}.</div>
         @endif
 
-        {{-- Bước 6-9: chọn giao dịch gốc, phương thức, hoàn tiền rồi xác nhận --}}
         <form method="POST" action="{{ route('host.refunds.store', $booking) }}" class="card" id="refund-form">
             @csrf
             <input type="hidden" name="idempotency_key" value="{{ $idempotencyKey }}">
@@ -155,7 +146,6 @@
                 </div>
             </div>
 
-            {{-- A8: chuyển khoản cần tài khoản nhận tiền --}}
             <div id="bank-wrap" class="grid" style="margin-top:14px;">
                 <div>
                     <label for="bank_name">Ngân hàng nhận tiền <span class="req">*</span></label>
@@ -183,14 +173,12 @@
                 <input type="text" id="note" name="note" class="{{ $fieldClass('note') }}" value="{{ old('note') }}" placeholder="VD: khách nhận tiền mặt tại quầy">
             </div>
 
-            {{-- QĐ08 / A7 --}}
             <label class="check" style="margin-top:14px;">
                 <input type="checkbox" name="refund_done" value="1" @checked(old('refund_done'))>
                 <span id="done-label">Tôi xác nhận đã hoàn tiền thực tế cho khách thành công.</span>
             </label>
 
             <div class="actions">
-                {{-- A5: bấm "Hủy" trên hộp xác nhận -> không gửi form --}}
                 <button type="submit" class="btn btn-success"
                         onclick="return confirm('Xác nhận đã hoàn ' + Number(document.getElementById('amount').value.replace(/[^0-9]/g, '')).toLocaleString('vi-VN') + ' VND cho khách?')">
                     <i class="fa-solid fa-rotate-left"></i> Xác nhận đã hoàn tiền
@@ -215,7 +203,6 @@
         </script>
     @endif
 
-    {{-- Lịch sử hoàn tiền (QĐ10) --}}
     <div class="card">
         <h2>Lịch sử hoàn tiền</h2>
         @if ($cancellation->refunds->isEmpty())

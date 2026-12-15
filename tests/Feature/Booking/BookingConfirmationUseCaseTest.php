@@ -12,10 +12,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
-/**
- * Kiểm thử UC09 - Xác nhận đặt phòng (lễ tân duyệt phiếu "Chờ xác nhận" -> "Chờ đặt cọc").
- * Tên test ghi rõ mục được kiểm tra: luồng chính, A1-A7, QĐ01-QĐ08.
- */
 class BookingConfirmationUseCaseTest extends TestCase
 {
     use RefreshDatabase;
@@ -77,8 +73,6 @@ class BookingConfirmationUseCaseTest extends TestCase
         ], $attributes));
     }
 
-    // ================= QĐ01 =================
-
     public function test_qd01_only_staff_can_confirm(): void
     {
         $this->post(route('host.bookings.confirm', $this->booking))->assertRedirect(route('login'));
@@ -86,8 +80,6 @@ class BookingConfirmationUseCaseTest extends TestCase
 
         $this->assertSame('pending', $this->booking->fresh()->status);
     }
-
-    // ================= Luồng chính =================
 
     public function test_step_2_list_offers_pending_filter_with_count(): void
     {
@@ -122,22 +114,20 @@ class BookingConfirmationUseCaseTest extends TestCase
                 && str_contains($message, 'Đã gửi email'));
 
         $booking = $this->booking->fresh();
-        $this->assertSame('awaiting_deposit', $booking->status);                       // QĐ05
-        $this->assertSame($this->receptionist->id, $booking->confirmed_by_user_id);    // QĐ07
-        $this->assertTrue($booking->confirmed_at->equalTo(now()));                     // QĐ07
+        $this->assertSame('awaiting_deposit', $booking->status);
+        $this->assertSame($this->receptionist->id, $booking->confirmed_by_user_id);
+        $this->assertTrue($booking->confirmed_at->equalTo(now()));
 
         $deposit = Payment::sole();
         $this->assertSame('deposit', $deposit->type);
-        $this->assertSame(300000.0, (float) $deposit->deposit_amount);                 // QĐ04
-        $this->assertSame('unpaid', $deposit->status);                                 // QĐ08: chưa thanh toán
-        $this->assertTrue($deposit->deposit_deadline->equalTo(now()->addHours(24)));   // QĐ06
+        $this->assertSame(300000.0, (float) $deposit->deposit_amount);
+        $this->assertSame('unpaid', $deposit->status);
+        $this->assertTrue($deposit->deposit_deadline->equalTo(now()->addHours(24)));
 
-        // Bước 11: thông báo trong ứng dụng + email có thông tin đặt cọc.
         $this->assertSame(1, $this->guest->notifications()->count());
         Mail::assertSent(BookingConfirmedMail::class, fn (BookingConfirmedMail $mail) => $mail->hasTo('khach@example.com')
             && $mail->deposit->is($deposit));
 
-        // Trang chi tiết hiện người xác nhận và hạn chót.
         $this->get(route('host.bookings.show', $this->booking))
             ->assertSee('Lễ Tân Mai')
             ->assertSee('14/12/2026 09:00');
@@ -155,8 +145,6 @@ class BookingConfirmationUseCaseTest extends TestCase
             ->assertSeeInHtml('chưa được giữ chắc chắn')
             ->assertSeeInHtml(route('guest.payments.show', Payment::sole()));
     }
-
-    // ================= Luồng thay thế =================
 
     public function test_a1_qd02_booking_no_longer_pending_cannot_be_confirmed(): void
     {
@@ -264,7 +252,7 @@ class BookingConfirmationUseCaseTest extends TestCase
 
         $this->assertSame('awaiting_deposit', $this->booking->fresh()->status);
         $this->assertSame(1, Payment::count());
-        $this->assertSame(1, $this->guest->notifications()->count()); // thông báo trong ứng dụng vẫn có
+        $this->assertSame(1, $this->guest->notifications()->count());
     }
 
     public function test_a7_database_error_keeps_previous_state(): void
@@ -274,7 +262,7 @@ class BookingConfirmationUseCaseTest extends TestCase
         $this->confirm()->assertSessionHas('error', 'Xác nhận đặt phòng thất bại do lỗi hệ thống. Phiếu vẫn giữ trạng thái "Chờ xác nhận", vui lòng thử lại.');
 
         $booking = $this->booking->fresh();
-        $this->assertSame('pending', $booking->status);   // đã đổi trạng thái trước khi lỗi nhưng bị huỷ theo transaction
+        $this->assertSame('pending', $booking->status);
         $this->assertNull($booking->confirmed_at);
         $this->assertNull($booking->confirmed_by_user_id);
         Mail::assertNothingSent();

@@ -8,20 +8,13 @@ use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
-/**
- * UC07 - Kiểm tra dữ liệu khi lễ tân nhập phiếu đặt phòng trực tiếp (bước 6).
- *
- * Khác UC06: phòng không nằm trên URL mà do lễ tân chọn trong form (room_id),
- * nên sức chứa phải kiểm tra sau khi biết phòng nào, xem hàm after().
- */
 class StoreWalkInBookingRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // QĐ01: middleware "role:host,receptionist" ở routes đã chặn người không có quyền.
+        return true;
     }
 
-    /** Chuẩn hoá trước khi kiểm tra: SĐT bỏ dấu cách / chấm / gạch, email chữ thường, tên bỏ khoảng trắng thừa. */
     protected function prepareForValidation(): void
     {
         $this->merge([
@@ -44,21 +37,19 @@ class StoreWalkInBookingRequest extends FormRequest
             'guest_count' => ['required', 'integer', 'min:1'],
             'contact_name' => ['required', 'string', 'max:255'],
             'contact_phone' => ['required', 'string', 'max:20', 'regex:/^(0|\+84)[0-9]{9,10}$/'],
-            'contact_email' => ['nullable', 'email', 'max:255'], // "email (nếu có)"
+            'contact_email' => ['nullable', 'email', 'max:255'],
             'note' => ['nullable', 'string', 'max:1000'],
             'deposit_paid' => ['boolean'],
-            // Hạn đặt cọc (giờ) khi khách CHƯA cọc tại quầy; chỉ được chọn trong danh sách cấu hình.
             'deposit_deadline_hours' => ['nullable', 'integer', Rule::in(config('hotel.walk_in_deposit_deadline_options'))],
         ];
     }
 
-    /** A3 / QĐ03: số khách không vượt sức chứa của phòng ĐÃ CHỌN. */
     public function after(): array
     {
         return [
             function (Validator $validator) {
                 if ($validator->errors()->hasAny(['room_id', 'guest_count'])) {
-                    return; // Thiếu phòng hoặc số khách sai định dạng thì đã có lỗi khác rồi.
+                    return;
                 }
 
                 $room = Room::find($this->input('room_id'));
@@ -70,8 +61,6 @@ class StoreWalkInBookingRequest extends FormRequest
                     );
                 }
             },
-            // Hạn đặt cọc dài hơn mặc định không được kéo qua hết ngày nhận phòng
-            // (khách đã đến ở rồi mới hết hạn cọc thì vô nghĩa).
             function (Validator $validator) {
                 $hours = (int) $this->input('deposit_deadline_hours');
                 $default = (int) config('hotel.deposit_deadline_hours', 24);
@@ -128,7 +117,6 @@ class StoreWalkInBookingRequest extends FormRequest
         ];
     }
 
-    /** Nhãn dễ đọc của hạn đặt cọc: 24 -> "24 giờ", 168 -> "7 ngày". */
     public static function deadlineLabel(int $hours): string
     {
         return $hours % 24 === 0 && $hours > 48 ? ($hours / 24).' ngày' : $hours.' giờ';

@@ -6,22 +6,16 @@ use App\Enums\RoomStatus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/**
- * Kiểm tra dữ liệu form thêm / sửa phòng của host.
- *
- * Dùng chung cho cả store() và update(): khi sửa, route có tham số {room}
- * nên rule unique bỏ qua chính phòng đang sửa (để giữ nguyên mã phòng không bị báo trùng).
- */
 class RoomRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // Quyền host đã được middleware "host" kiểm tra ở routes.
+        return true;
     }
 
     public function rules(): array
     {
-        $room = $this->route('room'); // null khi thêm mới
+        $room = $this->route('room');
 
         return [
             'room_code' => [
@@ -33,7 +27,7 @@ class RoomRequest extends FormRequest
             ],
             'room_name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'price' => ['required', 'numeric', 'min:0', 'max:100000000'], // Tối đa 100 triệu / đêm
+            'price' => ['required', 'numeric', 'min:0', 'max:100000000'],
             'capacity' => ['required', 'integer', 'min:1', 'max:10'],
             'status' => ['required', Rule::in(RoomStatus::values())],
         ];

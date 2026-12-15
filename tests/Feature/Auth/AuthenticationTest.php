@@ -10,9 +10,6 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
-/**
- * Đăng ký, đăng nhập, đăng xuất.
- */
 class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
@@ -249,7 +246,6 @@ class AuthenticationTest extends TestCase
             $this->post(route('login'), ['email' => $user->email, 'password' => 'sai-mat-khau']);
         }
 
-        // Bị khoá: báo ngay trên form thay vì trang lỗi, và không đăng nhập được kể cả khi nhập đúng.
         $this->post(route('login'), ['email' => $user->email, 'password' => 'password'])
             ->assertSessionHasErrors('email');
         $this->assertGuest();

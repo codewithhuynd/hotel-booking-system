@@ -9,13 +9,10 @@
 @endpush
 
 @section('content')
-<!-- MAIN -->
 
 <div class="main-wrapper">
 
     <div class="booking-grid">
-
-        <!-- LEFT -->
 
         <div>
 
@@ -111,7 +108,6 @@
 
                         </div>
 
-                        {{-- QĐ06: tiền cọc theo tỷ lệ khách sạn cấu hình --}}
                         <p class="mt-3 text-sm text-muted">
                             Tiền cọc ({{ rtrim(rtrim(number_format($depositPercent, 2), '0'), '.') }}%):
                             <strong id="estimator-deposit" class="text-slate-800">0 VND</strong>
@@ -124,8 +120,6 @@
             </div>
 
         </div>
-
-        <!-- RIGHT -->
 
         <div>
 
@@ -140,7 +134,6 @@
                     Thông tin đặt phòng
                 </h1>
 
-                {{-- A4, A5, A7: lỗi về phòng / hệ thống (không gắn với ô nhập nào) --}}
                 @error('room')
                 <div class="mb-6 rounded-3xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
                     <i class="fa-solid fa-circle-xmark mr-2"></i>
@@ -338,7 +331,6 @@
 
                         </a>
 
-                        {{-- Bước 4: chưa tạo đơn ngay, chuyển sang trang xem lại chi phí (bước 8). --}}
                         <button type="submit"
                             name="action"
                             value="review"
@@ -423,7 +415,7 @@
         checkInInput.addEventListener('change', calculateEstimate);
         checkOutInput.addEventListener('change', calculateEstimate);
 
-        calculateEstimate(); // Ngày đã điền sẵn (từ trang tìm phòng) thì tính luôn.
+        calculateEstimate();
 
     });
 

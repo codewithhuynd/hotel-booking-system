@@ -5,9 +5,6 @@ namespace App\Models;
 use App\Enums\RoomStatus;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * UC13 - QĐ08: một lần đổi trạng thái phòng (thời gian, nhân viên, lý do).
- */
 class RoomStatusLog extends Model
 {
     public const SOURCE_MANUAL = 'manual';

@@ -107,22 +107,18 @@
 
 <div class="bookings-container">
 
-    <!-- HEADER -->
     <div class="page-header">
         <h1>Quản lý đặt phòng</h1>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        {{-- UC09 bước 2: lọc nhanh các phiếu đang chờ xác nhận --}}
         <a href="{{ route('host.bookings.index', ['status' => 'pending']) }}" class="btn-view" style="background:#FBF0D9;color:#7A5A12;padding:10px 16px;">
             <i class="fa-solid fa-hourglass-half"></i> Chờ xác nhận ({{ $pendingCount }})
         </a>
-        {{-- UC07: lễ tân tạo đơn cho khách đến quầy / gọi điện --}}
         <a href="{{ route('host.bookings.create') }}" class="btn-view" style="background:#1C3557;color:#fff;padding:10px 16px;">
             <i class="fa-solid fa-plus"></i> Tiếp nhận đặt phòng
         </a>
         </div>
     </div>
 
-    {{-- Việc cần xử lý gấp: hệ thống KHÔNG tự xử lý được 2 trường hợp này nên phải nhắc nhân viên. --}}
     @foreach($attention as $item)
         <div style="padding:12px 16px;background:#FBF6EC;border-left:4px solid #D4BC8A;border-radius:8px;margin-bottom:12px;color:#7A5A12;">
             <strong>{{ $item['title'] }}:</strong>
@@ -157,7 +153,6 @@
         ],
     ])
 
-    <!-- TABLE -->
     <div class="table-wrapper">
         <table>
 
@@ -180,7 +175,6 @@
                 @forelse($bookings as $booking)
 
                 @php
-                    // QĐ05 (UC08): nhãn lấy từ App\Enums\BookingStatus -> giống hệt mọi trang khác, đủ 7 trạng thái.
                     [$bg, $color] = match ($booking->status) {
                         'pending' => ['#FBF0D9', '#7A5A12'],
                         'awaiting_deposit' => ['#FBF0D9', '#7A5A12'],
@@ -203,7 +197,6 @@
                     </td>
 
                     <td>
-                        {{-- A5 (UC07): đơn tại quầy có thể không gắn tài khoản -> dùng tên liên hệ --}}
                         {{ $booking->customerName() }}
                         @if($booking->isWalkIn())
                             <div style="font-size:11px;font-weight:700;color:#856830;margin-top:2px;">
@@ -252,7 +245,6 @@
 
                 <tr>
                     <td colspan="9" style="text-align:center;padding:40px;color:#5A626E;">
-                        {{-- A3 (UC08): tra cứu không ra kết quả --}}
                         <i class="fa-solid fa-magnifying-glass" style="font-size:22px;color:#5A626E;display:block;margin-bottom:8px;"></i>
                         {{ $notFoundMessage ?? 'Không tìm thấy phiếu đặt phòng nào.' }}
                     </td>

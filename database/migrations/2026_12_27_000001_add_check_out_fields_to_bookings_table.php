@@ -4,14 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Trả phòng thực tế:
- *   - original_check_out_date : ngày trả phòng khách ĐÃ ĐẶT, giữ lại khi khách trả phòng sớm
- *                               (check_out_date được cắt về ngày trả thật để mở lại phòng cho khách khác);
- *   - checked_out_at / checked_out_by_user_id : thời điểm và nhân viên làm thủ tục trả phòng;
- *   - extra_charges_total : tổng tiền dịch vụ phát sinh trong lúc lưu trú (bảng booking_charges),
- *                           lưu sẵn để các truy vấn "còn nợ" tính được bằng SQL.
- */
 return new class extends Migration
 {
     public function up(): void

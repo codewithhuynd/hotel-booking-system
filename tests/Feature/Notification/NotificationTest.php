@@ -10,9 +10,6 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
-/**
- * Thông báo trong hệ thống và đường dẫn tới đúng trang.
- */
 class NotificationTest extends TestCase
 {
     use RefreshDatabase;

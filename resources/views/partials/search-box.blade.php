@@ -1,8 +1,3 @@
-{{--
-    Form tìm phòng dùng chung cho trang chủ và trang /rooms (UC04).
-    Tham số tuỳ chọn: $boxClass, $headClass, $titleClass để mỗi trang thêm class trang trí riêng.
-    old(...): khi tiêu chí sai, trang /rooms quay lại kèm lỗi và giữ nguyên những gì đã nhập.
---}}
 <div class="search-box {{ $boxClass ?? '' }}">
 
     <div class="search-head {{ $headClass ?? '' }}">
@@ -33,7 +28,6 @@
                 <input type="date" name="check_out" min="{{ now()->addDay()->toDateString() }}" value="{{ old('check_out', request('check_out')) }}">
             </div>
 
-            <!-- Keyword -->
             <div class="field">
                 <label>
                     <i class="fa-solid fa-bed"></i>
@@ -47,7 +41,6 @@
                     value="{{ old('keyword', request('keyword')) }}">
             </div>
 
-            <!-- Price -->
             <div class="field">
 
                 <label>
@@ -83,7 +76,6 @@
 
             </div>
 
-            <!-- Số lượng khách (QĐ02: chỉ hiện phòng có sức chứa >= số khách) -->
             <div class="field">
 
                 <label>
@@ -101,7 +93,6 @@
 
             </div>
 
-            <!-- Status -->
             <div class="field">
 
                 <label>
@@ -125,7 +116,6 @@
 
             </div>
 
-            <!-- Sort Price -->
             <div class="field">
 
                 <label>
@@ -155,7 +145,6 @@
 
             </div>
 
-            <!-- Sort Time -->
             <div class="field">
 
                 <label>
@@ -181,7 +170,6 @@
 
             </div>
 
-            <!-- Button -->
             <div class="field search-btn-wrap">
 
                 <label>&nbsp;</label>

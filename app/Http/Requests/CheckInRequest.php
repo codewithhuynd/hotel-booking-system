@@ -9,17 +9,13 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
-/**
- * UC15 bước 7-8: kiểm tra thông tin khách lưu trú lễ tân nhập sau khi xem giấy tờ bản gốc.
- */
 class CheckInRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // Middleware "role:host,receptionist" ở routes đã kiểm tra quyền (QĐ01).
+        return true;
     }
 
-    /** Chuẩn hoá: bỏ khoảng trắng thừa ở họ tên, bỏ dấu cách và viết hoa số giấy tờ. */
     protected function prepareForValidation(): void
     {
         $this->merge([
@@ -33,8 +29,8 @@ class CheckInRequest extends FormRequest
     public function rules(): array
     {
         $documentRule = $this->input('document_type') === StayGuest::DOCUMENT_PASSPORT
-            ? 'regex:/^[A-Z0-9]{6,9}$/'   // hộ chiếu: 6-9 ký tự chữ / số
-            : 'regex:/^\d{12}$/';         // CCCD: đúng 12 chữ số
+            ? 'regex:/^[A-Z0-9]{6,9}$/'
+            : 'regex:/^\d{12}$/';
 
         return [
             'full_name' => ['required', 'string', 'max:255', 'regex:/^[\pL\s\.\'-]+$/u'],
@@ -44,13 +40,11 @@ class CheckInRequest extends FormRequest
             'nationality' => ['required', 'string', 'max:100'],
             'phone' => ['nullable', 'regex:/^(\+?84|0)\d{9,10}$/'],
             'email' => ['nullable', 'email', 'max:255'],
-            // QĐ04 / A5: lễ tân phải tự xem giấy tờ bản gốc và đối chiếu với khách.
             'document_verified' => ['accepted'],
             'name_mismatch_confirmed' => ['nullable', 'boolean'],
         ];
     }
 
-    /** A6: thông tin trên giấy tờ mâu thuẫn với đặt phòng / với chính loại giấy tờ. */
     public function after(): array
     {
         return [
@@ -59,13 +53,10 @@ class CheckInRequest extends FormRequest
                     return;
                 }
 
-                // CCCD chỉ cấp cho công dân Việt Nam.
                 if ($this->input('document_type') === StayGuest::DOCUMENT_CCCD && ! self::isVietnam((string) $this->input('nationality'))) {
                     $validator->errors()->add('nationality', 'Căn cước công dân chỉ cấp cho công dân Việt Nam. Vui lòng kiểm tra lại quốc tịch hoặc chọn loại giấy tờ "Hộ chiếu".');
                 }
 
-                // Tên trên giấy tờ khác tên người đặt -> lễ tân phải kiểm tra lại, hoặc xác nhận
-                // đây là người khác nhận phòng thay (đã xác minh với người đặt).
                 $bookedName = $this->booking()->customerName();
 
                 if (self::normalizeName((string) $this->input('full_name')) !== self::normalizeName((string) $bookedName)
@@ -99,7 +90,6 @@ class CheckInRequest extends FormRequest
         ];
     }
 
-    /** So tên không phân biệt hoa thường, dấu tiếng Việt và khoảng trắng. */
     public static function normalizeName(string $name): string
     {
         return Str::of($name)->ascii()->lower()->squish()->value();

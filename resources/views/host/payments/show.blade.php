@@ -5,7 +5,6 @@
 @section('content')
 
 <style>
-    /* Tổng thể & Typography */
     .payment-detail-container {
         font-family: inherit;
         max-width: 900px;
@@ -36,7 +35,6 @@
         color: #1C3557;
     }
 
-    /* Khối thông báo (Alerts) */
     .payment-detail-container .alert {
         padding: 1rem;
         border-radius: 8px;
@@ -56,7 +54,6 @@
         border-left-color: #A3302A;
     }
 
-    /* Khối thông tin (Card) */
     .payment-detail-container .card {
         background: white;
         padding: 1.75rem;
@@ -75,7 +72,6 @@
         border-bottom: 1px solid #F3F1EA;
     }
 
-    /* Hệ thống lưới thông tin (Grid) */
     .payment-detail-container .grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -103,7 +99,6 @@
         font-size: 0.9rem;
     }
 
-    /* Minh chứng hình ảnh (Proof Image) */
     .proof-wrapper {
         margin-top: 1.5rem;
         padding-top: 1.5rem;
@@ -118,7 +113,6 @@
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
     }
 
-    /* Form điều khiển */
     .form-group {
         display: flex;
         flex-direction: column;
@@ -144,7 +138,6 @@
         box-shadow: 0 0 0 3px rgba(28, 53, 87, 0.1);
     }
 
-    /* Nút bấm hành động */
     .btn-confirm {
         padding: 12px 24px;
         background: #1C3557;
@@ -184,7 +177,7 @@
 
     <div class="card">
         <h2>Thông tin giao dịch</h2>
-        
+
         <div class="grid">
             <div class="field">
                 <label>Mã thanh toán</label>
@@ -279,7 +272,6 @@
     @if($payment->isDeposit() && $payment->status !== 'paid' && $payment->booking?->status === 'awaiting_deposit')
         @php
             $isCashPayment = $payment->payment_method === 'cash';
-            // Mặc định = phần cọc còn thiếu (đã trừ số khách trả trước đó), không vượt số còn phải trả.
             $suggestedAmount = (int) min($payment->booking->depositShortfall(), $payment->booking->remainingToPay());
         @endphp
         <div class="card" style="border-top: 3px solid #1C3557;">

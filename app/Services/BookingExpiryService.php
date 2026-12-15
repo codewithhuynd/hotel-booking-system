@@ -7,23 +7,10 @@ use App\Enums\UserRole;
 use App\Models\Booking;
 use Illuminate\Support\Facades\Cache;
 
-/**
- * Các quy tắc tự động huỷ booking. Scheduler chạy lệnh `bookings:expire` mỗi giờ
- * (xem routes/console.php), ngoài ra nhân viên mở danh sách booking cũng kích hoạt (runThrottled).
- *
- * MỌI đường tự huỷ đều đi qua BookingCancellationService (chính sách huỷ QĐ07) để:
- *   - luôn có hồ sơ huỷ (lý do, thời điểm, "Hệ thống tự động");
- *   - tiền khách đã trả được chia đúng thành phần hoàn / phần khách sạn giữ, không bị mất dấu.
- */
 class BookingExpiryService
 {
     public function __construct(private BookingCancellationService $cancellations) {}
 
-    /**
-     * Huỷ các booking 'pending' mà khách sạn không xác nhận kịp:
-     * quá `hotel.pending_expire_hours` kể từ lúc đặt, hoặc đã qua ngày nhận phòng.
-     * Booking 'pending' chưa có khoản thanh toán nào nên số phải hoàn là 0.
-     */
     public function expireStalePending(): int
     {
         $hours = (int) config('hotel.pending_expire_hours', 48);
@@ -55,11 +42,6 @@ class BookingExpiryService
         return $bookings->count();
     }
 
-    /**
-     * Khách không đến (no-show): booking đã xác nhận nhưng tới hết ngày trả phòng vẫn chưa check-in.
-     * Áp dụng chính sách KHÁCH HUỶ MUỘN: khách sạn giữ tiền cọc, phần khách trả DƯ so với cọc
-     * vẫn phải hoàn (trước đây bị giữ toàn bộ mà không có hồ sơ huỷ).
-     */
     public function markNoShows(): int
     {
         $bookings = Booking::query()
@@ -100,7 +82,6 @@ class BookingExpiryService
         return $bookings->count();
     }
 
-    /** Chạy toàn bộ quy tắc tự động huỷ. */
     public function run(): array
     {
         return [
@@ -109,10 +90,6 @@ class BookingExpiryService
         ];
     }
 
-    /**
-     * Dùng khi nhân viên MỞ TRANG danh sách (phòng khi scheduler chưa chạy trên máy demo):
-     * chỉ chạy tối đa 1 lần / 5 phút, để việc xem trang không liên tục kéo theo thao tác ghi dữ liệu.
-     */
     public function runThrottled(): void
     {
         if (Cache::add('bookings:expiry-ran', true, now()->addMinutes(5))) {

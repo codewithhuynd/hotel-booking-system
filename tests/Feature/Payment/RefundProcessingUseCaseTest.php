@@ -14,11 +14,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
-/**
- * Kiểm thử UC12 - Xử lý hoàn tiền.
- * Tên test ghi rõ mục được kiểm tra: luồng chính, A1-A9, QĐ01-QĐ12.
- * Phiếu mẫu: tổng 1.000.000, cọc 300.000 đã trả (1 giao dịch thu), nhận phòng sau 10 ngày.
- */
 class RefundProcessingUseCaseTest extends TestCase
 {
     use RefreshDatabase;
@@ -57,7 +52,6 @@ class RefundProcessingUseCaseTest extends TestCase
             'status' => 'confirmed',
         ]);
 
-        // Hook của Payment tự ghi giao dịch thu 300.000.
         $this->deposit = Payment::factory()->create([
             'booking_id' => $this->booking->id,
             'type' => 'deposit',
@@ -97,17 +91,13 @@ class RefundProcessingUseCaseTest extends TestCase
             ], $data));
     }
 
-    // ================= Luồng chính =================
-
     public function test_main_flow_cash_refund(): void
     {
         $this->cancel();
 
-        // Bước 1-2: danh sách chờ hoàn
         $this->actingAs($this->receptionist)->get(route('host.refunds.index'))
             ->assertOk()->assertSee('BK-REFUND01')->assertSee('Chờ hoàn tiền');
 
-        // Bước 4-7: thông tin, lý do hủy, số được hoàn, chọn phương thức
         $this->actingAs($this->receptionist)->get(route('host.refunds.show', $this->booking))
             ->assertOk()
             ->assertSee('Lịch trình thay đổi')
@@ -117,13 +107,11 @@ class RefundProcessingUseCaseTest extends TestCase
             ->assertSee('Tiền mặt')
             ->assertSee('Chuyển khoản');
 
-        // Bước 8-11
         $this->refund()
             ->assertRedirect(route('host.refunds.show', $this->booking))
             ->assertSessionHas('success', fn ($m) => str_contains($m, '300.000 VND (Tiền mặt)') && str_contains($m, 'Đã hoàn tiền đầy đủ'));
 
         $refund = RefundTransaction::sole();
-        // QĐ09 + QĐ10
         $this->assertSame($this->depositTx()->id, $refund->payment_transaction_id);
         $this->assertSame(300000.0, (float) $refund->amount);
         $this->assertSame('cash', $refund->method);
@@ -159,8 +147,6 @@ class RefundProcessingUseCaseTest extends TestCase
         $this->assertTrue($this->booking->cancellation()->first()->refund_completed);
     }
 
-    // ================= QĐ01 / quyền =================
-
     public function test_qd01_only_staff_can_process_refunds(): void
     {
         $this->cancel();
@@ -171,8 +157,6 @@ class RefundProcessingUseCaseTest extends TestCase
 
         $this->assertSame(0, RefundTransaction::count());
     }
-
-    // ================= A1 - A4 =================
 
     public function test_a1_booking_not_found(): void
     {
@@ -225,8 +209,6 @@ class RefundProcessingUseCaseTest extends TestCase
             ->assertSee('BK-REFUND01')->assertSee('Không được hoàn');
     }
 
-    // ================= A5 - A9 =================
-
     public function test_a5_leaving_without_confirming_creates_nothing(): void
     {
         $this->cancel();
@@ -244,7 +226,6 @@ class RefundProcessingUseCaseTest extends TestCase
 
         $this->refund(['amount' => '0'])->assertSessionHasErrors(['amount' => 'Số tiền hoàn phải lớn hơn 0. Vui lòng kiểm tra lại.']);
         $this->refund(['amount' => 'abc'])->assertSessionHasErrors('amount');
-        // QĐ03: vượt số được hoàn theo chính sách
         $this->refund(['amount' => '300001'])->assertSessionHasErrors([
             'amount' => 'Số tiền hoàn không hợp lệ: theo chính sách hủy, khách chỉ còn được hoàn tối đa 300.000 VND. Vui lòng kiểm tra lại.',
         ]);
@@ -265,7 +246,7 @@ class RefundProcessingUseCaseTest extends TestCase
 
     public function test_a8_bank_transfer_needs_account_info(): void
     {
-        $this->cancel(byHotel: true); // khách sạn huỷ: khách chưa cung cấp tài khoản
+        $this->cancel(byHotel: true);
 
         $this->actingAs($this->receptionist)->get(route('host.refunds.show', $this->booking))
             ->assertSee('Khách chưa cung cấp tài khoản nhận tiền');
@@ -276,7 +257,6 @@ class RefundProcessingUseCaseTest extends TestCase
 
         $this->assertSame(0, RefundTransaction::count());
 
-        // Bổ sung rồi hoàn -> lưu luôn tài khoản vào phiếu huỷ
         $this->refund(array_merge(self::BANK, ['method' => 'banking', 'reference_code' => 'FT1']))->assertSessionHas('success');
         $this->assertSame('0123456789', $this->booking->cancellation()->first()->bank_account_number);
     }
@@ -294,8 +274,6 @@ class RefundProcessingUseCaseTest extends TestCase
         $this->assertSame('success', $this->depositTx()->status);
         Mail::assertNothingSent();
     }
-
-    // ================= QĐ02 - QĐ06: số được hoàn theo chính sách =================
 
     public function test_qd05_late_cancel_only_amount_above_deposit_is_refundable(): void
     {
@@ -318,7 +296,7 @@ class RefundProcessingUseCaseTest extends TestCase
         $this->refund(['source' => 'tx:'.$extra->id, 'amount' => '200000'])->assertSessionHas('success');
 
         $this->assertTrue($this->booking->cancellation()->first()->refund_completed);
-        $this->assertSame('success', $this->depositTx()->status); // tiền cọc bị giữ, không đánh dấu hoàn
+        $this->assertSame('success', $this->depositTx()->status);
         $this->assertSame('refunded', $extra->fresh()->status);
     }
 
@@ -334,8 +312,6 @@ class RefundProcessingUseCaseTest extends TestCase
         $this->assertTrue($this->booking->cancellation()->first()->refund_completed);
     }
 
-    // ================= QĐ09 / QĐ11 =================
-
     public function test_qd11_partial_refunds_then_no_duplicate(): void
     {
         $this->cancel();
@@ -347,7 +323,6 @@ class RefundProcessingUseCaseTest extends TestCase
         $this->refund(['amount' => '200000'])->assertSessionHas('success');
         $this->assertTrue($this->booking->cancellation()->first()->refund_completed);
 
-        // Đã hoàn đủ -> không hoàn thêm được nữa
         $this->refund(['amount' => '1'])->assertSessionHasErrors(['refund' => 'Đặt phòng BK-REFUND01 đã được hoàn tiền đầy đủ.']);
         $this->assertSame(300000.0, (float) RefundTransaction::sum('amount'));
     }
@@ -408,8 +383,6 @@ class RefundProcessingUseCaseTest extends TestCase
         $this->assertTrue($booking->cancellation()->first()->refund_completed);
     }
 
-    // ================= QĐ12: phê duyệt =================
-
     public function test_qd12_receptionist_needs_owner_approval_above_threshold(): void
     {
         config(['hotel.refund_approval_threshold' => 200000]);
@@ -422,14 +395,11 @@ class RefundProcessingUseCaseTest extends TestCase
         $this->refund()->assertSessionHasErrors(['refund' => 'Khoản hoàn 300.000 VND vượt hạn mức lễ tân được xử lý (200.000 VND). Vui lòng chuyển chủ khách sạn xác nhận trước khi hoàn tiền.']);
         $this->assertSame(0, RefundTransaction::count());
 
-        // Lễ tân chuyển duyệt -> chủ khách sạn nhận thông báo
         $this->actingAs($this->receptionist)->post(route('host.refunds.request-approval', $this->booking))->assertSessionHas('success');
         $this->assertSame('Cần duyệt hoàn tiền', $this->host->notifications()->first()?->data['title']);
 
-        // Lễ tân không tự duyệt được
         $this->actingAs($this->receptionist)->post(route('host.refunds.approve', $this->booking))->assertForbidden();
 
-        // Chủ khách sạn duyệt -> lễ tân hoàn được
         $this->actingAs($this->host)->get(route('host.refunds.show', $this->booking))->assertSee('Duyệt cho lễ tân hoàn tiền');
         $this->actingAs($this->host)->post(route('host.refunds.approve', $this->booking))->assertSessionHas('success');
         $this->assertSame($this->host->id, $this->booking->cancellation()->first()->refund_approved_by);
@@ -447,8 +417,6 @@ class RefundProcessingUseCaseTest extends TestCase
 
         $this->assertSame($this->host->id, RefundTransaction::sole()->refunded_by_user_id);
     }
-
-    // ================= Khách tại quầy =================
 
     public function test_walk_in_guest_without_account_gets_mail_at_contact_email(): void
     {

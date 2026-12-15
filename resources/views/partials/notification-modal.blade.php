@@ -96,7 +96,6 @@
                 },
                 credentials: 'same-origin'
             }).catch(function () {
-                // Ignore network error; modal can still be closed.
             });
         }
 

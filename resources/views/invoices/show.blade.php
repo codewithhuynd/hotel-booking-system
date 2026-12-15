@@ -6,7 +6,6 @@
     <title>Hóa đơn {{ $booking->booking_code }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Lora:wght@600&display=swap">
-    {{-- Trang độc lập, CSS viết sẵn: in ra giấy A4 bằng nút "In" của trình duyệt (Ctrl + P). --}}
     <style>
         * { box-sizing: border-box; }
         body { margin: 0; background: #F3F1EA; font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif; color: #1C3557; font-size: 14px; }

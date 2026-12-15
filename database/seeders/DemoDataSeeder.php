@@ -27,16 +27,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-/**
- * Dữ liệu mẫu để DEMO, nạp thêm vào database đang dùng:
- *
- *     php artisan db:seed --class=DemoDataSeeder
- *
- * - KHÔNG xoá / sửa dữ liệu có sẵn. Chỉ các đơn mã "BK-DEMO..." (do chính seeder này tạo) được
- *   làm mới mỗi lần chạy, vì ngày nhận phòng tính theo hôm nay: nên chạy lại vào đúng ngày demo.
- * - Không gửi email, không gửi thông báo.
- * - Khách mẫu dùng email @example.com với mật khẩu ngẫu nhiên nên không ai đăng nhập được.
- */
 class DemoDataSeeder extends Seeder
 {
     public const CODE_PREFIX = 'BK-DEMO';
@@ -67,8 +57,6 @@ class DemoDataSeeder extends Seeder
 
         $this->command?->info('Đã nạp '.Booking::where('booking_code', 'like', self::CODE_PREFIX.'%')->count().' đơn đặt phòng mẫu.');
     }
-
-    // ===== Nội dung trang web =====
 
     private function seedContent(): void
     {
@@ -115,13 +103,10 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    // ===== Làm mới đơn mẫu cũ =====
-
     private function removeOldDemoBookings(): void
     {
         $bookings = Booking::withTrashed()->where('booking_code', 'like', self::CODE_PREFIX.'%')->get();
 
-        // Phòng đang "Có khách" / "Đang dọn" vì đơn mẫu thì trả về "Còn trống" trước khi tạo lại.
         Room::whereIn('status', [RoomStatus::Occupied->value, RoomStatus::Cleaning->value])->get()
             ->filter(fn (Room $room) => $bookings->contains('id', $room->statusLogs()->first()?->booking_id))
             ->each(fn (Room $room) => $room->changeStatus(RoomStatus::Available, ['note' => 'Làm mới dữ liệu demo.']));
@@ -129,11 +114,9 @@ class DemoDataSeeder extends Seeder
         Payment::whereIn('booking_id', $bookings->pluck('id'))->whereNotNull('proof_image')->pluck('proof_image')
             ->each(fn (string $path) => ProofFileController::delete($path));
 
-        // Khoá ngoại ON DELETE CASCADE xoá luôn thanh toán, đánh giá, hồ sơ lưu trú của các đơn mẫu này.
         $bookings->each->forceDelete();
     }
 
-    /** @return list<User> */
     private function demoGuests(): array
     {
         return collect([
@@ -153,9 +136,6 @@ class DemoDataSeeder extends Seeder
         })->all();
     }
 
-    // ===== Đơn đã hoàn tất trong các tháng trước (thống kê, đánh giá) =====
-
-    /** @param list<User> $guests */
     private function seedHistory(array $guests): void
     {
         $reviews = [
@@ -171,7 +151,6 @@ class DemoDataSeeder extends Seeder
 
         $rooms = Room::orderBy('id')->get();
 
-        // [số ngày trước hôm nay, số đêm]
         foreach ([[152, 2], [138, 3], [121, 2], [109, 1], [95, 3], [82, 2], [70, 2], [58, 4], [47, 2], [36, 3], [27, 2], [19, 2], [12, 3], [8, 2]] as $index => [$daysAgo, $nights]) {
             $room = $rooms[$index % $rooms->count()];
             $guest = $guests[$index % count($guests)];
@@ -202,40 +181,30 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    // ===== Đơn đang xử lý: mỗi đơn dùng để demo một bước =====
-
-    /** @param list<User> $guests */
     private function seedCurrent(array $guests): void
     {
-        // Tài khoản khách thật của bạn: đăng nhập vào là thấy đơn chờ xác nhận, chờ cọc.
         $mainGuest = User::where('role', UserRole::Guest->value)->whereNotNull('email_verified_at')
             ->whereNull('locked_at')->where('email', 'not like', '%@example.com')->oldest('id')->first() ?? $guests[0];
 
-        // Chờ xác nhận (UC09)
         $this->createBooking($this->freeRoom(4, 5, 7), $mainGuest, today()->addDays(5), today()->addDays(7), BookingStatus::Pending, ['note' => 'Cho mình phòng tầng cao nếu được.']);
         $this->createBooking($this->freeRoom(6, 9, 12), $guests[1], today()->addDays(9), today()->addDays(12), BookingStatus::Pending);
 
-        // Chờ đặt cọc: khách chưa trả (khách tự thanh toán / lễ tân thu cọc - UC10)
         if ($booking = $this->createBooking($this->freeRoom(3, 6, 8), $mainGuest, today()->addDays(6), today()->addDays(8), BookingStatus::AwaitingDeposit)) {
             $this->deposit($booking, PaymentStatus::Unpaid);
         }
 
-        // Chờ đặt cọc: khách đã gửi ảnh chuyển khoản, chờ duyệt
         if ($booking = $this->createBooking($this->freeRoom(2, 7, 9), $guests[2], today()->addDays(7), today()->addDays(9), BookingStatus::AwaitingDeposit)) {
             $this->deposit($booking, PaymentStatus::Pending, $this->proofImage());
         }
 
-        // Đến hôm nay, đã cọc, đã phân phòng: check-in được ngay (UC15)
         if ($booking = $this->createBooking($this->freeRoom(2, 0, 2, true), null, today(), today()->addDays(2), BookingStatus::Confirmed, $this->walkIn('Đỗ Hoàng Nam', '0900000011'))) {
             $this->paidPayment($booking, PaymentType::Deposit, (float) $booking->deposit_amount, 'cash', now()->subDay());
         }
 
-        // Đến ngày mai, đã cọc nhưng CHƯA phân phòng (UC14)
         if ($booking = $this->createBooking($this->freeRoom(4, 1, 3), null, today()->addDay(), today()->addDays(3), BookingStatus::Confirmed, [...$this->walkIn('Vũ Thị Lan', '0900000012'), 'assigned_at' => null])) {
             $this->paidPayment($booking, PaymentType::Deposit, (float) $booking->deposit_amount, 'cash', now()->subDay());
         }
 
-        // Đang lưu trú, còn nợ tiền (thêm dịch vụ, thu nốt rồi check-out; cập nhật thông tin - UC16)
         if ($booking = $this->createBooking($this->freeRoom(4, -1, 2, true), $guests[0], today()->subDay(), today()->addDays(2), BookingStatus::CheckedIn)) {
             $this->paidPayment($booking, PaymentType::Deposit, (float) $booking->deposit_amount, 'banking', now()->subDays(3));
             $this->checkedIn($booking, 'Trần Minh Anh', '000000000001');
@@ -243,29 +212,23 @@ class DemoDataSeeder extends Seeder
             $booking->refreshChargesTotal();
         }
 
-        // Đang lưu trú, đã trả đủ, hôm nay trả phòng: check-out được ngay
         if ($booking = $this->createBooking($this->freeRoom(3, -2, 0, true), null, today()->subDays(2), today(), BookingStatus::CheckedIn, $this->walkIn('Bùi Đức Thắng', '0900000013'))) {
             $this->paidPayment($booking, PaymentType::Deposit, (float) $booking->deposit_amount, 'cash', now()->subDays(2));
             $this->transaction($booking, $booking->remainingToPay(), 'cash', now()->subDays(2));
             $this->checkedIn($booking, 'Bùi Đức Thắng', '000000000002');
         }
 
-        // Khách sạn huỷ, khách đã cọc: chờ hoàn tiền (UC12)
         if ($booking = $this->createBooking($this->freeRoom(4, 10, 12), $guests[1], today()->addDays(10), today()->addDays(12), BookingStatus::Cancelled)) {
             $this->paidPayment($booking, PaymentType::Deposit, (float) $booking->deposit_amount, 'banking', now()->subDay());
             $this->cancelled($booking, BookingCancellation::BY_HOST, 'Phòng cần sửa chữa đột xuất.', (float) $booking->deposit_amount, 0);
         }
 
-        // Khách huỷ muộn: mất cọc theo chính sách (UC11)
         if ($booking = $this->createBooking($this->freeRoom(2, 1, 2), $guests[2], today()->addDay(), today()->addDays(2), BookingStatus::Cancelled)) {
             $this->paidPayment($booking, PaymentType::Deposit, (float) $booking->deposit_amount, 'banking', now()->subDays(3));
             $this->cancelled($booking, BookingCancellation::BY_GUEST, 'Đổi lịch công tác. [Huỷ muộn: không hoàn cọc theo chính sách]', 0, (float) $booking->deposit_amount);
         }
     }
 
-    // ===== Hàm dùng chung =====
-
-    /** Phòng nhỏ nhất đủ sức chứa, trống trong khoảng ngày (tính từ hôm nay); $readyNow: phải đang "Còn trống". */
     private function freeRoom(int $capacity, int $from, int $to, bool $readyNow = false): ?Room
     {
         return Room::bookable()
@@ -276,7 +239,6 @@ class DemoDataSeeder extends Seeder
             ->first();
     }
 
-    /** Tạo đơn; trả về null (bỏ qua) nếu không có phòng hoặc phòng đã có đơn khác trùng ngày. */
     private function createBooking(?Room $room, ?User $guest, Carbon $checkIn, Carbon $checkOut, BookingStatus $status, array $attributes = []): ?Booking
     {
         if (! $room || $room->bookings()->overlapping($checkIn->toDateString(), $checkOut->toDateString())->exists()) {
@@ -286,7 +248,6 @@ class DemoDataSeeder extends Seeder
         }
 
         $quote = BookingQuote::make($room, $checkIn->toDateString(), $checkOut->toDateString());
-        // Đơn chờ xác nhận bị tự huỷ sau 48 giờ nên luôn lấy thời điểm đặt là vừa xong.
         $bookedAt = $attributes['booked_at'] ?? ($status === BookingStatus::Pending ? now() : $checkIn->copy()->min(today())->subDays(4)->setTime(9, 0));
         $confirmed = $status !== BookingStatus::Pending;
         $confirmedAt = $attributes['confirmed_at'] ?? ($confirmed ? $bookedAt->copy()->addHour() : null);
@@ -312,7 +273,6 @@ class DemoDataSeeder extends Seeder
             'assigned_by_user_id' => $confirmed ? $this->staff?->id : null,
         ], $attributes));
 
-        // Danh sách đơn xếp theo thời điểm tạo: lấy đúng ngày khách đặt để đơn cũ không nằm lẫn lên đầu.
         $booking->forceFill(['created_at' => $booking->booked_at])->saveQuietly();
 
         if ($booking->assigned_at) {
@@ -327,7 +287,6 @@ class DemoDataSeeder extends Seeder
         return $booking;
     }
 
-    /** Đơn lễ tân nhập tại quầy, khách không có tài khoản và không có email (không gửi mail khi demo). */
     private function walkIn(string $name, string $phone): array
     {
         return [
@@ -353,10 +312,8 @@ class DemoDataSeeder extends Seeder
         ]);
     }
 
-    /** Khoản đã trả + một dòng trong sổ thu tiền, ghi đúng thời điểm trả (để biểu đồ doanh thu đúng tháng). */
     private function paidPayment(Booking $booking, PaymentType $type, float $amount, string $method, Carbon $paidAt): void
     {
-        // Không chạy sự kiện tự sinh giao dịch của Payment: giao dịch được tạo tay bên dưới với ngày trong quá khứ.
         $payment = Payment::withoutEvents(fn () => Payment::create([
             'booking_id' => $booking->id,
             'type' => $type->value,
@@ -372,7 +329,6 @@ class DemoDataSeeder extends Seeder
         $this->transaction($booking, $amount, $method, $paidAt, $payment);
     }
 
-    /** Một dòng trong sổ thu tiền. */
     private function transaction(Booking $booking, float $amount, string $method, Carbon $paidAt, ?Payment $payment = null): void
     {
         $booking->transactions()->create([
@@ -398,7 +354,7 @@ class DemoDataSeeder extends Seeder
             'full_name' => $name,
             'date_of_birth' => '1995-01-01',
             'document_type' => 'cccd',
-            'document_number' => $documentNumber, // số giả
+            'document_number' => $documentNumber,
             'document_last4' => substr($documentNumber, -4),
             'nationality' => 'Việt Nam',
             'phone' => $booking->contact_phone,
@@ -427,7 +383,6 @@ class DemoDataSeeder extends Seeder
         ]);
     }
 
-    /** Ảnh minh chứng giả (vẽ bằng GD). Máy không có GD thì bỏ trống ảnh. */
     private function proofImage(): ?string
     {
         if (! function_exists('imagecreatetruecolor')) {

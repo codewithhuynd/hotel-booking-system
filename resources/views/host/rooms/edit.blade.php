@@ -6,7 +6,6 @@
 
 <div style="font-family: inherit; padding: 24px; color: #1C3557; max-width: 1200px; margin: 0 auto;">
 
-    <!-- HEADER -->
     <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 28px; flex-wrap: wrap;">
 
         <div>
@@ -26,14 +25,12 @@
 
     </div>
 
-    <!-- SUCCESS -->
     @if(session('success'))
         <div style="padding: 16px 18px; background: #EEF6F0; color: #1F6B3A; border: 1px solid #CDE5D4; border-radius: 16px; margin-bottom: 24px; font-size: 14px; font-weight: 600;">
             {{ session('success') }}
         </div>
     @endif
 
-    <!-- ERRORS -->
     @if($errors->any())
         <div style="padding: 18px; background: #FBF0EE; color: #8A2722; border: 1px solid #F0C9C5; border-radius: 16px; margin-bottom: 24px; font-size: 14px;">
             <div style="font-weight: 700; margin-bottom: 10px;">
@@ -48,7 +45,6 @@
         </div>
     @endif
 
-    <!-- FORM -->
     <form method="POST"
           action="{{ route('host.rooms.update', $room) }}"
           style="background: white;
@@ -63,7 +59,6 @@
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; margin-bottom: 24px;">
 
-            <!-- ROOM CODE -->
             <div>
                 <label style="display: block; margin-bottom: 10px; font-size: 13px; font-weight: 700; color: #3F4651;">
                     Mã phòng
@@ -83,7 +78,6 @@
                               background: #FBFAF6;">
             </div>
 
-            <!-- ROOM NAME -->
             <div>
                 <label style="display: block; margin-bottom: 10px; font-size: 13px; font-weight: 700; color: #3F4651;">
                     Tên phòng
@@ -105,7 +99,6 @@
 
         </div>
 
-        <!-- DESCRIPTION -->
         <div style="margin-bottom: 24px;">
 
             <label style="display: block; margin-bottom: 10px; font-size: 13px; font-weight: 700; color: #3F4651;">
@@ -128,10 +121,8 @@
 
         </div>
 
-        <!-- GRID -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-bottom: 30px;">
 
-            <!-- PRICE -->
             <div>
                 <label style="display: block; margin-bottom: 10px; font-size: 13px; font-weight: 700; color: #3F4651;">
                     Giá phòng (VND)
@@ -149,7 +140,6 @@
                               color: #1C3557;">
             </div>
 
-            <!-- CAPACITY -->
             <div>
                 <label style="display: block; margin-bottom: 10px; font-size: 13px; font-weight: 700; color: #3F4651;">
                     Sức chứa
@@ -167,7 +157,6 @@
                               color: #1C3557;">
             </div>
 
-            <!-- STATUS -->
             <div>
                 <label style="display: block; margin-bottom: 10px; font-size: 13px; font-weight: 700; color: #3F4651;">
                     Trạng thái
@@ -182,8 +171,6 @@
                                font-size: 14px;
                                color: #1C3557;">
 
-                    {{-- Phải có đủ mọi trạng thái, nếu thiếu trạng thái hiện tại thì trình duyệt
-                         tự chọn mục đầu tiên và phòng bị đổi trạng thái ngoài ý muốn khi lưu. --}}
                     @foreach (\App\Enums\RoomStatus::cases() as $roomStatus)
                         <option value="{{ $roomStatus->value }}" @selected(old('status', $room->status) === $roomStatus->value)>
                             {{ $roomStatus->label() }}
@@ -195,7 +182,6 @@
 
         </div>
 
-        <!-- BUTTON -->
         <button type="submit"
                 style="padding: 14px 28px;
                        border: none;
@@ -211,14 +197,12 @@
 
     </form>
 
-    <!-- IMAGES -->
     <div style="background: white;
                 border-radius: 28px;
                 padding: 32px;
                 border: 1px solid #E3E2DC;
                 box-shadow: 0 10px 30px rgba(28, 53, 87, 0.08);">
 
-        <!-- TITLE -->
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 24px; flex-wrap: wrap;">
 
             <div>
@@ -233,7 +217,6 @@
 
         </div>
 
-        <!-- UPLOAD -->
         <form method="POST"
               action="{{ route('host.rooms.images.store', $room) }}"
               enctype="multipart/form-data"
@@ -270,7 +253,6 @@
 
         </form>
 
-        <!-- IMAGE GRID -->
         <div style="display: grid;
                     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
                     gap: 24px;">
@@ -283,7 +265,6 @@
                             border: 1px solid #E3E2DC;
                             box-shadow: 0 6px 18px rgba(28, 53, 87, 0.06);">
 
-                    <!-- IMAGE -->
                     <img src="{{ asset('storage/' . $image->image_path) }}"
                          alt="Ảnh phòng"
                          style="width: 100%;
@@ -291,7 +272,6 @@
                                 object-fit: cover;
                                 display: block;">
 
-                    <!-- BODY -->
                     <div style="padding: 18px;">
 
                         @if($image->is_main)
@@ -334,7 +314,6 @@
 
                         @endif
 
-                        <!-- DELETE -->
                         <form method="POST"
                               action="{{ route('host.rooms.images.destroy', $image) }}"
                               onsubmit="return confirm('Bạn có chắc muốn xóa ảnh này không?');">

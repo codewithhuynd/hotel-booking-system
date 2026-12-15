@@ -1,4 +1,3 @@
-<!-- THANH ĐIỀU HƯỚNG -->
 <nav class="navbar" aria-label="Điều hướng chính">
 
     <a href="/" class="logo">
@@ -41,7 +40,6 @@
             </a>
 
             @guest
-            {{-- Khách đặt qua lễ tân (không có tài khoản) tra cứu đơn bằng mã + SĐT --}}
             <a href="{{ route('booking-lookup.show') }}" class="nav-link nav-services">
                 <i class="fa-solid fa-magnifying-glass"></i>
                 <span>Tra Cứu Đặt Phòng</span>
@@ -83,7 +81,6 @@
             $latestNotification = $unreadNotifications->first();
             @endphp
 
-            <!-- NOTIFICATION BUTTON -->
             <a href="{{ route('notifications.index') }}"
                 class="notification-btn {{ $unreadCount > 0 ? 'has-unread' : '' }}">
 

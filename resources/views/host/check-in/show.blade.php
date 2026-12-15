@@ -1,7 +1,3 @@
-{{--
-    UC15 bước 4-9: thông tin đặt phòng, khách, phòng được phân, ngày nhận / trả;
-    các điều kiện check-in (kèm nút xử lý) và form hồ sơ khách lưu trú.
---}}
 @extends('host.layouts.app')
 
 @section('title', 'Check-in '.$booking->booking_code)
@@ -32,7 +28,6 @@
         </div>
     @endif
 
-    {{-- Bước 4 --}}
     <div class="card">
         <h2>Thông tin đặt phòng</h2>
         <div class="summary-row"><span>Khách đặt phòng</span><strong>{{ $booking->customerName() }} · {{ $booking->contact_phone }}</strong></div>
@@ -48,7 +43,6 @@
     </div>
 
     @if ($booking->checked_in_at)
-        {{-- Đã check-in: hiện hồ sơ đã lưu (số giấy tờ được che - QĐ06) --}}
         <div class="card">
             <h2>Hồ sơ nhận phòng</h2>
             <div class="summary-row"><span>Check-in lúc</span><strong>{{ $booking->checked_in_at->format('d/m/Y H:i') }} · {{ $booking->checkedInBy?->full_name ?? '—' }}</strong></div>
@@ -59,7 +53,6 @@
         </div>
     @endif
 
-    {{-- Bước 8 làm sẵn: điều kiện chưa đạt kèm nút xử lý --}}
     @if ($problems)
         <div class="card">
             <h2>Cần xử lý trước khi check-in</h2>
@@ -67,17 +60,14 @@
                 <div class="alert alert-warning" style="display:flex;justify-content:space-between;gap:12px;align-items:center;">
                     <span>{{ $message }}</span>
                     @if ($type === 'assignment' || $type === 'room')
-                        {{-- A4 / A7 --}}
                         <a href="{{ route('host.room-assignments.show', $booking) }}" class="btn btn-primary" style="padding:6px 12px;white-space:nowrap;">Phân phòng</a>
                     @elseif ($type === 'payment')
-                        {{-- A8 --}}
                         <a href="{{ route('host.payments.record', $booking) }}" class="btn btn-primary" style="padding:6px 12px;white-space:nowrap;">Thu tiền</a>
                     @endif
                 </div>
             @endforeach
         </div>
     @else
-        {{-- Bước 5-9 --}}
         <form method="POST" action="{{ route('host.check-in.store', $booking) }}" class="card" id="checkin-form">
             @csrf
             <h2>Thông tin khách lưu trú</h2>
@@ -121,20 +111,17 @@
                 </div>
             </div>
 
-            {{-- A6: người nhận phòng khác người đặt --}}
             <label class="check" style="margin-top:14px;">
                 <input type="checkbox" name="name_mismatch_confirmed" value="1" @checked(old('name_mismatch_confirmed'))>
                 Người nhận phòng khác người đặt (đã xác minh với người đặt phòng).
             </label>
 
-            {{-- QĐ04 / A5 --}}
             <label class="check" style="margin-top:8px;">
                 <input type="checkbox" name="document_verified" value="1" @checked(old('document_verified'))>
                 Tôi đã kiểm tra giấy tờ tùy thân bản gốc và thông tin khớp với khách.
             </label>
 
             <div class="actions">
-                {{-- Bước 9; A9: bấm "Hủy" trên hộp xác nhận hoặc nút Hủy -> giữ nguyên trạng thái --}}
                 <button type="submit" class="btn btn-success" onclick="return confirm('Xác nhận khách nhận phòng {{ $booking->room?->room_code }}?')">
                     <i class="fa-solid fa-door-open"></i> Xác nhận nhận phòng
                 </button>

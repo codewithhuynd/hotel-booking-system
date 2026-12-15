@@ -4,14 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * UC16 - Quản lý thông tin lưu trú.
- *
- * - Người đi cùng (is_primary = false) có thể là trẻ em chưa có giấy tờ -> các cột giấy tờ cho phép null.
- *   Người đứng tên nhận phòng vẫn bắt buộc giấy tờ (kiểm tra ở Form Request).
- * - stay_info_logs (QĐ05): ghi lại mỗi lần lễ tân cập nhật thông tin lưu trú (ai, lúc nào, sửa mục nào).
- *   QĐ06: chỉ ghi TÊN mục đã sửa, không ghi giá trị cũ / mới để không lộ dữ liệu cá nhân.
- */
 return new class extends Migration
 {
     public function up(): void
@@ -35,6 +27,5 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('stay_info_logs');
-        // Không đổi lại NOT NULL: có thể đã có người đi cùng không giấy tờ.
     }
 };

@@ -1,4 +1,3 @@
-{{-- UC15 bước 1-3: đặt phòng đến ngày nhận phòng; tìm theo mã / tên / SĐT để làm thủ tục check-in. --}}
 @extends('host.layouts.app')
 
 @section('title', 'Check-in')
@@ -63,7 +62,6 @@
                     <tr>
                         <td colspan="6" style="text-align:center;padding:36px;color:#5A626E;">
                             <i class="fa-solid fa-magnifying-glass" style="display:block;font-size:22px;color:#5A626E;margin-bottom:8px;"></i>
-                            {{-- A2 --}}
                             {{ $notFoundMessage ?? 'Hôm nay không có đặt phòng nào cần check-in.' }}
                         </td>
                     </tr>

@@ -8,10 +8,6 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
-/**
- * UC12 bước 11: báo cho khách một lần hoàn tiền vừa được ghi nhận
- * (số tiền, phương thức, mã giao dịch, thời gian) và số còn được hoàn (nếu hoàn nhiều lần).
- */
 class RefundCompletedMail extends Mailable
 {
     public function __construct(public BookingCancellation $cancellation, public RefundTransaction $refund) {}

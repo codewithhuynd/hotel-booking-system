@@ -8,18 +8,11 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
-/**
- * UC16 bước 9: kiểm tra thông tin lưu trú lễ tân sửa.
- *   - primary.*    : người đứng tên nhận phòng (bắt buộc giấy tờ - QĐ03).
- *   - companions.* : người đi cùng (giấy tờ không bắt buộc, vd trẻ em; nếu nhập thì phải đúng định dạng).
- * Số giấy tờ đang lưu chỉ hiện dạng che (QĐ06), nên ô số giấy tờ để TRỐNG = giữ nguyên số cũ.
- * QĐ04: form không có ô mã đặt phòng / thanh toán; dữ liệu lạ gửi kèm bị bỏ qua vì chỉ dùng validated().
- */
 class UpdateStayInfoRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // Middleware "role:host,receptionist" ở routes đã kiểm tra quyền (QĐ01).
+        return true;
     }
 
     protected function prepareForValidation(): void
@@ -34,7 +27,6 @@ class UpdateStayInfoRequest extends FormRequest
 
         $this->merge([
             'primary' => $clean((array) $this->input('primary', [])),
-            // Bỏ những dòng người đi cùng để trống hoàn toàn (bấm "Thêm" rồi không nhập gì).
             'companions' => collect((array) $this->input('companions', []))
                 ->map(fn ($person) => $clean((array) $person))
                 ->filter(fn ($person) => filled($person['full_name']) || filled($person['date_of_birth'] ?? null) || filled($person['document_number']))
@@ -58,7 +50,6 @@ class UpdateStayInfoRequest extends FormRequest
             'primary.phone' => ['nullable', 'regex:/^(\+?84|0)\d{9,10}$/'],
             'primary.email' => ['nullable', 'email', 'max:255'],
 
-            // Tổng số người ở không vượt sức chứa của phòng.
             'companions' => ['array', 'max:'.$maxCompanions],
             'companions.*.id' => ['nullable', 'integer'],
             'companions.*.full_name' => ['required', 'string', 'max:255', 'regex:/^[\pL\s\.\'-]+$/u'],
@@ -69,7 +60,6 @@ class UpdateStayInfoRequest extends FormRequest
         ];
     }
 
-    /** Định dạng số giấy tờ theo loại, CCCD chỉ của công dân Việt Nam, đổi loại giấy tờ phải nhập lại số. */
     public function after(): array
     {
         return [
@@ -81,7 +71,6 @@ class UpdateStayInfoRequest extends FormRequest
                 $primary = $this->input('primary');
                 $current = $this->booking()->primaryStayGuest;
 
-                // Đổi loại giấy tờ mà không nhập số mới -> số cũ không còn đúng loại.
                 if (blank($primary['document_number']) && (! $current?->document_number || $current->document_type !== $primary['document_type'])) {
                     $validator->errors()->add('primary.document_number', 'Vui lòng nhập số giấy tờ tùy thân của người đứng tên (bắt buộc khi đổi loại giấy tờ).');
                 }

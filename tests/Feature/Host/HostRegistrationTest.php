@@ -8,9 +8,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
-/**
- * Host tạo thêm tài khoản host mới.
- */
 class HostRegistrationTest extends TestCase
 {
     use RefreshDatabase;
@@ -19,7 +16,6 @@ class HostRegistrationTest extends TestCase
     {
         Mail::fake();
 
-        /** @var User $host */
         $host = User::factory()->create([
             'email' => 'host-admin@example.com',
             'role' => 'host',
@@ -28,13 +24,11 @@ class HostRegistrationTest extends TestCase
 
         $this->actingAs($host);
 
-        // Không còn ô mật khẩu: nhân viên tự đặt qua link mời.
         $response = $this->post(route('host.register-host.store'), [
             'full_name' => 'Host Test',
             'email' => 'new-host@example.com',
         ]);
 
-        // Host đang thao tác vẫn đăng nhập bằng tài khoản của mình.
         $response->assertRedirect(route('host.users.index'));
         $this->assertAuthenticatedAs($host);
 

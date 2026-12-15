@@ -8,13 +8,6 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
-/**
- * Báo khách phiếu đặt phòng đã được xác nhận, kèm thông tin đặt cọc:
- *   - UC09 bước 11: đơn online vừa được lễ tân xác nhận -> khách cần đặt cọc trước hạn chót
- *     (QĐ08: xác nhận KHÔNG có nghĩa là đã thanh toán);
- *   - UC07: đơn tại quầy -> có thể khách đã đưa cọc rồi (khoản cọc "Đã thanh toán").
- * Thư luôn có link "Tra cứu đặt phòng" để khách KHÔNG có tài khoản vẫn theo dõi được đơn.
- */
 class BookingConfirmedMail extends Mailable
 {
     public function __construct(
@@ -48,7 +41,6 @@ class BookingConfirmedMail extends Mailable
                 'depositPaid' => $this->deposit->isPaid(),
                 'remainingAmount' => number_format($this->booking->remainingToPay(), 0, ',', '.').' VND',
                 'lookupUrl' => route('booking-lookup.show', ['code' => $this->booking->booking_code]),
-                // Khách đặt tại quầy chưa có tài khoản thì không có trang thanh toán online để bấm vào.
                 'paymentUrl' => $this->booking->user_id ? route('guest.payments.show', $this->deposit) : null,
                 'hotelName' => config('app.name', 'Dolphins Hotel'),
             ],

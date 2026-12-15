@@ -18,15 +18,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
-/**
- * Khách quản lý booking của chính mình: xem, đặt phòng, huỷ và gửi thông tin nhận hoàn cọc.
- */
 class BookingController extends Controller
 {
-    /**
-     * UC08 bước 1-3: danh sách phiếu đặt phòng CỦA CHÍNH KHÁCH (QĐ02: lọc theo user_id).
-     * A2: chưa có phiếu nào thì view hiện "Bạn chưa có lịch sử đặt phòng".
-     */
     public function index(Request $request)
     {
         try {
@@ -47,7 +40,6 @@ class BookingController extends Controller
         return view('guest.bookings.index', compact('bookings'));
     }
 
-    /** UC08 bước 4-7: chi tiết một phiếu. A4: phiếu của người khác -> 403. */
     public function show(Request $request, Booking $booking)
     {
         $this->ensureOwnBooking($booking);
@@ -70,10 +62,6 @@ class BookingController extends Controller
         return view('guest.bookings.show', compact('booking', 'liveVersion'));
     }
 
-    /**
-     * UC08 bước 8: trang chi tiết gọi định kỳ địa chỉ này (JSON) để biết phiếu có thay đổi chưa
-     * (khách sạn duyệt đơn, xác nhận cọc, check-in...). Có thay đổi thì trang nhắc tải lại.
-     */
     public function status(Booking $booking)
     {
         $this->ensureOwnBooking($booking);
@@ -85,7 +73,6 @@ class BookingController extends Controller
         ]);
     }
 
-    /** UC06 bước 1-2: hiển thị form đặt phòng (ngày và số khách điền sẵn nếu đến từ trang tìm phòng). */
     public function create(Request $request, Room $room)
     {
         if (! $room->isBookable()) {
@@ -102,14 +89,6 @@ class BookingController extends Controller
         ]);
     }
 
-    /**
-     * UC06 - Đặt phòng trực tuyến. Một địa chỉ, 3 nút bấm (input "action"):
-     *   - "review"  (form đặt phòng)  : bước 5-8, kiểm tra rồi hiện trang xem lại chi phí. CHƯA tạo đơn.
-     *   - "edit"    (trang xem lại)   : quay lại form, giữ nguyên thông tin đã nhập.
-     *   - "confirm" (trang xem lại)   : bước 9-11, tạo đơn "Chờ xác nhận".
-     * A6: khách không bấm "confirm" (đóng trang, bấm quay lại) thì không có đơn nào được tạo.
-     * Dữ liệu đã được StoreBookingRequest kiểm tra (A2, A3) trước khi vào hàm này.
-     */
     public function store(StoreBookingRequest $request, Room $room, BookingPlacementService $placement)
     {
         $validated = $request->validated();
@@ -124,12 +103,10 @@ class BookingController extends Controller
             return $backToForm->withInput();
         }
 
-        // Bước 6: A4 / A5 - phòng bảo trì hoặc đã có người đặt trùng ngày.
         if ($reason = $room->unavailableReason($validated['check_in_date'], $validated['check_out_date'])) {
             return $backToForm->withInput()->withErrors(['room' => $reason]);
         }
 
-        // Bước 7-8: tính chi phí và cho khách xem lại.
         if ($action !== 'confirm') {
             return view('guest.bookings.review', [
                 'room' => $room,
@@ -138,17 +115,14 @@ class BookingController extends Controller
             ]);
         }
 
-        // Bước 10: tạo phiếu đặt phòng (kiểm tra trùng lịch lần cuối + tính tiền nằm trong service).
         try {
             $booking = $placement->place($room, $validated, [
                 'user_id' => Auth::id(),
-                'status' => BookingStatus::Pending->value, // QĐ08; QĐ09: chưa tạo khoản thanh toán nào
+                'status' => BookingStatus::Pending->value,
             ]);
         } catch (RoomUnavailableException $exception) {
-            // Trong lúc khách xem lại, người khác đã đặt mất phòng (A4) hoặc phòng chuyển sang bảo trì (A5).
             return $backToForm->withInput()->withErrors(['room' => $exception->getMessage()]);
         } catch (\Throwable $exception) {
-            // A7: transaction lỗi thì CSDL tự huỷ mọi thay đổi -> không có đơn dở dang.
             Log::error('Tạo đặt phòng thất bại.', ['room_id' => $room->id, 'user_id' => Auth::id(), 'exception' => $exception]);
 
             return $backToForm->withInput()
@@ -161,7 +135,6 @@ class BookingController extends Controller
             'url' => route('host.bookings.index'),
         ]);
 
-        // Bước 11: báo thành công kèm mã đặt phòng.
         return redirect()
             ->route('guest.bookings.show', $booking)
             ->with('success', "Đặt phòng thành công! Mã đặt phòng của bạn là {$booking->booking_code}. "
@@ -172,7 +145,6 @@ class BookingController extends Controller
     {
         $this->ensureOwnBooking($booking);
 
-        // A4 / A5: đã huỷ, đang lưu trú hoặc đã hoàn tất -> báo đúng lý do.
         if ($reason = $booking->cancellationBlockReason()) {
             return redirect()->route('guest.bookings.index')->with('error', $reason);
         }
@@ -182,17 +154,10 @@ class BookingController extends Controller
         return view('guest.bookings.cancel', compact('booking'));
     }
 
-    /**
-     * UC11 - Khách huỷ đặt phòng của chính mình (QĐ02).
-     * QĐ07: chính sách huỷ quyết định phần tiền được hoàn / bị giữ (Booking::cancellationSettlement()).
-     *   - Có tiền phải hoàn -> bắt buộc nhập tài khoản nhận hoàn tiền.
-     *   - Huỷ muộn -> mất tiền cọc.
-     */
     public function cancel(Request $request, Booking $booking, BookingCancellationService $cancellations)
     {
-        $this->ensureOwnBooking($booking); // A3
+        $this->ensureOwnBooking($booking);
 
-        // A4 / A5
         if ($blockReason = $booking->cancellationBlockReason()) {
             return redirect()->route('guest.bookings.index')->with('error', $blockReason);
         }
@@ -201,7 +166,6 @@ class BookingController extends Controller
         $needsRefund = $settlement['refund'] > 0;
 
         $rules = [
-            // A6: bắt buộc có lý do.
             'reason' => ['required', 'string', 'min:10', 'max:1000', 'regex:/^[\pL\pN\s.,;:!?()\-\/]+$/u'],
         ];
 
@@ -228,7 +192,6 @@ class BookingController extends Controller
         } catch (CancellationRejectedException $exception) {
             return redirect()->route('guest.bookings.index')->with('error', $exception->getMessage());
         } catch (\Throwable $exception) {
-            // A8: transaction bị huỷ -> phiếu giữ nguyên trạng thái trước đó.
             Log::error('Khách huỷ đặt phòng thất bại.', ['booking_id' => $booking->id, 'user_id' => Auth::id(), 'exception' => $exception]);
 
             return back()->withInput()->with('error', 'Hủy đặt phòng thất bại do lỗi hệ thống. Đặt phòng vẫn giữ nguyên trạng thái, vui lòng thử lại.');
@@ -241,7 +204,6 @@ class BookingController extends Controller
                 'url' => route('host.bookings.show', $booking),
             ]);
 
-        // Bước 10: báo kết quả kèm phần tiền hoàn / bị giữ.
         return redirect()
             ->route('guest.bookings.index')
             ->with('success', 'Đã hủy đặt phòng '.$booking->booking_code.' thành công.'
@@ -254,10 +216,6 @@ class BookingController extends Controller
                     : ''));
     }
 
-    /**
-     * Phiếu do khách sạn / hệ thống huỷ (quá hạn cọc, no-show...) mà khách đã trả tiền:
-     * khách bổ sung tài khoản nhận hoàn tiền ở trang chi tiết đặt phòng.
-     */
     public function submitRefundBank(Request $request, Booking $booking)
     {
         $this->ensureOwnBooking($booking);
@@ -284,7 +242,6 @@ class BookingController extends Controller
             return back()->with('error', 'Khách sạn đã bắt đầu hoàn tiền, không thể đổi tài khoản nhận tiền. Vui lòng liên hệ khách sạn.');
         }
 
-        // Cùng quy tắc kiểm tra với lúc khách tự huỷ.
         $validated = $request->validate(self::bankRules(), self::bankMessages());
 
         $cancellation->update([
@@ -303,7 +260,6 @@ class BookingController extends Controller
         return back()->with('success', 'Đã cập nhật thông tin nhận hoàn tiền.');
     }
 
-    /** Quy tắc kiểm tra tài khoản nhận hoàn tiền (dùng chung khi huỷ và khi bổ sung sau). */
     private static function bankRules(): array
     {
         return [
@@ -334,13 +290,11 @@ class BookingController extends Controller
         ];
     }
 
-    /** QĐ02 / A4 (UC08): khách chỉ được xem / thao tác trên booking của chính mình. */
     private function ensureOwnBooking(Booking $booking): void
     {
         abort_if($booking->user_id !== Auth::id(), 403, 'Bạn không có quyền xem phiếu đặt phòng này vì nó không thuộc tài khoản của bạn.');
     }
 
-    /** A6 (UC08): lỗi khi truy vấn -> trang báo lỗi có nút "Thử lại", chi tiết lỗi chỉ ghi log. */
     private function loadFailed(Request $request, \Throwable $exception)
     {
         Log::error('Không tải được thông tin đặt phòng.', ['user_id' => Auth::id(), 'url' => $request->fullUrl(), 'exception' => $exception]);

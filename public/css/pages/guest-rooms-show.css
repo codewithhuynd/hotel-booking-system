@@ -1,5 +1,3 @@
-/* CSS riêng của trang resources/views/guest/rooms/show.blade.php (tách ra từ thẻ <style> trong view). */
-
 * {
     margin: 0;
     padding: 0;
@@ -82,10 +80,6 @@ a {
         translateY(-2px);
 }
 
-/* =========================
-   MAIN
-========================= */
-
 .main-container {
     width: 100%;
     max-width: 1400px;
@@ -115,10 +109,6 @@ a {
         0 25px 70px rgba(28, 53, 87, 0.12);
 }
 
-/* =========================
-   SLIDER
-========================= */
-
 .slider-container {
     position: relative;
 
@@ -126,8 +116,6 @@ a {
     height: 480px;
 
     overflow: hidden;
-
-    background: #FFFFFF;
 }
 
 .slide {
@@ -162,12 +150,6 @@ a {
 
     inset: 0;
 
-    background:
-        linear-gradient(to top,
-            rgba(255, 255, 255, 1),
-            rgba(255, 255, 255, 1),
-            rgba(255, 255, 255, 1));
-
     z-index: 20;
 }
 
@@ -191,14 +173,6 @@ a {
 
     border-radius: 999px;
 
-    background:
-        rgba(28, 53, 87, 0.08);
-
-    border:
-        1px solid rgba(28, 53, 87, 0.20);
-
-    color: #FFFFFF;
-
     font-size: 12px;
     font-weight: 700;
 
@@ -214,8 +188,6 @@ a {
     line-height: 1.15;
     font-weight: 700;
 
-    color: var(--ds-text);
-
     margin-bottom: 18px;
 }
 
@@ -226,24 +198,12 @@ a {
 
     border-radius: 12px;
 
-    background:
-        rgba(255, 255, 255, 1);
-
     backdrop-filter: blur(10px);
-
-    border:
-        1px solid rgba(28, 53, 87, 0.12);
-
-    color: #856830;
 
     font-size: 24px;
     font-weight: 800;
     white-space: nowrap;
 }
-
-/* =========================
-   SLIDER BUTTON
-========================= */
 
 .slider-btn {
     position: absolute;
@@ -260,12 +220,7 @@ a {
     border:
         1px solid rgba(28, 53, 87, 0.14);
 
-    background:
-        rgba(255, 255, 255, 1);
-
     backdrop-filter: blur(10px);
-
-    color: #FFFFFF;
 
     font-size: 22px;
 
@@ -291,10 +246,6 @@ a {
 .slider-btn.next {
     right: 30px;
 }
-
-/* =========================
-   CONTENT
-========================= */
 
 .content-section {
     padding: 40px;
@@ -371,12 +322,7 @@ a {
     flex-wrap: wrap;
 }
 
-/* =========================
-   MOBILE
-========================= */
-
 @media (max-width: 768px) {
-
     .main-container {
         padding-top: 96px;
     }
@@ -404,8 +350,6 @@ a {
         height: 48px;
     }
 }
-
-/* ===== Phương án C: chữ trên ảnh slider luôn sáng, nền phủ navy ===== */
 .slider-container { background: linear-gradient(135deg, var(--ds-primary), #2C4A72); }
 .slider-overlay { background: linear-gradient(0deg, rgba(20, 40, 68, 0.88) 0%, rgba(20, 40, 68, 0.35) 55%, rgba(20, 40, 68, 0.05) 100%); }
 .slider-title { color: #fff; }
@@ -413,6 +357,4 @@ a {
 .slider-price { background: rgba(255, 255, 255, 0.95); border: 0; color: var(--ds-primary); }
 .slider-btn { background: rgba(255, 255, 255, 0.92); color: var(--ds-primary); }
 .slider-price small { font-size: 15px; font-weight: 500; }
-
-/* Phòng chưa có ảnh: thu thấp phần đầu trang để thấy ngay thông tin phòng. */
 .slider-container.no-image { height: 260px; }

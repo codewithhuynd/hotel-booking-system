@@ -1,7 +1,3 @@
-{{--
-    UC14 bước 4-10: thông tin đặt phòng (khách, loại phòng, số khách, ngày nhận / trả),
-    danh sách phòng (phòng không phù hợp bị khoá kèm lý do), xác nhận phân phòng và lịch sử phân phòng (QĐ07).
---}}
 @extends('host.layouts.app')
 
 @section('title', 'Phân phòng '.$booking->booking_code)
@@ -42,7 +38,6 @@
         </div>
     @endif
 
-    {{-- Bước 4 --}}
     <div class="card">
         <h2>Thông tin đặt phòng</h2>
         <div class="summary-row"><span>Khách hàng</span><strong>{{ $booking->customerName() }} · {{ $booking->contact_phone }}</strong></div>
@@ -60,16 +55,13 @@
     </div>
 
     @if ($blockReason)
-        {{-- A3 / QĐ02 --}}
         <div class="alert alert-info">{{ $blockReason }}</div>
     @else
-        {{-- Bước 5-8 --}}
         <form method="POST" action="{{ route('host.room-assignments.store', $booking) }}" class="card" id="assign-form">
             @csrf
             <h2>Chọn phòng</h2>
 
             @unless ($hasSuitable)
-                {{-- A4 --}}
                 <div class="alert alert-warning">Hiện không có phòng nào đáp ứng yêu cầu của đặt phòng này (loại {{ mb_strtolower($booking->roomTypeLabel()) }}, {{ $booking->guest_count }} khách, {{ $booking->check_in_date->format('d/m') }} - {{ $booking->check_out_date->format('d/m') }}).</div>
             @endunless
 
@@ -93,7 +85,6 @@
                                     @if ($isCurrent)
                                         <span class="muted">Phòng đang được phân</span>
                                     @elseif ($problem)
-                                        {{-- A5 / A6 / A7 --}}
                                         <span style="color:#7A5A12;">{{ $problem }}</span>
                                     @elseif ($room->id === $booking->room_id)
                                         <span class="badge badge-blue">Phòng khách chọn khi đặt</span>
@@ -113,7 +104,6 @@
             </div>
 
             <div class="actions">
-                {{-- Bước 8; A8: bấm "Hủy" trên hộp xác nhận hoặc nút Hủy -> phân phòng hiện tại giữ nguyên --}}
                 <button type="submit" class="btn btn-primary" onclick="return confirmAssign()" @disabled(! $hasSuitable)>Xác nhận phân phòng</button>
                 <a href="{{ route('host.room-assignments.index') }}" class="btn btn-light">Hủy</a>
             </div>
@@ -131,7 +121,6 @@
         </script>
     @endif
 
-    {{-- QĐ07 --}}
     <div class="card">
         <h2>Lịch sử phân phòng</h2>
         @if ($booking->roomAssignments->isEmpty())

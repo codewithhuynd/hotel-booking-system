@@ -8,20 +8,13 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Validator;
 
-/**
- * Kiểm tra dữ liệu khi khách gửi form đặt phòng.
- *
- * Form Request giúp controller gọn hơn: Laravel tự chạy rules() trước khi vào
- * controller, nếu sai sẽ tự quay lại form kèm thông báo lỗi trong messages().
- */
 class StoreBookingRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // Quyền đã được middleware "role:guest" + "verified" kiểm tra ở routes (QĐ01).
+        return true;
     }
 
-    /** Chuẩn hoá trước khi kiểm tra: số điện thoại bỏ dấu cách / chấm / gạch, email chữ thường. */
     protected function prepareForValidation(): void
     {
         $this->merge([
@@ -32,7 +25,6 @@ class StoreBookingRequest extends FormRequest
 
     public function rules(): array
     {
-        // Phòng lấy từ route /rooms/{room}/book, dùng để giới hạn số khách tối đa.
         $capacity = $this->route('room')->capacity;
 
         return [
@@ -46,11 +38,6 @@ class StoreBookingRequest extends FormRequest
         ];
     }
 
-    /**
-     * Chống một tài khoản "giữ phòng ảo" (mỗi yêu cầu chờ xác nhận khoá phòng tới 48 giờ):
-     *   - tối đa N yêu cầu "Chờ xác nhận" cùng lúc;
-     *   - tối đa M đêm cho một lần đặt online.
-     */
     public function after(): array
     {
         return [

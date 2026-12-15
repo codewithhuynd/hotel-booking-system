@@ -11,9 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
-/**
- * Chủ khách sạn quản lý tài khoản: khách hàng, lễ tân và chủ khách sạn khác.
- */
 class UserController extends Controller
 {
     public function index(Request $request)
@@ -82,10 +79,6 @@ class UserController extends Controller
             ->with('success', 'Đã cập nhật thông tin người dùng.');
     }
 
-    /**
-     * Xoá chỉ dành cho tài khoản chưa có lịch sử: khách chưa từng đặt phòng, nhân viên chưa kích hoạt
-     * (huỷ lời mời). Còn lại thì dùng "Khoá" để giữ dữ liệu (xem User::deletionBlockReason()).
-     */
     public function destroy(User $user)
     {
         if (Auth::id() === $user->id) {
@@ -101,10 +94,6 @@ class UserController extends Controller
         return back()->with('success', 'Đã xoá tài khoản '.$user->email.'.');
     }
 
-    /**
-     * Khoá tài khoản: không đăng nhập được nữa, người đang đăng nhập bị đăng xuất ngay
-     * (middleware EnsureAccountIsNotLocked). Mọi dữ liệu (đơn đặt phòng, thanh toán...) vẫn giữ nguyên.
-     */
     public function lock(User $user)
     {
         if (Auth::id() === $user->id) {
@@ -129,7 +118,6 @@ class UserController extends Controller
         return back()->with('success', 'Đã mở khoá tài khoản '.$user->email.'.');
     }
 
-    /** Gửi lại mail mời cho nhân viên chưa kích hoạt (link cũ hết hạn, nhân viên lỡ xoá mail...). */
     public function resendInvitation(User $user, StaffInvitationService $invitations)
     {
         if (! $user->isPendingInvitation()) {

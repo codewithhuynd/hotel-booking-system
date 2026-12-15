@@ -9,9 +9,6 @@ use Illuminate\Database\Seeder;
 
 class ReviewSeeder extends Seeder
 {
-    /**
-     * Tạo đánh giá mẫu cho khoảng 70% booking đã ở xong.
-     */
     public function run(): void
     {
         $comments = [

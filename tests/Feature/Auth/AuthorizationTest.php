@@ -7,9 +7,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Phân quyền: khách không vào được khu vực host, không xem được booking của người khác.
- */
 class AuthorizationTest extends TestCase
 {
     use RefreshDatabase;

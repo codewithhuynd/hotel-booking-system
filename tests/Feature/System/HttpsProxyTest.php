@@ -5,9 +5,6 @@ namespace Tests\Feature\System;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Chạy sau proxy HTTPS (ví dụ khi deploy) vẫn tạo link https đúng.
- */
 class HttpsProxyTest extends TestCase
 {
     use RefreshDatabase;

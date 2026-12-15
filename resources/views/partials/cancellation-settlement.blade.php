@@ -1,8 +1,3 @@
-{{--
-    UC11 bước 4 / 6 - Tóm tắt số tiền TRƯỚC KHI người dùng bấm "Xác nhận hủy":
-    đã thanh toán bao nhiêu, được hoàn bao nhiêu, mất bao nhiêu theo chính sách (QĐ07).
-    Tham số: $booking, $settlement (kết quả Booking::cancellationSettlement()), $byHotel (bool).
---}}
 @php
     $money = fn ($value) => number_format((float) $value, 0, ',', '.').' VND';
     $freeDays = (int) config('hotel.free_cancellation_days', 3);

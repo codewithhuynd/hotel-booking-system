@@ -8,7 +8,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-/** Mail mời nhân viên mới bấm link để tự đặt mật khẩu và kích hoạt tài khoản. */
 class StaffInvitationMail extends Mailable
 {
     use Queueable, SerializesModels;

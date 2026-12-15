@@ -7,11 +7,8 @@
 @endpush
 
 @section('content')
-<!-- CONTENT -->
 
 <div class="max-w-5xl mx-auto py-10 px-4">
-
-    <!-- HEADER -->
 
     <div class="glass-box p-8 mb-8">
 
@@ -61,8 +58,6 @@
         </div>
 
     </div>
-
-    <!-- EMPTY -->
 
     @if($notifications->isEmpty())
 

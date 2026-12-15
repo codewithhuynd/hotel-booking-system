@@ -10,7 +10,6 @@
     $nights = ($checkIn && $checkOut) ? $checkIn->diffInDays($checkOut) : null;
     $bookedAt = $booking->booked_at ? \Carbon\Carbon::parse($booking->booked_at) : null;
 
-    // QĐ05 (UC08): nhãn trạng thái lấy chung từ enum để mọi trang hiển thị giống nhau.
     $statusLabels = \App\Enums\BookingStatus::options();
     $paymentStatusLabels = \App\Enums\PaymentStatus::options();
 
@@ -29,7 +28,6 @@
         'maintenance' => 'Bảo trì',
     ];
 
-    // UC11: số tiền cần hoàn đã được chốt lúc huỷ (QĐ07) và lưu vào booking_cancellations.
     $hasRefundableDeposit = (float) ($booking->cancellation?->refund_amount ?? 0) > 0;
 
     $hasRefundBankInfo =
@@ -40,7 +38,6 @@
 @endphp
 
 <style>
-    /* Tổng thể & Typography */
     .booking-detail {
         font-family: inherit;
         max-width: 1000px;
@@ -70,7 +67,6 @@
         color: #1C3557;
     }
 
-    /* Khối thông báo (Alerts) */
     .booking-detail .alert-success,
     .booking-detail .alert-error,
     .booking-detail .alert-warning {
@@ -97,7 +93,6 @@
         border-left-color: #D4BC8A;
     }
 
-    /* Cấu trúc các Thẻ (Cards) */
     .booking-detail .card {
         background: white;
         padding: 1.5rem;
@@ -116,7 +111,6 @@
         color: #2C3139;
     }
 
-    /* Hệ thống lưới thông tin (Grid) */
     .booking-detail .grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -142,7 +136,6 @@
         font-style: normal;
     }
 
-    /* Nhãn trạng thái (Badges) */
     .booking-detail .status-badge {
         display: inline-flex;
         align-items: center;
@@ -161,7 +154,6 @@
     .booking-detail .status-badge.completed { background: #E3F1E7; color: #1F6B3A; }
     .booking-detail .status-badge.cancelled { background: #FBE7E5; color: #A3302A; }
 
-    /* Nội dung phụ & Hộp ghi chú */
     .booking-detail .note-box {
         background: #FBFAF6;
         padding: 1rem;
@@ -180,7 +172,6 @@
         text-decoration: underline;
     }
 
-    /* Khu vực Thao tác (Form & Buttons) */
     .booking-detail .actions {
         display: flex;
         flex-direction: column;
@@ -219,7 +210,6 @@
     .booking-detail .btn-refund { background: #1C3557; margin-top: 1rem; }
     .booking-detail .btn-refund:hover { background: #142844; }
 
-    /* Inputs tinh chỉnh */
     .booking-detail input[type="text"],
     .booking-detail input[type="file"],
     .booking-detail textarea {
@@ -269,7 +259,6 @@
     @if(session('error') || $errors->any())
         <div class="alert-error">
             {{ session('error') }}
-            {{-- UC09 A2/A3/A4: các điểm cần kiểm tra khi không xác nhận được --}}
             @if($errors->has('confirm') || $errors->has('reason'))
                 <ul style="margin:6px 0 0; padding-left:18px;">
                     @foreach(array_merge($errors->get('confirm'), $errors->get('reason')) as $message)
@@ -280,7 +269,6 @@
         </div>
     @endif
 
-    {{-- UC09 bước 5: lễ tân thấy ngay phiếu có xác nhận được không --}}
     @if($booking->status === 'pending')
         <div class="card" style="border-left:4px solid {{ $confirmationProblems ? '#A3302A' : '#1F6B3A' }};">
             <h2>Kiểm tra trước khi xác nhận</h2>
@@ -333,7 +321,6 @@
                     @endif
                 </div>
             </div>
-            {{-- QĐ07 (UC09): thời điểm và nhân viên xác nhận --}}
             <div class="field">
                 <label>Xác nhận lúc</label>
                 <div class="value">{{ $booking->confirmed_at?->format('d/m/Y H:i') ?? '—' }}</div>
@@ -348,12 +335,10 @@
                     <div class="value" style="color:#A3302A;font-weight:600;">{{ $booking->depositPayment->deposit_deadline->format('d/m/Y H:i') }}</div>
                 </div>
             @endif
-            {{-- QĐ08 (UC07): kênh đặt và nhân viên tiếp nhận, phục vụ tra cứu / đối soát --}}
             <div class="field">
                 <label>Kênh đặt</label>
                 <div class="value">{{ $booking->isWalkIn() ? 'Tại quầy / điện thoại' : 'Website' }}</div>
             </div>
-            {{-- UC15 --}}
             @if($booking->checked_in_at)
                 <div class="field">
                     <label>Check-in</label>
@@ -363,13 +348,11 @@
                         @foreach($booking->stayGuests as $stayGuest)
                             <div style="color:#5A626E;font-weight:400;">{{ $stayGuest->full_name }} · {{ $stayGuest->documentTypeLabel() }} {{ $stayGuest->maskedDocumentNumber() }}</div>
                         @endforeach
-                        {{-- UC16 --}}
                         <a href="{{ route('host.stays.show', $booking) }}" style="color:#1C3557;font-weight:400;">Xem / cập nhật thông tin lưu trú</a>
                     </div>
                 </div>
             @endif
 
-            {{-- UC14 --}}
             <div class="field">
                 <label>Phân phòng</label>
                 <div class="value">
@@ -534,7 +517,6 @@
                     @endif
                 </div>
             </div>
-            {{-- UC10 - QĐ08: số đã trả / còn lại tính từ sổ thu tiền --}}
             <div class="field">
                 <label>Đã thanh toán</label>
                 <div class="value" style="color:#1F6B3A; font-weight:600;">{{ number_format($booking->paidAmount(), 0, ',', '.') }} VND</div>
@@ -549,7 +531,6 @@
         </div>
     </div>
 
-    {{-- Dịch vụ phát sinh trong lúc lưu trú + hoá đơn --}}
     @if(in_array($booking->status, ['checked_in', 'checked_out', 'completed'], true))
         <div class="card" id="charges">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
@@ -801,7 +782,6 @@
         </div>
     @endif
 
-    {{-- UC12: hoàn tiền xử lý ở trang riêng (lễ tân và chủ khách sạn). --}}
     @if($booking->status === 'cancelled' && $booking->cancellation && ((float) $booking->cancellation->refund_amount > 0 || (float) $booking->cancellation->forfeited_amount > 0))
         <div class="card">
             <h2>Hoàn tiền</h2>
@@ -832,7 +812,6 @@
             @endif
 
             @if(in_array($booking->status, ['confirmed', 'awaiting_deposit'], true))
-                {{-- UC15: check-in làm trên trang riêng (kiểm tra giấy tờ, hồ sơ khách lưu trú) --}}
                 <a href="{{ route('host.check-in.show', $booking) }}" class="btn-checkin" style="display:inline-block;text-decoration:none;">Check-in</a>
             @endif
 
@@ -840,7 +819,6 @@
                 @php $checkoutDebt = $booking->remainingToPay(); @endphp
 
                 @if($checkoutDebt > 0)
-                    {{-- Còn nợ: khoá check-out, thu tiền trước (UC10) --}}
                     <div class="alert-warning" style="width:100%;margin-bottom:0;">
                         Khách còn phải trả <strong>{{ number_format($checkoutDebt, 0, ',', '.') }} VND</strong>. Vui lòng thu tiền trước khi trả phòng.
                         <a href="{{ route('host.payments.record', $booking) }}" class="btn-checkin" style="display:inline-block;margin-left:8px;padding:6px 12px;text-decoration:none;">Thu tiền</a>
@@ -888,7 +866,6 @@
                         class="btn-cancel"
                         onclick="return confirm('{{ $booking->status === 'pending' ? 'Từ chối yêu cầu đặt phòng này?' : 'Xác nhận hủy booking này?' }}')"
                     >
-                        {{-- UC09-A5: với phiếu chờ xác nhận, huỷ = từ chối yêu cầu --}}
                         {{ $booking->status === 'pending' ? 'Từ chối yêu cầu' : 'Hủy booking' }}
                     </button>
                 </form>

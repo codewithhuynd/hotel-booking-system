@@ -9,13 +9,10 @@
 @endpush
 
 @section('content')
-<!-- MAIN -->
 
 <main class="main-container">
 
     <div class="luxury-card">
-
-        <!-- SLIDER -->
 
         <div class="slider-container {{ $room->images->isEmpty() ? 'no-image' : '' }}">
 
@@ -29,8 +26,6 @@
             @endforeach
 
             <div class="slider-overlay"></div>
-
-            <!-- TEXT -->
 
             <div class="slider-content">
 
@@ -48,8 +43,6 @@
                 </div>
 
             </div>
-
-            <!-- BUTTON -->
 
             @if($room->images->count() > 1)
 
@@ -70,8 +63,6 @@
             @endif
 
         </div>
-
-        <!-- CONTENT -->
 
         <div class="content-section">
 
@@ -130,8 +121,6 @@
                 </div>
             @endunless
 
-            <!-- ACTION -->
-
             <div class="action-bar">
 
                 @auth
@@ -165,8 +154,6 @@
         </div>
 
     </div>
-
-    <!-- REVIEWS -->
 
     @php
         $reviewTotal = (int) ($reviewStats->total ?? 0);

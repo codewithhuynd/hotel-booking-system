@@ -11,10 +11,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
-/**
- * Kiểm thử UC07 - Tiếp nhận đặt phòng trực tiếp (lễ tân nhập đơn tại quầy / qua điện thoại).
- * Tên test ghi rõ mục được kiểm tra: luồng chính, A1-A7, QĐ01-QĐ08.
- */
 class WalkInBookingUseCaseTest extends TestCase
 {
     use RefreshDatabase;
@@ -64,8 +60,6 @@ class WalkInBookingUseCaseTest extends TestCase
         ], $params));
     }
 
-    // ================= QĐ01: quyền =================
-
     public function test_qd01_only_receptionist_and_host_can_take_direct_bookings(): void
     {
         $this->get(route('host.bookings.create'))->assertRedirect(route('login'));
@@ -81,8 +75,6 @@ class WalkInBookingUseCaseTest extends TestCase
         $this->assertSame(0, Booking::count());
     }
 
-    // ================= Luồng chính =================
-
     public function test_steps_1_to_5_search_lists_only_available_rooms_with_enough_capacity(): void
     {
         $booked = Room::factory()->create(['room_name' => 'Phòng Đã Đặt', 'capacity' => 4]);
@@ -97,8 +89,8 @@ class WalkInBookingUseCaseTest extends TestCase
         $this->actingAs($this->receptionist)->get($this->searchUrl())
             ->assertOk()
             ->assertSee('Phòng Biển')
-            ->assertSee('1,000,000 VND')           // 500k x 2 đêm
-            ->assertSee('Cọc 30%: 300,000 VND')    // QĐ06
+            ->assertSee('1,000,000 VND')
+            ->assertSee('Cọc 30%: 300,000 VND')
             ->assertDontSee('Phòng Đã Đặt')
             ->assertDontSee('Phòng Bảo Trì')
             ->assertDontSee('Phòng Đơn Nhỏ')
@@ -112,12 +104,12 @@ class WalkInBookingUseCaseTest extends TestCase
             ->assertViewIs('host.bookings.walk-in-review')
             ->assertSee('Phòng Biển (P101)')
             ->assertSee('Trần Thị B')
-            ->assertSee('0912345678')              // SĐT đã chuẩn hoá
+            ->assertSee('0912345678')
             ->assertSee('500,000 VND x 2 đêm')
             ->assertSee('Tiền đặt cọc (30%)')
             ->assertSee('300,000 VND')
             ->assertSee('700,000 VND')
-            ->assertSee('Khách chưa có tài khoản') // A5
+            ->assertSee('Khách chưa có tài khoản')
             ->assertSee('Chờ đặt cọc')
             ->assertSee('value="confirm"', false);
 
@@ -133,18 +125,18 @@ class WalkInBookingUseCaseTest extends TestCase
         $response->assertRedirect(route('host.bookings.show', $booking))
             ->assertSessionHas('success', fn ($message) => str_contains($message, $booking->booking_code));
 
-        $this->assertMatchesRegularExpression('/^BK-[A-Z0-9]{8}$/', $booking->booking_code); // QĐ07
-        $this->assertNull($booking->user_id);                                               // A5
+        $this->assertMatchesRegularExpression('/^BK-[A-Z0-9]{8}$/', $booking->booking_code);
+        $this->assertNull($booking->user_id);
         $this->assertTrue($booking->isWalkIn());
-        $this->assertSame($this->receptionist->id, $booking->created_by_user_id);           // QĐ08
-        $this->assertSame($this->receptionist->id, $booking->confirmed_by_user_id);         // UC09-QĐ07
+        $this->assertSame($this->receptionist->id, $booking->created_by_user_id);
+        $this->assertSame($this->receptionist->id, $booking->confirmed_by_user_id);
         $this->assertNotNull($booking->confirmed_at);
         $this->assertSame('awaiting_deposit', $booking->status);
         $this->assertSame('Trần Thị B', $booking->contact_name);
         $this->assertSame('0912345678', $booking->contact_phone);
         $this->assertNull($booking->contact_email);
         $this->assertSame(1000000.0, (float) $booking->total_price);
-        $this->assertSame(300000.0, (float) $booking->deposit_amount);                      // QĐ06
+        $this->assertSame(300000.0, (float) $booking->deposit_amount);
 
         $deposit = Payment::sole();
         $this->assertSame('deposit', $deposit->type);
@@ -152,7 +144,6 @@ class WalkInBookingUseCaseTest extends TestCase
         $this->assertSame(300000.0, (float) $deposit->deposit_amount);
         $this->assertNotNull($deposit->deposit_deadline);
 
-        // Bước 11-12 + QĐ08: trang chi tiết hiện mã, kênh đặt và nhân viên tiếp nhận.
         $this->get(route('host.bookings.show', $booking))
             ->assertOk()
             ->assertSee($booking->booking_code)
@@ -160,7 +151,6 @@ class WalkInBookingUseCaseTest extends TestCase
             ->assertSee('Lễ Tân Mai')
             ->assertSee('Chưa có tài khoản');
 
-        // Danh sách đặt phòng không lỗi dù đơn không gắn tài khoản.
         $this->get(route('host.bookings.index'))->assertOk()->assertSee('Trần Thị B')->assertSee('Tại quầy');
     }
 
@@ -201,7 +191,6 @@ class WalkInBookingUseCaseTest extends TestCase
         $this->assertSame($customer->id, $booking->user_id);
         $this->assertSame(1, $customer->notifications()->count());
 
-        // Khách đăng nhập thấy đơn trong "Đặt phòng của tôi".
         $this->actingAs($customer)->get(route('guest.bookings.index'))->assertSee($booking->booking_code);
     }
 
@@ -219,8 +208,6 @@ class WalkInBookingUseCaseTest extends TestCase
 
         $this->assertCount(2, Booking::pluck('booking_code')->unique());
     }
-
-    // ================= Luồng thay thế =================
 
     public function test_a1_missing_required_fields_are_all_reported(): void
     {
@@ -251,7 +238,6 @@ class WalkInBookingUseCaseTest extends TestCase
         $this->submit('confirm', ['check_out_date' => now()->addDays(3)->toDateString()])
             ->assertSessionHasErrors(['check_out_date' => $message]);
 
-        // Ngay ở bước tìm phòng cũng báo lỗi.
         $this->actingAs($this->receptionist)
             ->get($this->searchUrl(['check_out' => now()->addDays(2)->toDateString()]))
             ->assertRedirect(route('host.bookings.create'))
@@ -337,7 +323,6 @@ class WalkInBookingUseCaseTest extends TestCase
 
         Payment::flushEventListeners();
 
-        // Phiếu đã được tạo trước khoản cọc nhưng transaction huỷ cả hai.
         $this->assertSame(0, Booking::withTrashed()->count());
         $this->assertSame(0, Payment::count());
     }

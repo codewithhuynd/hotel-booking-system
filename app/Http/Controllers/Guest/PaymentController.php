@@ -13,9 +13,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
-/**
- * Khách xem khoản thanh toán và gửi minh chứng (ảnh chuyển khoản) cho host duyệt.
- */
 class PaymentController extends Controller
 {
     public function show(Payment $payment)
@@ -27,7 +24,6 @@ class PaymentController extends Controller
 
         abort_if($payment->booking->user_id !== Auth::id(), 403);
 
-        // Chỉ hiện các phương thức thanh toán host đang bật.
         $paymentMethods = PaymentMethod::where('is_active', true)
             ->orderBy('type')
             ->get();
@@ -35,10 +31,6 @@ class PaymentController extends Controller
         return view('guest.payments.show', compact('payment', 'paymentMethods'));
     }
 
-    /**
-     * Khách gửi minh chứng thanh toán.
-     * Chuyển khoản / ví điện tử bắt buộc có ảnh; tiền mặt thì không cần ảnh.
-     */
     public function uploadProof(Request $request, Payment $payment)
     {
         abort_if($payment->booking->user_id !== Auth::id(), 403);
@@ -68,10 +60,8 @@ class PaymentController extends Controller
             'proof_image.max' => 'Ảnh minh chứng không được vượt quá 2MB.',
         ]);
 
-        // Xoá ảnh minh chứng cũ (nếu có) vì sẽ bị thay bằng ảnh mới hoặc bỏ trống.
         ProofFileController::delete($payment->proof_image);
 
-        // Ảnh minh chứng lưu ở disk riêng tư, chỉ chủ booking và host xem được.
         $path = $request->hasFile('proof_image')
             ? $request->file('proof_image')->store('payment_proofs', ProofFileController::DISK)
             : null;

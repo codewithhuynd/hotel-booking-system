@@ -1,7 +1,3 @@
-{{--
-    UC16 bước 6-8: biểu mẫu cập nhật thông tin lưu trú.
-    QĐ04: không có ô mã đặt phòng / thanh toán. QĐ06: số giấy tờ không hiện lại, để trống = giữ nguyên.
---}}
 @extends('host.layouts.app')
 
 @section('title', 'Cập nhật lưu trú '.$booking->booking_code)
@@ -104,7 +100,6 @@
         </div>
 
         <div class="actions">
-            {{-- Bước 8; E6: bấm "Hủy" -> không gửi form, dữ liệu cũ giữ nguyên --}}
             <button type="submit" class="btn btn-primary" onclick="return confirm('Lưu thông tin lưu trú của đặt phòng {{ $booking->booking_code }}?')">Lưu thông tin</button>
             <a href="{{ route('host.stays.show', $booking) }}" class="btn btn-light">Hủy</a>
         </div>

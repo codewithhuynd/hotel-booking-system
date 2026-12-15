@@ -11,9 +11,6 @@ use Illuminate\Support\Facades\Password;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
-/**
- * Quên mật khẩu và đặt lại mật khẩu qua email.
- */
 class ForgotPasswordTest extends TestCase
 {
     use RefreshDatabase;

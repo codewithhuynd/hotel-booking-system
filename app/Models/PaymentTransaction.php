@@ -5,12 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
-/**
- * UC10 - Một lần khách thực sự trả tiền cho booking (một dòng trong "sổ thu tiền").
- *
- * Khác với Payment (khoản PHẢI trả: cọc / phần còn lại), một booking có thể có nhiều
- * giao dịch, mỗi giao dịch một số tiền bất kỳ (khách trả một phần - A7).
- */
 class PaymentTransaction extends Model
 {
     public const METHOD_CASH = 'cash';
@@ -39,7 +33,6 @@ class PaymentTransaction extends Model
         'recorded_at' => 'datetime',
     ];
 
-    /** QĐ02: hai phương thức lễ tân được chọn khi ghi nhận. */
     public static function methodOptions(): array
     {
         return [
@@ -48,7 +41,6 @@ class PaymentTransaction extends Model
         ];
     }
 
-    /** Mã giao dịch nội bộ dạng TT-XXXXXXXX, không trùng. */
     public static function generateCode(): string
     {
         do {
@@ -68,7 +60,6 @@ class PaymentTransaction extends Model
         return $this->belongsTo(Payment::class);
     }
 
-    /** QĐ06: lễ tân ghi nhận giao dịch. */
     public function recordedBy()
     {
         return $this->belongsTo(User::class, 'recorded_by_user_id');
@@ -84,13 +75,11 @@ class PaymentTransaction extends Model
         return $this->status === self::STATUS_REFUNDED ? 'Đã hoàn tiền' : 'Thành công';
     }
 
-    /** UC12 - QĐ09: các lần hoàn tiền trích từ giao dịch thu này. */
     public function refunds()
     {
         return $this->hasMany(RefundTransaction::class);
     }
 
-    /** QĐ11: phần của giao dịch này CHƯA hoàn (không hoàn trùng / hoàn quá số đã thu). */
     public function refundableAmount(): float
     {
         return max(round((float) $this->amount - (float) $this->refunds()->sum('amount'), 2), 0);

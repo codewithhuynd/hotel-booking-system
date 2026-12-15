@@ -4,9 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * UC14 - QĐ07: một lần phân phòng (đặt phòng nào, phòng nào, lúc nào, lễ tân nào).
- */
 class RoomAssignment extends Model
 {
     protected $fillable = [

@@ -1,11 +1,3 @@
-/*
-|--------------------------------------------------------------------------
-| Nền tảng giao diện trang khách — phương án C "Coastal Modern"
-|--------------------------------------------------------------------------
-| Nạp sau tokens.css, trước CSS riêng của từng trang.
-| Dùng cho: layouts/guest, trang chủ, trang đăng nhập/đăng ký, trang lỗi.
-*/
-
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
 body {
@@ -18,7 +10,7 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, .ds-serif {
+h1, h2, h3 {
     font-family: var(--ds-font-heading);
     color: var(--ds-primary);
     font-weight: 600;
@@ -28,31 +20,6 @@ h1, h2, h3, .ds-serif {
 :focus-visible { outline: 2px solid var(--ds-primary); outline-offset: 2px; }
 
 img { max-width: 100%; }
-
-/* Nhãn nhỏ phía trên tiêu đề */
-.ds-eyebrow {
-    display: inline-flex; align-items: center; gap: 10px;
-    font-family: var(--ds-font-body);
-    font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
-    color: var(--ds-accent-text);
-}
-.ds-eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--ds-accent); }
-
-/* Nút dùng chung (trang khách) */
-.ds-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    min-height: 44px; padding: 10px 20px;
-    border-radius: 10px; border: 1px solid transparent;
-    font: inherit; font-size: 15px; font-weight: 600; line-height: 1.2;
-    text-decoration: none; cursor: pointer; white-space: nowrap;
-    transition: background var(--ds-dur) var(--ds-ease), border-color var(--ds-dur) var(--ds-ease), color var(--ds-dur) var(--ds-ease), box-shadow var(--ds-dur) var(--ds-ease);
-}
-.ds-btn-primary { background: var(--ds-primary); color: #fff; }
-.ds-btn-primary:hover { background: var(--ds-primary-hover); }
-.ds-btn-accent { background: var(--ds-accent); color: var(--ds-primary); }
-.ds-btn-accent:hover { background: #C9AE76; }
-.ds-btn-outline { background: transparent; border-color: var(--ds-border-strong); color: var(--ds-primary); }
-.ds-btn-outline:hover { background: var(--ds-surface-alt); }
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }

@@ -7,7 +7,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-/** Gửi tới EMAIL MỚI: bấm link để xác nhận đổi email của tài khoản. */
 class EmailChangeConfirmationMail extends Mailable
 {
     use Queueable, SerializesModels;

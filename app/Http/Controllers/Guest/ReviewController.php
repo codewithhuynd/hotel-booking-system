@@ -11,9 +11,6 @@ use Illuminate\Support\Facades\Auth;
 
 class ReviewController extends Controller
 {
-    /**
-     * Tạo hoặc cập nhật đánh giá cho một booking đã ở xong.
-     */
     public function store(Request $request, Booking $booking)
     {
         abort_if($booking->user_id !== Auth::id(), 403);

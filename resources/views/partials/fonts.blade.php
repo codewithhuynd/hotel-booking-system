@@ -1,4 +1,3 @@
-{{-- Font phương án C: Lora (tiêu đề) + Be Vietnam Pro (nội dung), đều có bộ dấu tiếng Việt. --}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet"

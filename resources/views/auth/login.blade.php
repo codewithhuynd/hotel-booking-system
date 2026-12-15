@@ -5,9 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng nhập | Dolphins Hotel</title>
     @include('partials.tailwind-brand')
-    
+
     <style>
-        /* Hiệu ứng focus mượt mà và chuyển động tinh tế */
         .luxury-input:focus ~ label,
         .luxury-input:not(:placeholder-shown) ~ label {
             transform: translateY(-1.25rem) scale(0.85);
@@ -18,24 +17,18 @@
 <body class="font-sans bg-white md:bg-ivory text-charcoal min-h-screen flex items-center justify-center overflow-x-hidden">
 
     <div class="w-full min-h-screen flex flex-col md:flex-row shadow-2xl overflow-hidden">
-        
-        <!-- Bên trái: Hình ảnh khách sạn sang trọng và Lời chào (Ẩn trên mobile nhỏ) -->
+
         <div class="relative hidden md:flex md:w-1/2 lg:w-3/5 bg-navy items-center justify-center overflow-hidden">
-            <!-- Hình nền luxury hotel chất lượng cao kèm lớp overlay làm tối nghệ thuật -->
-            <div class="absolute inset-0 bg-cover bg-center transition-transform duration-[10000ms] hover:scale-105" 
+            <div class="absolute inset-0 bg-cover bg-center transition-transform duration-[10000ms] hover:scale-105"
                  style="background-image: url('https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=1600');">
             </div>
-            <!-- Lớp phủ dải màu sang trọng (Gradient Overlay) -->
             <div class="absolute inset-0 bg-gradient-to-t from-navy-dark via-navy/40 to-transparent"></div>
-            
-            <!-- Nội dung thương hiệu phía trên hình nền -->
+
             <div class="relative z-10 p-12 lg:p-20 flex flex-col justify-between h-full w-full max-w-2xl">
-                <!-- Logo / Tên khách sạn phía trên -->
                 <div class="flex items-center space-x-3">
                     <span class="font-serif text-2xl tracking-[0.2em] text-gold font-semibold">DOLPHINS HOTEL</span>
                 </div>
-                
-                <!-- Câu chào thương hiệu ở giữa/dưới -->
+
                 <div class="space-y-6 mb-10">
                     <div class="w-16 h-[2px] bg-gold"></div>
                     <h2 class="font-serif text-4xl lg:text-5xl leading-tight text-white font-light">
@@ -46,28 +39,23 @@
                         Chào mừng Quý khách trở lại. Hãy đăng nhập để tiếp tục tận hưởng những dịch vụ đặc quyền cao cấp và cá nhân hóa tối đa dành riêng cho bạn.
                     </p>
                 </div>
-                
 
             </div>
         </div>
 
-        <!-- Bên phải: Form đăng nhập thanh lịch -->
         <div class="w-full md:w-1/2 lg:w-2/5 bg-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between relative">
-            
-            <!-- Logo hiển thị trên mobile -->
+
             <div class="flex md:hidden justify-center mb-8">
                 <span class="font-serif text-xl tracking-[0.25em] text-gold-text font-bold border-b border-gold pb-2">DOLPHINS HOTEL</span>
             </div>
 
             <div class="my-auto max-w-md w-full mx-auto space-y-8">
-                <!-- Tiêu đề Form -->
                 <div class="text-center md:text-left space-y-2">
                     <span class="text-xs uppercase tracking-[0.3em] text-gold-text font-medium">Chào mừng Quý khách</span>
                     <h1 class="font-serif text-3xl sm:text-4xl text-navy font-light tracking-wide">Đăng Nhập</h1>
                     <p class="text-muted text-sm">Vui lòng cung cấp thông tin tài khoản thành viên</p>
                 </div>
 
-                <!-- Thông báo chuyển từ trang khác về (xác minh email xong, đặt lại mật khẩu xong...) -->
                 @foreach (['status', 'success'] as $key)
                     @if (session($key))
                         <div class="bg-ok-soft border border-ok-line rounded-lg p-4 text-sm text-ok">
@@ -82,7 +70,6 @@
                     </div>
                 @endif
 
-                <!-- Khối hiển thị lỗi (Laravel Errors) được tối ưu cực kỳ tinh tế -->
                 @if ($errors->any())
                     <div class="bg-red-50 border border-red-200 rounded-lg p-4 text-sm text-red-700 space-y-1 backdrop-blur-sm">
                         <div class="flex items-center space-x-2 text-red-700 font-medium mb-1">
@@ -99,37 +86,32 @@
                     </div>
                 @endif
 
-                <!-- Form Đăng nhập -->
                 <form method="POST" action="/login" class="space-y-6">
                     @csrf
 
-                    <!-- Trường Email -->
                     <div class="relative group">
                         <input type="email"
                                name="email"
                                value="{{ old('email') }}"
                                autocomplete="email"
-                               placeholder=" " 
+                               placeholder=" "
                                required
                                class="luxury-input w-full bg-transparent border-b-2 border-line focus:border-gold text-navy py-3 px-1 outline-none transition-all duration-300 tracking-wide text-sm placeholder-transparent">
                         <label class="absolute left-1 top-3 text-muted text-sm tracking-wider pointer-events-none transition-all duration-300 transform origin-left uppercase">
                             Địa chỉ Email
                         </label>
-                        <!-- Thanh trang trí hiệu ứng lan tỏa khi focus -->
                         <span class="absolute bottom-0 left-0 w-0 h-[2px] bg-gold transition-all duration-300 group-focus-within:w-full"></span>
                     </div>
 
-                    <!-- Trường Password -->
                     <div class="relative group">
-                        <input type="password" 
-                               name="password" 
-                               placeholder=" " 
+                        <input type="password"
+                               name="password"
+                               placeholder=" "
                                required
                                class="luxury-input w-full bg-transparent border-b-2 border-line focus:border-gold text-navy py-3 px-1 outline-none transition-all duration-300 tracking-wide text-sm placeholder-transparent">
                         <label class="absolute left-1 top-3 text-muted text-sm tracking-wider pointer-events-none transition-all duration-300 transform origin-left uppercase">
                             Mật khẩu
                         </label>
-                        <!-- Thanh trang trí hiệu ứng lan tỏa khi focus -->
                         <span class="absolute bottom-0 left-0 w-0 h-[2px] bg-gold transition-all duration-300 group-focus-within:w-full"></span>
                     </div>
 
@@ -140,20 +122,17 @@
                         </a>
                     </div>
 
-                    <!-- Nút đăng nhập phong cách quý tộc -->
-                    <button type="submit" 
+                    <button type="submit"
                             class="w-full bg-navy text-white font-semibold text-sm py-3.5 px-6 rounded-xl hover:bg-navy-dark focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 focus:ring-offset-ivory transform active:scale-[0.98] transition-all duration-300">
                         Đăng Nhập
                     </button>
                 </form>
 
-                <!-- Đường chia thẩm mỹ -->
                 <div class="relative flex items-center justify-center my-6">
                     <div class="border-t border-line w-full"></div>
                     <span class="absolute bg-white px-4 text-xs tracking-widest text-muted uppercase">Hoặc</span>
                 </div>
 
-                <!-- Footer liên kết: Đăng ký / Trang chủ -->
                 <div class="flex justify-between items-center text-xs tracking-wider text-muted border-t border-line pt-6">
                     <a href="{{ route('home') }}" class="flex items-center space-x-1.5 hover:text-navy transition-all duration-300 group">
                         <svg class="w-3.5 h-3.5 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -170,7 +149,6 @@
                 </div>
             </div>
 
-            
         </div>
     </div>
 

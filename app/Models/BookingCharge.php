@@ -4,11 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * Một dịch vụ phát sinh trong thời gian lưu trú (minibar, giặt ủi, ăn uống, phụ thu trả phòng muộn...).
- * Thành tiền = số lượng × đơn giá, luôn tính ở server (không tin số gửi lên).
- * Cộng dồn vào bookings.extra_charges_total -> khách phải trả đủ trước khi check-out.
- */
 class BookingCharge extends Model
 {
     protected $fillable = [
@@ -27,7 +22,6 @@ class BookingCharge extends Model
         'amount' => 'decimal:2',
     ];
 
-    /** Gợi ý tên dịch vụ hay dùng (lễ tân vẫn gõ tên khác được). */
     public const SUGGESTIONS = [
         'Minibar',
         'Giặt ủi',

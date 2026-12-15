@@ -14,13 +14,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
-/**
- * UC16 - Quản lý thông tin lưu trú của khách: lễ tân xem và cập nhật thông tin khách đang ở
- * (người đứng tên và người đi cùng) sau khi đã check-in.
- */
 class StayController extends Controller
 {
-    /** Bước 1-2: danh sách khách đang lưu trú. */
     public function index(Request $request)
     {
         $filters = $request->validate(['q' => ['nullable', 'string', 'max:100']]);
@@ -48,7 +43,6 @@ class StayController extends Controller
             ->orderBy('check_out_date')
             ->get();
 
-        // E2
         $notFoundMessage = $bookings->isEmpty() && $keyword !== ''
             ? 'Không tìm thấy thông tin lưu trú phù hợp với "'.$keyword.'".'
             : null;
@@ -56,7 +50,6 @@ class StayController extends Controller
         return view('host.stays.index', compact('bookings', 'notFoundMessage'));
     }
 
-    /** Bước 3-4: thông tin đặt phòng, khách, phòng đang ở, thời gian lưu trú và lịch sử cập nhật. */
     public function show(Booking $booking)
     {
         if ($redirect = $this->notStayingYet($booking)) {
@@ -71,14 +64,12 @@ class StayController extends Controller
         ]);
     }
 
-    /** Bước 5-6: biểu mẫu chỉnh sửa. */
     public function edit(Booking $booking)
     {
         if ($redirect = $this->notStayingYet($booking)) {
             return $redirect;
         }
 
-        // QĐ02: đã trả phòng thì chỉ xem.
         if ($reason = $booking->stayInfoUpdateBlockReason()) {
             return redirect()->route('host.stays.show', $booking)->with('error', $reason);
         }
@@ -92,7 +83,6 @@ class StayController extends Controller
         ]);
     }
 
-    /** Bước 8-10. E6: bấm "Hủy" -> không gửi form, dữ liệu cũ giữ nguyên. */
     public function update(Request $request, Booking $booking, StayInfoService $stays)
     {
         if ($reason = $booking->stayInfoUpdateBlockReason()) {
@@ -106,7 +96,6 @@ class StayController extends Controller
         } catch (StayInfoRejectedException $exception) {
             return back()->withInput()->withErrors(['stay' => $exception->getMessage()]);
         } catch (\Throwable $exception) {
-            // E7: transaction bị huỷ -> dữ liệu hiện tại giữ nguyên.
             Log::error('Cập nhật thông tin lưu trú thất bại.', ['booking_id' => $booking->id, 'staff_id' => Auth::id(), 'exception' => $exception]);
 
             return back()->withInput()->withErrors(['stay' => 'Cập nhật thông tin lưu trú thất bại do lỗi hệ thống. Dữ liệu hiện tại chưa thay đổi, vui lòng thử lại.']);
@@ -117,7 +106,6 @@ class StayController extends Controller
             : 'Không có thông tin nào thay đổi.');
     }
 
-    /** E2 / E3: chưa check-in thì chưa có hồ sơ lưu trú. */
     private function notStayingYet(Booking $booking)
     {
         if (! $booking->checked_in_at && ! StayGuest::where('booking_id', $booking->id)->exists()) {

@@ -9,15 +9,12 @@
 
     @include('partials.tailwind-brand')
 
-
-
 </head>
 
 <body class="bg-ivory font-sans text-slate-700 min-h-screen">
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        <!-- TOPBAR -->
         <div class="flex items-center justify-between border-b pb-4 mb-8">
 
             <a href="{{ route('guest.bookings.index') }}"
@@ -37,20 +34,16 @@
                 Quay lại Đơn đặt phòng của tôi
             </a>
 
-       
         </div>
 
         @php
         $defaultMethod = $paymentMethods->first();
         @endphp
 
-        <!-- GRID -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
-            <!-- LEFT -->
             <div class="lg:col-span-7 space-y-6">
 
-                <!-- PAYMENT INFO -->
                 <div class="bg-white rounded-2xl border shadow-sm overflow-hidden">
 
                     <div class="h-1.5 bg-navy"></div>
@@ -85,7 +78,6 @@
                             Vui lòng chuyển khoản đúng số tiền bên dưới.
                         </p>
 
-                        <!-- MONEY -->
                         <div class="bg-ivory rounded-xl border p-5">
 
                             <div class="text-xs uppercase tracking-widest text-muted mb-2">
@@ -97,7 +89,6 @@
                             </div>
                         </div>
 
-                        <!-- TRANSACTION -->
                         <div class="grid grid-cols-2 gap-4 mt-6 border-t pt-5 text-sm">
 
                             <div>
@@ -125,7 +116,6 @@
                     </div>
                 </div>
 
-                <!-- BANK INFO -->
                 <div class="bg-white rounded-2xl border shadow-sm p-6 sm:p-8">
 
                     <h2 class="font-serif text-xl text-charcoal mb-6">
@@ -134,7 +124,6 @@
 
                     <div class="space-y-4">
 
-                        <!-- METHOD -->
                         <div class="flex justify-between border-b border-dashed pb-3">
 
                             <span class="text-muted">
@@ -146,7 +135,6 @@
                             </span>
                         </div>
 
-                        <!-- ACCOUNT NUMBER -->
                         <div class="flex justify-between border-b border-dashed pb-3">
 
                             <span class="text-muted">
@@ -161,7 +149,6 @@
                             </span>
                         </div>
 
-                        <!-- ACCOUNT NAME -->
                         <div class="flex justify-between border-b border-dashed pb-3">
 
                             <span class="text-muted">
@@ -175,8 +162,6 @@
 
                             </span>
                         </div>
-
-                        <!-- QR -->
 
                         <div id="qr-container"
                             class="{{ $defaultMethod?->type === 'vnpay' && $defaultMethod?->qr_image ? '' : 'hidden' }} pt-4">
@@ -192,7 +177,6 @@
                                 class="w-72 rounded-xl border">
                         </div>
 
-                        <!-- TRANSFER CONTENT -->
                         <div class="bg-navy-soft border rounded-xl p-4 flex justify-between items-center">
 
                             <span class="text-sm text-muted">
@@ -207,7 +191,6 @@
                 </div>
             </div>
 
-            <!-- RIGHT -->
             <div class="lg:col-span-5">
 
                 <div class="bg-white rounded-2xl border shadow-sm p-6 sm:p-8 sticky top-8">
@@ -241,7 +224,6 @@
 
                     @endif
 
-                    <!-- FORM -->
                     <form
                         method="POST"
                         enctype="multipart/form-data"
@@ -250,7 +232,6 @@
 
                         @csrf
 
-                        <!-- FILE -->
                         <div id="proof-image-section">
 
                             <label class="block text-sm font-semibold mb-2" id="proof-image-label">
@@ -268,7 +249,6 @@
                                 class="w-full border rounded-xl p-3 bg-ivory">
                         </div>
 
-                        <!-- PAYMENT METHOD -->
                         <div>
 
                             <label class="block text-sm font-semibold mb-2">
@@ -292,7 +272,6 @@
                             </select>
                         </div>
 
-                        <!-- BUTTON -->
                         <button
                             type="submit"
                             class="w-full bg-navy hover:bg-navy-dark text-white font-bold py-4 rounded-xl transition">
@@ -306,7 +285,6 @@
 
     </div>
 
-    <!-- SCRIPT -->
     <script>
         const paymentMethods = @json($paymentMethods);
 

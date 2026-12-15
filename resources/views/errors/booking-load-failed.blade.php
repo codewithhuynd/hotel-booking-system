@@ -1,4 +1,3 @@
-{{-- UC08-A6: lỗi khi truy vấn thông tin đặt phòng. Cho phép thử lại; chi tiết lỗi chỉ ghi trong storage/logs. --}}
 @extends('errors.layout')
 
 @section('code', '503')

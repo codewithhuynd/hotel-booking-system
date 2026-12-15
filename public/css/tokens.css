@@ -1,53 +1,31 @@
-/*
-|--------------------------------------------------------------------------
-| Design tokens — Phương án C "Coastal Modern" (Bright Luxury)
-|--------------------------------------------------------------------------
-| Một nguồn màu/font/bo góc/đổ bóng dùng chung cho trang khách và trang quản trị.
-| Quy tắc: navy = hành động, sage = nền nhấn, vàng cát = điểm nhấn trang trí.
-| Lưu ý tương phản: --ds-accent (vàng cát) KHÔNG dùng cho chữ trên nền sáng
-| (chỉ ~2:1). Chữ màu vàng dùng --ds-accent-text (4.9:1 trên nền ngà).
-*/
 :root {
-    /* Nền & bề mặt */
-    --ds-bg: #F9F7F2;            /* trắng ngà */
+    --ds-bg: #F9F7F2;
     --ds-surface: #FFFFFF;
-    --ds-surface-alt: #EEF1EC;   /* be ánh sage */
+    --ds-surface-alt: #EEF1EC;
     --ds-border: #E3E2DC;
     --ds-border-strong: #CFCDC4;
-
-    /* Nhận diện */
-    --ds-primary: #1C3557;       /* navy */
+    --ds-primary: #1C3557;
     --ds-primary-hover: #142844;
     --ds-primary-soft: #E4EAF2;
-    --ds-secondary: #8FA89A;     /* sage */
+    --ds-secondary: #8FA89A;
     --ds-secondary-soft: #E6EDE8;
-    --ds-accent: #D4BC8A;        /* vàng cát — trang trí, nền nút */
+    --ds-accent: #D4BC8A;
     --ds-accent-soft: #F5EEDF;
-    --ds-accent-text: #856830;   /* vàng đậm — được phép làm chữ */
-
-    /* Chữ */
-    --ds-text: #23272E;          /* xám than */
+    --ds-accent-text: #856830;
+    --ds-text: #23272E;
     --ds-muted: #5A626E;
     --ds-on-primary: #FFFFFF;
-
-    /* Trạng thái */
     --ds-ok-bg: #E3F1E7;   --ds-ok: #1F6B3A;
     --ds-wait-bg: #FBF0D9; --ds-wait: #7A5A12;
     --ds-info-bg: #E4EAF2; --ds-info: #1C3557;
     --ds-danger-bg: #FBE7E5; --ds-danger: #A3302A;
     --ds-neutral-bg: #F0EFEA; --ds-neutral: #4B525C;
-
-    /* Sidebar quản trị */
     --ds-sidebar-bg: #1C3557;
     --ds-sidebar-text: #C9D3E0;
     --ds-sidebar-muted: #A9B6C9;
     --ds-sidebar-hover: rgba(255, 255, 255, 0.07);
-
-    /* Font */
     --ds-font-heading: 'Lora', 'Times New Roman', serif;
     --ds-font-body: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-
-    /* Hình khối */
     --ds-radius-sm: 8px;
     --ds-radius: 12px;
     --ds-radius-lg: 16px;
@@ -56,8 +34,6 @@
     --ds-shadow: 0 2px 10px rgba(28, 53, 87, 0.07);
     --ds-shadow-lg: 0 12px 32px rgba(28, 53, 87, 0.12);
     --ds-focus: 0 0 0 3px rgba(28, 53, 87, 0.25);
-
-    /* Chuyển động */
     --ds-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     --ds-dur: 180ms;
 }

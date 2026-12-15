@@ -7,11 +7,8 @@
 @endpush
 
 @section('content')
-<!-- CONTENT -->
 
 <div class="max-w-7xl mx-auto px-4 md:px-8">
-
-    <!-- HEADER -->
 
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
 
@@ -35,15 +32,12 @@
 
     </div>
 
-    <!-- SEARCH (form dùng chung với trang chủ) -->
-
     @include('partials.search-box', [
         'boxClass' => 'luxury-card search-compact rounded-2xl p-5 md:p-6 mb-8',
         'headClass' => 'mb-4',
         'titleClass' => 'search-title',
     ])
 
-    {{-- A1, A2, A3: tiêu chí tìm kiếm không hợp lệ --}}
     @if($errors->any())
         <div class="mb-8 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
             <p class="font-semibold mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Tiêu chí tìm kiếm chưa hợp lệ</p>
@@ -55,7 +49,6 @@
         </div>
     @endif
 
-    {{-- A6: lỗi hệ thống khi tìm --}}
     @if($searchFailed)
         <div class="mb-8 rounded-2xl border border-gold bg-wait-soft px-5 py-4 text-sm text-wait">
             <i class="fa-solid fa-circle-exclamation mr-1"></i>
@@ -63,7 +56,6 @@
         </div>
     @endif
 
-    {{-- Bước 8: tóm tắt tiêu chí đang tìm --}}
     @if($checkIn && $checkOut && ! $searchFailed)
         <p class="mb-8 text-charcoal">
             <i class="fa-solid fa-calendar-check text-ok mr-1"></i>
@@ -73,8 +65,6 @@
             ({{ $nights }} đêm){{ request('guests') ? ', cho '.(int) request('guests').' khách' : '' }}.
         </p>
     @endif
-
-    <!-- ROOM LIST -->
 
     @php
     $roomImages = $rooms->mapWithKeys(function ($room) {
@@ -124,8 +114,6 @@
                             Mã: {{ $room->room_code }}
                         </span>
 
-                        {{-- Đã chọn ngày: mọi phòng trong danh sách đều trống cả khoảng ngày đó (QĐ05).
-                             Chưa chọn ngày: hiện tình trạng lúc này bằng tiếng Việt. --}}
                         <span class="text-xs font-semibold px-3 py-1.5 rounded-full border {{ $checkIn || $room->status === 'available' ? 'border-ok-line text-ok bg-ok-soft' : 'border-gold text-wait bg-wait-soft' }}">
                             {{ $checkIn ? 'Còn trống' : $room->statusLabel() }}
                         </span>
@@ -192,7 +180,6 @@
 
                 </a>
 
-                {{-- Lễ tân / chủ khách sạn chỉ tra cứu phòng, không đặt bằng tài khoản nhân viên (trang đặt phòng chỉ dành cho khách). --}}
                 @unless(auth()->user()?->isStaff())
                 <a href="{{ route('guest.bookings.create', ['room' => $room] + $searchParams) }}"
                     class="block w-full mt-2 text-center font-semibold py-3 px-6 rounded-2xl bg-navy hover:bg-navy-dark text-white">
@@ -226,8 +213,6 @@
 
     </div>
 
-    <!-- PAGINATION -->
-
     @if($rooms->hasPages())
 
     <div class="mt-16 flex justify-center">
@@ -239,8 +224,6 @@
     @endif
 
 </div>
-
-<!-- SCRIPT -->
 
 <script>
     const roomImages = @json($roomImages);

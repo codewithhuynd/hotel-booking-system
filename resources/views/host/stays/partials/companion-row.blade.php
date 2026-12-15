@@ -1,4 +1,3 @@
-{{-- UC16: một dòng người đi cùng trong form cập nhật thông tin lưu trú. --}}
 <div class="companion-row" style="border:1px solid #E3E2DC;border-radius:10px;padding:12px;margin-top:10px;">
     @if (! empty($row['id']))
         <input type="hidden" name="companions[{{ $index }}][id]" value="{{ $row['id'] }}">

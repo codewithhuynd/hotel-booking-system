@@ -10,7 +10,6 @@ class ContactMessageController extends Controller
 {
     public function store(Request $request)
     {
-        // Nhân viên khách sạn là người TRẢ LỜI liên hệ, không gửi liên hệ cho chính khách sạn.
         abort_if(Auth::user()?->isStaff(), 403);
 
         $validated = $request->validate([

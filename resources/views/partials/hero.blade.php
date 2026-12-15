@@ -1,26 +1,19 @@
-<!-- HERO -->
 <section class="hero">
 
     <div class="hero-inner">
 
         <div class="hero-grid">
 
-            <!-- LEFT -->
             <div class="hero-content">
 
-
-
-                <!-- TITLE -->
                 <h1>
                     {{ $hotelSetting->hero_title ?? 'Trải nghiệm nghỉ dưỡng đẳng cấp' }}
                 </h1>
 
-                <!-- DESCRIPTION -->
                 <p class="hero-description">
                     {{ $hotelSetting->hero_description ?? 'Tận hưởng không gian sang trọng, phòng nghỉ hiện đại và dịch vụ cao cấp với trải nghiệm nghỉ dưỡng hoàn hảo.' }}
                 </p>
 
-                <!-- LOCATION -->
                 <div class="hero-location">
 
                     <div class="location-item" id="openMapModal">
@@ -40,7 +33,6 @@
 
                 </div>
 
-                <!-- ACTIONS -->
                 <div class="hero-actions">
 
                     <a href="#rooms" class="btn btn-white">
@@ -60,9 +52,6 @@
 
                 </div>
 
-
-
-                <!-- STATS -->
                 <div class="hero-stats">
 
                     <div class="stat-chip">
@@ -70,17 +59,12 @@
                         <span>Phòng cao cấp</span>
                     </div>
 
-
                 </div>
 
             </div>
 
-            <!-- RIGHT -->
             <div class="hero-card-wrapper">
 
-                <!-- BOOKING CARD -->
-
-                <!-- HIGHLIGHTS -->
                 <div class="hero-card highlights-card">
 
                     <div class="card-header">
@@ -92,8 +76,6 @@
                                 Những giá trị giúp khách hàng tin tưởng
                             </p>
                         </div>
-
-
 
                     </div>
 
@@ -174,7 +156,6 @@
     </div>
 
 </section>
-<!-- MAP MODAL -->
 <div class="map-modal" id="mapModal">
 
     <div class="map-modal-content">
@@ -182,7 +163,6 @@
         <button class="close-map" id="closeMapModal">
             <i class="fa-solid fa-xmark"></i>
         </button>
-
 
         <div class="map-frame">
 

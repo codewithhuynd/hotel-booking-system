@@ -11,9 +11,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
-/**
- * Khách tạo booking mới.
- */
 class BookingCreateTest extends TestCase
 {
     use RefreshDatabase;

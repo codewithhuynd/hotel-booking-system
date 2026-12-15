@@ -4,10 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * UC15 - QĐ05: hồ sơ khách lưu trú (thông tin lễ tân đã đối chiếu với giấy tờ bản gốc).
- * QĐ06: số giấy tờ được mã hoá khi lưu; giao diện chỉ hiện 4 số cuối.
- */
 class StayGuest extends Model
 {
     public const DOCUMENT_CCCD = 'cccd';
@@ -34,10 +30,8 @@ class StayGuest extends Model
         'is_primary' => 'boolean',
     ];
 
-    /** Không bao giờ đưa số giấy tờ đầy đủ ra JSON / log. */
     protected $hidden = ['document_number'];
 
-    /** @return array<string, string> */
     public static function documentTypes(): array
     {
         return [
@@ -56,7 +50,6 @@ class StayGuest extends Model
         return $this->belongsTo(User::class, 'recorded_by_user_id');
     }
 
-    /** Số giấy tờ đã che: ********1234 (QĐ06). */
     public function maskedDocumentNumber(): string
     {
         return $this->document_last4 ? str_repeat('•', 8).$this->document_last4 : 'Không có giấy tờ';

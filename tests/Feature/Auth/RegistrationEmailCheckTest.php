@@ -7,10 +7,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
-/**
- * Kiểm tra email khi đăng ký: chặn email dùng một lần và tên miền không nhận thư.
- * Các test ở đây không cần Internet (tên miền .invalid bị loại ngay, không cần tra DNS thật).
- */
 class RegistrationEmailCheckTest extends TestCase
 {
     use RefreshDatabase;
@@ -43,7 +39,6 @@ class RegistrationEmailCheckTest extends TestCase
     {
         Notification::fake();
 
-        // "notyopmail.com" không phải "yopmail.com" hay tên miền con của nó.
         $this->register('abc@notyopmail.com')->assertSessionHasNoErrors();
     }
 
@@ -74,6 +69,6 @@ class RegistrationEmailCheckTest extends TestCase
         config(['hotel.check_email_dns' => true]);
 
         $this->register('abc@')->assertSessionHasErrors(['email' => 'Email không đúng định dạng.']);
-        $this->assertCount(1, session('errors')->get('email')); // "bail": không báo thêm lỗi DNS.
+        $this->assertCount(1, session('errors')->get('email'));
     }
 }

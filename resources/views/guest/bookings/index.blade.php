@@ -9,8 +9,6 @@
 @section('content')
 <div class="max-w-5xl mx-auto px-4 md:px-8 py-8">
 
-    <!-- HEADER -->
-
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
 
         <div>
@@ -33,8 +31,6 @@
 
     </div>
 
-    <!-- Alert Notifications -->
-
     @if(session('success'))
     <div class="mb-8 p-4 rounded-2xl bg-ok-soft border border-ok-line text-ok text-sm flex items-center gap-3">
         <i class="fa-solid fa-circle-check"></i>
@@ -49,15 +45,11 @@
     </div>
     @endif
 
-    <!-- BOOKINGS -->
-
     <div class="space-y-8">
 
         @forelse($bookings as $booking)
 
         <div class="luxury-card rounded-3xl p-6 md:p-8">
-
-            <!-- HEADER -->
 
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-line">
 
@@ -79,7 +71,6 @@
                         Mã: {{ $booking->booking_code }}
                     </span>
 
-                    {{-- UC08 bước 4: chọn một phiếu để xem chi tiết --}}
                     <a href="{{ route('guest.bookings.show', $booking) }}"
                         class="text-xs font-bold px-3.5 py-1.5 rounded-xl border border-ok-line text-ok hover:bg-ok-soft">
                         <i class="fa-solid fa-eye mr-1"></i> Xem chi tiết
@@ -105,8 +96,6 @@
                 </div>
 
             </div>
-
-            <!-- INFO -->
 
             <div class="grid grid-cols-2 md:grid-cols-4 gap-6 py-6 border-b border-line text-sm">
 
@@ -152,8 +141,6 @@
 
             </div>
 
-            <!-- STATUS MESSAGE -->
-
             <div class="py-4 text-xs md:text-sm text-charcoal flex items-center gap-2 font-medium">
 
                 <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
@@ -181,8 +168,6 @@
                 @endif
 
             </div>
-
-            <!-- DEPOSIT PAYMENT BLOCK -->
 
             @if($booking->depositPayment)
 
@@ -269,8 +254,6 @@
 
             @endif
 
-            <!-- FINAL PAYMENT BLOCK -->
-
             @if($booking->finalPayment)
 
             <div class="mt-4 p-5 rounded-2xl bg-white border border-line">
@@ -338,8 +321,6 @@
 
             @endif
 
-            <!-- REVIEW BUTTON -->
-
             @if($booking->canBeReviewed() && $booking->room)
 
             <div class="mt-6 pt-5 border-t border-line text-right">
@@ -356,8 +337,6 @@
             </div>
 
             @endif
-
-            <!-- CANCEL BUTTON -->
 
             @if(!in_array($booking->status, ['checked_in', 'checked_out', 'completed', 'cancelled'], true))
 
@@ -388,7 +367,6 @@ bg-gradient-to-br from-slate-100 to-white
 shadow-[0_25px_80px_rgba(0,0,0,0.45)]
 animate-modal custom-scroll">
 
-                            <!-- HEADER -->
                             <div
                                 class="flex items-center justify-between
             px-7 py-5
@@ -422,7 +400,6 @@ animate-modal custom-scroll">
 
                             </div>
 
-                            <!-- BODY -->
                             <div class="px-7 py-6 text-sm text-slate-700 bg-white">
 
                                 <p class="mb-5 leading-7">
@@ -468,7 +445,6 @@ animate-modal custom-scroll">
                                     </div>
 
                                     @php
-                                    // UC11 bước 4: số tiền hoàn / mất tính theo chính sách (QĐ07).
                                     $settlement = $booking->cancellationSettlement(false);
                                     $needsRefund = $settlement['refund'] > 0;
                                     @endphp
@@ -565,7 +541,6 @@ animate-modal custom-scroll">
 
                                     @endif
 
-                                    <!-- ACTION -->
                                     <div class="flex justify-end gap-3 pt-2">
 
                                         <button
@@ -622,7 +597,6 @@ animate-modal custom-scroll">
 
             </div>
 
-            {{-- A2 (UC08): khách chưa có phiếu đặt phòng nào --}}
             <h3 class="font-serif-luxury text-2xl text-navy font-bold mb-2">
                 Bạn chưa có lịch sử đặt phòng
             </h3>

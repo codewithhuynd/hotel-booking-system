@@ -6,7 +6,6 @@
 
 <div style="max-width:1280px;margin:0 auto;font-family: inherit;color:#23272E;">
 
-    <!-- HEADER -->
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
 
         <div>
@@ -27,7 +26,6 @@
 
     </div>
 
-    <!-- SUCCESS -->
     @if(session('success'))
         <div style="padding:14px 16px;background:#EEF6F0;border-left:4px solid #1F6B3A;border-radius:8px;margin-bottom:18px;color:#1F6B3A;font-weight:600;">
             {{ session('success') }}
@@ -40,7 +38,6 @@
         </div>
     @endif
 
-    <!-- ERRORS -->
     @if($errors->any())
         <div style="padding:14px 16px;background:#FBF0EE;border-left:4px solid #A3302A;border-radius:8px;margin-bottom:18px;color:#8A2722;font-weight:600;">
             {{ $errors->first() }}
@@ -55,7 +52,6 @@
         ],
     ])
 
-    <!-- TABLE -->
     <div style="background:#fff;border:1px solid #E3E2DC;border-radius:12px;overflow-x:auto;">
 
         <table style="width:100%;border-collapse:collapse;min-width:900px;">
@@ -91,7 +87,6 @@
                         $roleColor = '#7A5A12';
                     }
 
-                    // Trạng thái tài khoản: đã khoá > chờ nhân viên kích hoạt > đang hoạt động.
                     [$statusText, $statusBg, $statusColor] = match (true) {
                         $user->isLocked() => ['Đã khoá', '#FBE7E5', '#8A2722'],
                         $user->isPendingInvitation() => ['Chờ kích hoạt', '#E4EAF2', '#142844'],
@@ -145,7 +140,6 @@
                             Sửa
                         </a>
 
-                        {{-- Gửi lại lời mời: chỉ cho nhân viên chưa kích hoạt, chưa bị khoá. --}}
                         @if($user->isPendingInvitation() && ! $user->isLocked())
                             <form method="POST" action="{{ route('host.users.resend-invitation', $user) }}" style="display:inline;">
                                 @csrf
@@ -153,7 +147,6 @@
                             </form>
                         @endif
 
-                        {{-- Khoá / Mở khoá: không áp dụng cho chủ khách sạn và chính mình. --}}
                         @if($user->isLocked())
                             <form method="POST" action="{{ route('host.users.unlock', $user) }}" style="display:inline;">
                                 @csrf
@@ -167,7 +160,6 @@
                             </form>
                         @endif
 
-                        {{-- Xoá: chỉ cho tài khoản chưa có lịch sử (lý do xem User::deletionBlockReason). --}}
                         @if($deleteBlockReason || $isMe)
                             <span title="{{ $isMe ? 'Không thể xoá tài khoản của chính mình' : $deleteBlockReason }}"
                                 style="display:inline-block;background:#F3F1EA;color:#5A626E;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-left:6px;cursor:not-allowed;">

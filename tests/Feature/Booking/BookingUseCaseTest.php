@@ -11,10 +11,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
-/**
- * Kiểm thử UC06 - Đặt phòng trực tuyến.
- * Tên test ghi rõ mục được kiểm tra: luồng chính, A1-A7, QĐ01-QĐ09.
- */
 class BookingUseCaseTest extends TestCase
 {
     use RefreshDatabase;
@@ -54,8 +50,6 @@ class BookingUseCaseTest extends TestCase
             ->post(route('guest.bookings.store', $this->room), $this->data($overrides) + ['action' => $action]);
     }
 
-    // ================= Luồng chính =================
-
     public function test_steps_1_2_booking_form_is_prefilled_from_search_and_profile(): void
     {
         $this->actingAs($this->guest)
@@ -63,7 +57,7 @@ class BookingUseCaseTest extends TestCase
             ->assertOk()
             ->assertSee('value="2099-01-10"', false)
             ->assertSee('value="2"', false)
-            ->assertSee('value="0901234567"', false)   // SĐT lấy từ hồ sơ
+            ->assertSee('value="0901234567"', false)
             ->assertSee('Tiền cọc (30%)')
             ->assertSee('Tiếp tục: xem lại đặt phòng');
     }
@@ -75,14 +69,14 @@ class BookingUseCaseTest extends TestCase
             ->assertViewIs('guest.bookings.review')
             ->assertSee('Xem lại đặt phòng')
             ->assertSee('500,000 VND x 2 đêm')
-            ->assertSee('1,000,000 VND')          // Tổng
+            ->assertSee('1,000,000 VND')
             ->assertSee('Tiền đặt cọc (30%)')
-            ->assertSee('300,000 VND')            // Cọc
-            ->assertSee('700,000 VND')            // Còn lại
+            ->assertSee('300,000 VND')
+            ->assertSee('700,000 VND')
             ->assertSee('Chờ xác nhận')
             ->assertSee('value="confirm"', false);
 
-        $this->assertSame(0, Booking::count()); // Chưa xác nhận thì chưa có đơn.
+        $this->assertSame(0, Booking::count());
     }
 
     public function test_steps_9_to_11_confirm_creates_pending_booking_with_code(): void
@@ -93,13 +87,13 @@ class BookingUseCaseTest extends TestCase
         $response->assertRedirect(route('guest.bookings.show', $booking))
             ->assertSessionHas('success', fn ($message) => str_contains($message, $booking->booking_code));
 
-        $this->assertMatchesRegularExpression('/^BK-[A-Z0-9]{8}$/', $booking->booking_code); // QĐ07
-        $this->assertSame('pending', $booking->status);                                   // QĐ08
+        $this->assertMatchesRegularExpression('/^BK-[A-Z0-9]{8}$/', $booking->booking_code);
+        $this->assertSame('pending', $booking->status);
         $this->assertSame(1000000.0, (float) $booking->total_price);
-        $this->assertSame(300000.0, (float) $booking->deposit_amount);                    // QĐ06
+        $this->assertSame(300000.0, (float) $booking->deposit_amount);
         $this->assertSame('0901234567', $booking->contact_phone);
         $this->assertSame($this->guest->id, $booking->user_id);
-        $this->assertSame(0, Payment::count());                                           // QĐ09
+        $this->assertSame(0, Payment::count());
 
         $this->get(route('guest.bookings.show', $booking))->assertSee($booking->booking_code);
     }
@@ -119,8 +113,6 @@ class BookingUseCaseTest extends TestCase
 
         $this->assertSame(1000000.0, (float) Booking::sole()->total_price);
     }
-
-    // ================= Luồng thay thế =================
 
     public function test_a1_qd01_must_log_in_and_verify_email(): void
     {
@@ -169,7 +161,6 @@ class BookingUseCaseTest extends TestCase
         $this->submit('confirm')->assertSessionHasErrors(['room' => $message]);
         $this->assertSame(1, Booking::count());
 
-        // Thông báo hiện trên form kèm link tìm phòng khác.
         $this->get(route('guest.bookings.create', $this->room))
             ->assertSee($message)
             ->assertSee('Tìm phòng khác còn trống');
@@ -177,9 +168,9 @@ class BookingUseCaseTest extends TestCase
 
     public function test_a4_someone_else_books_while_guest_is_reviewing(): void
     {
-        $this->submit('review')->assertOk(); // Khách đang xem lại...
+        $this->submit('review')->assertOk();
 
-        Booking::factory()->create([           // ...thì người khác đặt mất.
+        Booking::factory()->create([
             'room_id' => $this->room->id,
             'check_in_date' => now()->addDays(3)->toDateString(),
             'check_out_date' => now()->addDays(5)->toDateString(),

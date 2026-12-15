@@ -9,9 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
-/**
- * Host quản lý ảnh phòng. Mỗi phòng luôn có đúng 1 ảnh chính (is_main = true) nếu còn ảnh.
- */
 class RoomImageController extends Controller
 {
     public function store(Request $request, Room $room)
@@ -26,7 +23,6 @@ class RoomImageController extends Controller
             'images.*.max' => 'Mỗi ảnh không được vượt quá 5MB.',
         ]);
 
-        // Phòng chưa có ảnh chính thì ảnh đầu tiên tải lên sẽ là ảnh chính.
         $needsMain = ! $room->images()->where('is_main', true)->exists();
 
         foreach ($request->file('images') as $file) {
@@ -51,7 +47,6 @@ class RoomImageController extends Controller
 
         $roomImage->delete();
 
-        // Xoá ảnh chính thì chọn ảnh còn lại đầu tiên làm ảnh chính.
         if ($wasMain) {
             RoomImage::where('room_id', $roomId)->orderBy('id')->first()?->update(['is_main' => true]);
         }
@@ -61,7 +56,6 @@ class RoomImageController extends Controller
 
     public function setMain(RoomImage $roomImage)
     {
-        // Bỏ ảnh chính cũ rồi đặt ảnh mới; gói trong transaction để không bao giờ có 2 ảnh chính.
         DB::transaction(function () use ($roomImage) {
             RoomImage::where('room_id', $roomImage->room_id)->update(['is_main' => false]);
             $roomImage->update(['is_main' => true]);

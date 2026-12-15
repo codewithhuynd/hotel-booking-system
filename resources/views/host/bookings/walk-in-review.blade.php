@@ -1,7 +1,3 @@
-{{--
-    UC07 bước 7-9: lễ tân kiểm tra lại phiếu (đọc lại cho khách nghe) trước khi tạo.
-    Chưa có dữ liệu nào được lưu ở trang này; chỉ nút "Xác nhận tạo phiếu" mới lưu.
---}}
 @extends('host.layouts.app')
 
 @section('title', 'Xem lại phiếu đặt phòng')
@@ -36,8 +32,6 @@
             <div class="summary-row"><span>Ghi chú</span><strong>{{ $data['note'] }}</strong></div>
         @endif
 
-        {{-- A5: khách chưa có tài khoản vẫn đặt được, phiếu lưu theo thông tin liên hệ --}}
-        {{-- Email xác nhận kèm thông tin đặt cọc + link tra cứu sẽ gửi tới đây --}}
         @if ($customerAccount?->email || $data['contact_email'])
             <div class="alert alert-info" style="margin:14px 0 0;">
                 Sau khi tạo phiếu, hệ thống gửi email xác nhận kèm thông tin đặt cọc tới <strong>{{ $customerAccount?->email ?? $data['contact_email'] }}</strong>.
@@ -59,7 +53,6 @@
         @endif
     </div>
 
-    {{-- Bước 7: chi phí --}}
     <div class="card">
         <h2>Chi phí</h2>
         <div class="summary-row"><span>{{ number_format($quote->roomPrice) }} VND x {{ $quote->nights }} đêm</span><strong>{{ number_format($quote->totalPrice) }} VND</strong></div>

@@ -9,16 +9,12 @@ use Illuminate\Support\Facades\Mail;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
-/**
- * Form liên hệ của khách và host trả lời.
- */
 class ContactMessageTest extends TestCase
 {
     use RefreshDatabase;
 
     public function test_guest_can_submit_contact_message_and_redirect_back_to_home_contact_section(): void
     {
-        /** @var User $user */
         $user = User::factory()->create([
             'role' => 'guest',
             'email_verified_at' => now(),

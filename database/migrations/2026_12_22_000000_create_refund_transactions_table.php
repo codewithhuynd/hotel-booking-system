@@ -6,33 +6,20 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
-/**
- * UC12 - Xử lý hoàn tiền.
- *
- * Bảng "refund_transactions" = từng LẦN lễ tân trả tiền lại cho khách (sổ chi hoàn tiền).
- *   - QĐ09: mỗi lần hoàn liên kết với MỘT giao dịch thu tiền ban đầu (payment_transaction_id).
- *   - QĐ10: lưu số tiền, phương thức, thời gian, trạng thái, lý do / ghi chú, nhân viên thực hiện.
- *   - QĐ11: chống hoàn trùng bằng idempotency_key (bấm gửi 2 lần) và (method, reference_code)
- *     (một lệnh chuyển khoản chỉ ghi được một lần); tổng hoàn của một giao dịch thu
- *     không vượt số tiền của giao dịch đó (kiểm tra trong RefundService).
- *
- * Thêm vào booking_cancellations các cột phê duyệt (QĐ12): khoản hoàn vượt hạn mức của
- * lễ tân thì phải được chủ khách sạn duyệt trước.
- */
 return new class extends Migration
 {
     public function up(): void
     {
         Schema::create('refund_transactions', function (Blueprint $table) {
             $table->id();
-            $table->string('refund_code', 20)->unique();                // Mã hoàn tiền nội bộ HT-XXXXXXXX
+            $table->string('refund_code', 20)->unique();
             $table->foreignId('booking_cancellation_id')->constrained()->cascadeOnDelete();
             $table->foreignId('booking_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('payment_transaction_id')->constrained()->cascadeOnDelete(); // QĐ09
+            $table->foreignId('payment_transaction_id')->constrained()->cascadeOnDelete();
             $table->decimal('amount', 12, 2);
-            $table->string('method', 20);                                // cash | banking (QĐ07)
-            $table->string('reference_code', 100)->nullable();           // mã lệnh chuyển khoản hoàn tiền
-            $table->string('bank_name')->nullable();                     // tài khoản nhận tiền tại thời điểm hoàn
+            $table->string('method', 20);
+            $table->string('reference_code', 100)->nullable();
+            $table->string('bank_name')->nullable();
             $table->string('bank_account_number', 50)->nullable();
             $table->string('bank_account_name')->nullable();
             $table->string('status', 20)->default('completed');
@@ -52,7 +39,6 @@ return new class extends Migration
             $table->foreignId('refund_approved_by')->nullable()->constrained('users')->nullOnDelete();
         });
 
-        // Dữ liệu cũ: các giao dịch thu đã bị đánh dấu "đã hoàn" -> ghi lại thành lần hoàn tiền tương ứng.
         $refunded = DB::table('payment_transactions as t')
             ->join('booking_cancellations as c', 'c.booking_id', '=', 't.booking_id')
             ->where('t.status', 'refunded')

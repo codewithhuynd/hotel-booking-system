@@ -6,21 +6,17 @@ use App\Models\PaymentMethod;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/**
- * Kiểm tra form thêm / sửa phương thức thanh toán (tài khoản ngân hàng, MoMo, tiền mặt...).
- */
 class PaymentMethodRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // Quyền host đã được middleware "host" kiểm tra ở routes.
+        return true;
     }
 
     public function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            // Chỉ nhận các loại khai báo trong PaymentMethod::TYPES.
             'type' => ['required', Rule::in(array_keys(PaymentMethod::TYPES))],
             'bank_name' => ['nullable', 'string', 'max:255'],
             'account_name' => ['nullable', 'string', 'max:255'],

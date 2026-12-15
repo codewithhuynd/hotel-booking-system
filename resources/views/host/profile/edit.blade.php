@@ -38,7 +38,6 @@
 
     <div class="hp-grid">
 
-        <!-- THÔNG TIN CÁ NHÂN -->
         <div class="hp-card">
             <h2>Thông tin cá nhân</h2>
             <p class="hp-sub">Email dùng để đăng nhập nên không thể thay đổi.</p>
@@ -74,7 +73,6 @@
             </form>
         </div>
 
-        <!-- ĐỔI MẬT KHẨU -->
         <div class="hp-card">
             <h2>Đổi mật khẩu</h2>
             <p class="hp-sub">Mật khẩu mới tối thiểu 8 ký tự, gồm chữ và số. Hệ thống sẽ gửi link xác nhận (hiệu lực 15 phút) về email của bạn.</p>

@@ -1,4 +1,3 @@
-<!-- LIÊN HỆ -->
 <section id="contact" class="contact-section">
 
     <div class="section-title">
@@ -23,7 +22,6 @@
 
     <div class="contact-grid">
 
-        <!-- THÔNG TIN LIÊN HỆ -->
         <div class="contact-info-wrapper">
 
             <div class="contact-card">
@@ -125,7 +123,6 @@
 
         </div>
 
-        <!-- FORM LIÊN HỆ -->
         <div class="contact-form-box">
 
             <h3>

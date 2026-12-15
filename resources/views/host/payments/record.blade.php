@@ -1,7 +1,3 @@
-{{--
-    UC10 bước 4-6 và 11: thông tin đặt phòng, tổng tiền / đã trả / còn lại, form ghi nhận thanh toán
-    và lịch sử giao dịch (giao dịch vừa ghi được làm nổi bật).
---}}
 @extends('host.layouts.app')
 
 @section('title', 'Thanh toán '.$booking->booking_code)
@@ -36,7 +32,6 @@
         </div>
     @endif
 
-    {{-- Bước 4: thông tin đặt phòng và khách hàng --}}
     <div class="card">
         <h2>Đặt phòng &amp; khách hàng</h2>
         <div class="summary-row"><span>Khách hàng</span><strong>{{ $booking->customerName() }} · {{ $booking->contact_phone }}</strong></div>
@@ -46,7 +41,6 @@
         <div class="summary-row"><span>Trạng thái phiếu</span><strong>{{ $booking->displayStatusLabel() }}</strong></div>
     </div>
 
-    {{-- Bước 4 + QĐ08: tổng / đã trả / còn lại --}}
     <div class="card">
         <h2>Tình hình thanh toán</h2>
         <div class="stats">
@@ -58,9 +52,7 @@
         <div style="margin-top:12px;">Trạng thái thanh toán: @include('host.payments.partials.payment-state-badge', ['label' => $booking->paymentStatusLabel()])</div>
     </div>
 
-    {{-- Bước 5-6: ghi nhận thanh toán --}}
     @if ($blockReason)
-        {{-- A2 / phiếu chưa xác nhận / đã huỷ --}}
         <div class="alert alert-info">{{ $blockReason }}</div>
     @else
         <form method="POST" action="{{ route('host.payments.record.store', $booking) }}" class="card">
@@ -116,7 +108,6 @@
         </script>
     @endif
 
-    {{-- Lịch sử giao dịch (QĐ06) --}}
     <div class="card">
         <h2>Lịch sử giao dịch</h2>
         @if ($booking->transactions->isEmpty())

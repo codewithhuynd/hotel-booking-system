@@ -5,7 +5,6 @@
 @section('content')
 
 <style>
-    /* Tổng thể & Typography */
     .services-container {
         font-family: inherit;
         max-width: 1100px;
@@ -13,8 +12,7 @@
         padding: 20px;
         color: #23272E;
     }
-    
-    /* Thanh tiêu đề và nút Thêm mới */
+
     .page-header {
         display: flex;
         justify-content: space-between;
@@ -44,7 +42,6 @@
         background: #142844;
     }
 
-    /* Khối thông báo thành công (Alert) */
     .alert-success {
         padding: 1rem;
         border-radius: 8px;
@@ -56,7 +53,6 @@
         border-left: 4px solid #1F6B3A;
     }
 
-    /* Thiết kế Bảng quản trị hiện đại */
     .table-responsive {
         width: 100%;
         overflow-x: auto;
@@ -93,12 +89,10 @@
         background-color: #FBFAF6;
     }
 
-    /* Cố định kích thước các cột chức năng */
     .col-id { width: 80px; font-weight: 600; color: #5A626E !important; }
     .col-title { width: 220px; font-weight: 600; color: #ffffff !important; }
     .col-actions { width: 160px; white-space: nowrap; }
 
-    /* Định dạng nhóm nút hành động */
     .action-group {
         display: flex;
         gap: 8px;
@@ -132,7 +126,6 @@
         background: #8A2722;
     }
 
-    /* Trạng thái dữ liệu trống */
     .empty-row {
         text-align: center !important;
         padding: 3rem !important;

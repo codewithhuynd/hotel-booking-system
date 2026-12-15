@@ -6,14 +6,6 @@ use App\Http\Controllers\ProofFileController;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 
-/**
- * Chuyển ảnh minh chứng thanh toán / hoàn tiền CŨ từ disk "public" (ai có link cũng xem được qua /storage/...)
- * sang disk riêng tư. Đường dẫn trong CSDL giữ nguyên vì ProofFileController tìm file ở cả hai disk,
- * nên không cần sửa dữ liệu; sau khi chuyển, ảnh chỉ xem được qua route có kiểm tra quyền.
- *
- *   php artisan proofs:make-private --dry-run   // chỉ liệt kê, không chuyển
- *   php artisan proofs:make-private
- */
 class MoveProofsToPrivateDisk extends Command
 {
     protected $signature = 'proofs:make-private {--dry-run : Chỉ liệt kê file sẽ chuyển}';
@@ -37,7 +29,6 @@ class MoveProofsToPrivateDisk extends Command
                     continue;
                 }
 
-                // Ghi sang disk riêng tư trước, chắc chắn đã có rồi mới xoá bản công khai.
                 if (! $private->exists($path)) {
                     $private->put($path, $public->get($path));
                 }

@@ -1,13 +1,3 @@
-/*
-|--------------------------------------------------------------------------
-| Trang chủ — phương án C "Coastal Modern"
-|--------------------------------------------------------------------------
-| Nạp sau tokens.css, brand.css, components/guest-navbar.css.
-| Ảnh hero lấy từ biến --hero-image (partials/styles.blade.php).
-| Bố cục: hero ảnh lớn phủ gradient navy → thanh tìm phòng nổi đè lên mép hero
-| → danh sách phòng → giới thiệu → dịch vụ → liên hệ.
-*/
-
 *, *::before, *::after { box-sizing: border-box; }
 
 .container {
@@ -17,12 +7,10 @@
     padding: 0 24px 80px;
 }
 
-/* ===================== HERO ===================== */
-
 .hero {
     position: relative;
     min-height: 640px;
-    padding: 76px 0 120px; /* chừa chỗ cho navbar cố định và thanh tìm kiếm nổi */
+    padding: 76px 0 120px;
     display: flex;
     align-items: center;
     color: #fff;
@@ -90,8 +78,6 @@
     flex-wrap: wrap;
     gap: 12px;
 }
-
-/* Nút dùng trong trang chủ */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -146,8 +132,6 @@
     color: #fff;
 }
 .stat-chip span { font-size: 13px; color: rgba(255, 255, 255, 0.8); }
-
-/* Thẻ "Điểm nổi bật" bên phải hero */
 .hero-card-wrapper { display: flex; justify-content: flex-end; }
 
 .hero-card {
@@ -191,8 +175,6 @@
     color: var(--ds-primary);
 }
 
-/* ===================== MODAL BẢN ĐỒ ===================== */
-
 .map-modal {
     position: fixed;
     inset: 0;
@@ -235,12 +217,10 @@
 .map-frame { width: 100%; height: 100%; min-height: 320px; background: var(--ds-surface-alt); }
 .map-frame iframe { display: block; width: 100%; height: 100%; }
 
-/* ===================== THANH TÌM PHÒNG ===================== */
-
 .search-box {
     position: relative;
     z-index: 5;
-    margin-top: -84px; /* nổi đè lên mép dưới hero */
+    margin-top: -84px;
     padding: 28px;
     border-radius: var(--ds-radius-lg);
     background: var(--ds-surface);
@@ -329,8 +309,6 @@
 }
 .search-btn:hover { background: var(--ds-primary-hover); }
 
-/* ===================== TIÊU ĐỀ MỤC ===================== */
-
 .rooms-section,
 .about-section,
 .services-section,
@@ -360,8 +338,6 @@
     color: var(--ds-muted);
     font-size: 16px;
 }
-
-/* ===================== PHÒNG ===================== */
 
 .room-grid {
     display: grid;
@@ -461,8 +437,6 @@
     background: var(--ds-surface);
 }
 
-/* ===================== GIỚI THIỆU & DỊCH VỤ ===================== */
-
 .info-strip,
 .services-grid {
     display: grid;
@@ -513,8 +487,6 @@
     line-height: 1.65;
     color: var(--ds-muted);
 }
-
-/* ===================== LIÊN HỆ ===================== */
 
 .contact-grid {
     display: grid;
@@ -650,8 +622,6 @@
 .host-message i { color: var(--ds-accent); margin-top: 4px; }
 .host-message p { margin: 0; }
 
-/* ===================== RESPONSIVE ===================== */
-
 @media (max-width: 1100px) {
     .search-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .contact-grid { grid-template-columns: minmax(0, 1fr); }
@@ -676,8 +646,6 @@
     .room-grid { grid-template-columns: minmax(0, 1fr); }
     .hero-actions .btn { flex: 1 1 100%; }
 }
-
-/* Phòng chưa có ảnh: hiện icon giường thay cho ô trống */
 div.room-image {
     display: grid;
     place-items: center;

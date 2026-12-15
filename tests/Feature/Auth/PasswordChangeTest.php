@@ -14,9 +14,6 @@ use Illuminate\Support\Str;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
-/**
- * Đổi mật khẩu có xác nhận qua email.
- */
 class PasswordChangeTest extends TestCase
 {
     use RefreshDatabase;
@@ -25,7 +22,6 @@ class PasswordChangeTest extends TestCase
     {
         Mail::fake();
 
-        /** @var User $user */
         $user = User::factory()->create([
             'password' => Hash::make('OldPass123'),
         ]);
@@ -50,7 +46,6 @@ class PasswordChangeTest extends TestCase
     {
         config(['app.debug' => true]);
 
-        /** @var User $user */
         $user = User::factory()->create([
             'password' => Hash::make('OldPass123'),
         ]);
@@ -74,7 +69,6 @@ class PasswordChangeTest extends TestCase
     {
         Mail::fake();
 
-        /** @var User $user */
         $user = User::factory()->create([
             'password' => Hash::make('OldPass123'),
         ]);

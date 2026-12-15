@@ -18,9 +18,6 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
-/**
- * Host xem và xác nhận các khoản thanh toán (cọc + thanh toán cuối) của khách.
- */
 class PaymentController extends Controller
 {
     public function __construct(
@@ -35,8 +32,6 @@ class PaymentController extends Controller
             'type' => ['nullable', Rule::in(array_keys(PaymentType::options()))],
         ]);
 
-        // Huỷ các khoản cọc quá hạn khi mở trang (phòng khi scheduler chưa chạy), tối đa 1 lần / 5 phút
-        // để việc XEM trang không liên tục kéo theo thao tác ghi dữ liệu.
         $expiredCount = Cache::add('payments:expiry-ran', true, now()->addMinutes(5))
             ? $this->depositPaymentService->expireOverduePayments()
             : 0;
@@ -85,14 +80,6 @@ class PaymentController extends Controller
         );
     }
 
-    /**
-     * Nhân viên duyệt minh chứng cọc (chuyển khoản) / xác nhận đã thu tiền mặt cọc.
-     *
-     * Đi qua SỔ THU TIỀN (UC10 - PaymentRecordingService) như mọi lần thu tiền khác:
-     *   - nhân viên nhập SỐ TIỀN THỰC NHẬN (mặc định = phần cọc còn thiếu), chuyển khoản kèm mã giao dịch ngân hàng;
-     *   - phiếu chỉ chuyển "Đã xác nhận" khi TỔNG đã thu >= tiền cọc (trước đây chuyển luôn dù mới thu một phần);
-     *   - khoá dòng + idempotency key: bấm 2 lần không ghi trùng.
-     */
     public function confirm(Request $request, Payment $payment, PaymentRecordingService $recorder)
     {
         $booking = $payment->booking;
@@ -153,8 +140,6 @@ class PaymentController extends Controller
         $booking->refresh();
 
         if (! $payment->isPaid()) {
-            // Mới thu một phần: khoản cọc quay về "Chưa thanh toán" để khách chuyển / gửi minh chứng phần còn thiếu
-            // trước hạn chót (quá hạn thì phiếu tự huỷ và phần đã trả được đưa vào hàng chờ hoàn tiền).
             $payment->update(['status' => PaymentStatus::Unpaid->value]);
             $shortfall = number_format($booking->depositShortfall(), 0, ',', '.');
 
@@ -174,7 +159,6 @@ class PaymentController extends Controller
                 Mail::to($booking->user->email)->send(new PaymentConfirmedMail($payment->loadMissing(['booking.user', 'booking.room'])));
             }
         } catch (\Throwable $e) {
-            // Gửi mail lỗi không được làm hỏng việc xác nhận thanh toán đã lưu ở trên.
             report($e);
         }
 

@@ -7,10 +7,6 @@ use App\Http\Requests\PaymentMethodRequest;
 use App\Models\PaymentMethod;
 use Illuminate\Support\Facades\Storage;
 
-/**
- * Host quản lý các phương thức thanh toán hiển thị cho khách khi đặt cọc.
- * Ảnh mã QR lưu ở disk "public" (khách cần xem được để quét mã).
- */
 class PaymentMethodController extends Controller
 {
     public function index()
@@ -28,7 +24,7 @@ class PaymentMethodController extends Controller
     public function store(PaymentMethodRequest $request)
     {
         $data = $request->validated();
-        $data['is_active'] = $request->boolean('is_active'); // Checkbox không tick thì trình duyệt không gửi gì.
+        $data['is_active'] = $request->boolean('is_active');
 
         if ($request->hasFile('qr_image')) {
             $data['qr_image'] = $request->file('qr_image')->store('payment-methods', 'public');
@@ -51,7 +47,6 @@ class PaymentMethodController extends Controller
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active');
 
-        // Có ảnh QR mới → xoá ảnh cũ để không để lại file rác trong storage.
         if ($request->hasFile('qr_image')) {
             $this->deleteQrImage($paymentMethod);
             $data['qr_image'] = $request->file('qr_image')->store('payment-methods', 'public');

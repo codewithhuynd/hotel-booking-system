@@ -10,10 +10,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Kiểm thử UC10 - Quản lý thanh toán (lễ tân ghi nhận tiền khách trả theo đặt phòng).
- * Tên test ghi rõ mục được kiểm tra: luồng chính, A1-A7, QĐ01-QĐ09.
- */
 class PaymentManagementUseCaseTest extends TestCase
 {
     use RefreshDatabase;
@@ -66,8 +62,6 @@ class PaymentManagementUseCaseTest extends TestCase
             ], $data));
     }
 
-    // ================= QĐ01 / quyền =================
-
     public function test_only_staff_can_manage_payments(): void
     {
         $this->get(route('host.payments.bookings'))->assertRedirect(route('login'));
@@ -78,8 +72,6 @@ class PaymentManagementUseCaseTest extends TestCase
 
         $this->assertSame(0, PaymentTransaction::count());
     }
-
-    // ================= Luồng chính =================
 
     public function test_steps_1_to_3_list_shows_bookings_with_payment_status(): void
     {
@@ -92,7 +84,7 @@ class PaymentManagementUseCaseTest extends TestCase
             ->assertSee('1.000.000')
             ->assertSee('Chưa thanh toán')
             ->assertSee('Thu tiền')
-            ->assertDontSee('BK-PENDING9'); // chưa xác nhận thì chưa thu tiền
+            ->assertDontSee('BK-PENDING9');
     }
 
     public function test_step_3_search_by_exact_code_opens_payment_page(): void
@@ -131,8 +123,8 @@ class PaymentManagementUseCaseTest extends TestCase
             ->assertOk()
             ->assertSee('BK-PAYTEST1')
             ->assertSee($this->guest->full_name)
-            ->assertSee('1.000.000 VND')   // tổng
-            ->assertSee('300.000 VND')     // cọc yêu cầu
+            ->assertSee('1.000.000 VND')
+            ->assertSee('300.000 VND')
             ->assertSee('Ghi nhận thanh toán')
             ->assertSee('Thu tiền cọc');
     }
@@ -143,7 +135,7 @@ class PaymentManagementUseCaseTest extends TestCase
             ->assertOk()
             ->assertViewIs('host.payments.record-review')
             ->assertSee('100.000 VND')
-            ->assertSee('900.000 VND')                     // còn lại sau giao dịch
+            ->assertSee('900.000 VND')
             ->assertSee('thanh toán <strong>một phần</strong>', false)
             ->assertSee('Tôi đã nhận đủ 100.000 VND tiền mặt từ khách.');
 
@@ -161,22 +153,19 @@ class PaymentManagementUseCaseTest extends TestCase
                 && str_contains($message, 'Khách còn phải trả 700.000 VND'))
             ->assertSessionHas('highlight', $transaction->id);
 
-        // QĐ06
         $this->assertMatchesRegularExpression('/^TT-[A-Z0-9]{8}$/', $transaction->transaction_code);
         $this->assertSame(300000.0, (float) $transaction->amount);
         $this->assertSame('cash', $transaction->method);
         $this->assertSame('success', $transaction->status);
         $this->assertSame($this->receptionist->id, $transaction->recorded_by_user_id);
         $this->assertNotNull($transaction->recorded_at);
-        $this->assertSame($this->deposit->id, $transaction->payment_id);   // QĐ01: gắn với booking và khoản cọc
+        $this->assertSame($this->deposit->id, $transaction->payment_id);
 
-        // Bước 10: đủ cọc -> khoản cọc "Đã thanh toán", booking "Đã xác nhận".
         $this->assertSame('paid', $this->deposit->fresh()->status);
         $this->assertSame('confirmed', $this->booking->fresh()->status);
         $this->assertSame(700000.0, $this->booking->fresh()->remainingToPay());
-        $this->assertSame(1, PaymentTransaction::count()); // hook của Payment không sinh thêm giao dịch trùng
+        $this->assertSame(1, PaymentTransaction::count());
 
-        // Bước 11: lịch sử hiện giao dịch vừa ghi, khách được báo.
         $this->get(route('host.payments.record', $this->booking))
             ->assertSee($transaction->transaction_code)
             ->assertSee('Lễ Tân Mai')
@@ -189,7 +178,7 @@ class PaymentManagementUseCaseTest extends TestCase
         $this->pay('confirm', ['amount' => '100000']);
 
         $booking = $this->booking->fresh();
-        $this->assertSame('awaiting_deposit', $booking->status);   // chưa đủ cọc
+        $this->assertSame('awaiting_deposit', $booking->status);
         $this->assertSame(100000.0, $booking->paidAmount());
         $this->assertSame(900000.0, $booking->remainingToPay());
         $this->assertSame('Đã cọc một phần', $booking->paymentStatusLabel());
@@ -269,7 +258,7 @@ class PaymentManagementUseCaseTest extends TestCase
             ->assertRedirect(route('host.payments.record', $this->booking))
             ->assertSessionHasInput('amount', '123000');
 
-        $this->pay('review')->assertSee(route('host.payments.record', $this->booking)); // nút Huỷ quay về trang thu tiền
+        $this->pay('review')->assertSee(route('host.payments.record', $this->booking));
 
         $this->assertSame(0, PaymentTransaction::count());
     }
@@ -317,11 +306,10 @@ class PaymentManagementUseCaseTest extends TestCase
 
     public function test_remaining_amount_is_collected_during_stay_before_checkout(): void
     {
-        $this->pay('confirm'); // cọc 300k
+        $this->pay('confirm');
         $this->booking->update(['status' => 'checked_in']);
         $this->booking->room->update(['status' => 'occupied']);
 
-        // Trong lúc ở, lễ tân thu nốt 700k -> phiếu vẫn "đang ở", đã thanh toán đủ.
         $this->pay('confirm', ['amount' => '700000']);
         $this->assertSame('checked_in', $this->booking->fresh()->status);
         $this->assertSame('Đã thanh toán đủ', $this->booking->fresh()->paymentStatusLabel());
@@ -369,7 +357,7 @@ class PaymentManagementUseCaseTest extends TestCase
 
         $data = $this->confirmDepositData($this->deposit);
         $this->actingAs($this->receptionist)->post(route('host.payments.confirm', $this->deposit), $data);
-        $this->post(route('host.payments.confirm', $this->deposit), $data); // bấm lại: khoản đã thanh toán
+        $this->post(route('host.payments.confirm', $this->deposit), $data);
 
         $transaction = PaymentTransaction::sole();
         $this->assertSame(300000.0, (float) $transaction->amount);

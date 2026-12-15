@@ -4,10 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Dịch vụ phát sinh trong thời gian lưu trú (minibar, giặt ủi, ăn uống, phụ thu...).
- * Mỗi dòng: tên dịch vụ × số lượng × đơn giá; thành tiền được tính lại ở server.
- */
 return new class extends Migration
 {
     public function up(): void

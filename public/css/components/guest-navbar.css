@@ -1,10 +1,3 @@
-/*
- * Navbar trang khách — phương án C "Coastal Modern".
- * Dùng cho cả partials/guest-navbar (layouts/guest) và partials/navbar (trang chủ).
- * Nền trắng ngà, chữ navy, mục đang mở gạch chân vàng cát.
- * Màn hình <= 960px: menu gọn vào nút ☰ (.nav-toggle), mở bằng class .active trên .nav-wrapper.
- */
-
 .navbar, .navbar * { box-sizing: border-box; }
 .navbar a { text-decoration: none; }
 
@@ -22,8 +15,6 @@
     transition: box-shadow var(--ds-dur) var(--ds-ease);
 }
 .navbar.scrolled { box-shadow: var(--ds-shadow); }
-
-/* ===== Logo ===== */
 .logo {
     display: flex; align-items: center; gap: 12px; flex-shrink: 0;
     color: var(--ds-primary);
@@ -43,8 +34,6 @@
     font-size: 10.5px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase;
     color: var(--ds-muted); white-space: nowrap;
 }
-
-/* ===== Menu ===== */
 .nav-wrapper { display: flex; align-items: center; gap: 20px; }
 .nav-left, .nav-right { display: flex; align-items: center; gap: 4px; }
 .nav-right { gap: 10px; }
@@ -70,8 +59,6 @@
 .nav-link.is-active, .nav-link.active { color: var(--ds-primary); font-weight: 600; }
 .nav-link.is-active i, .nav-link.active i { color: var(--ds-accent-text); }
 .nav-link.is-active::after, .nav-link.active::after { transform: scaleX(1); }
-
-/* ===== Nút đăng nhập / đăng ký ===== */
 .auth-btn {
     display: inline-flex; align-items: center; gap: 8px;
     min-height: 42px; padding: 9px 18px;
@@ -90,8 +77,6 @@
     font-size: 14px; font-weight: 600; white-space: nowrap;
 }
 .navbar .btn-dark:hover { background: var(--ds-primary-hover); }
-
-/* Nút thông báo (trang chủ) */
 .notification-btn {
     display: inline-flex; align-items: center; gap: 8px;
     min-height: 42px; padding: 8px 12px; border-radius: 10px;
@@ -108,8 +93,6 @@
     font-size: 11px; font-weight: 700;
 }
 .notification-ping { display: none; }
-
-/* ===== Menu tài khoản ===== */
 .user-dropdown { position: relative; display: flex; align-items: center; }
 .user-dropdown::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px; }
 
@@ -135,7 +118,7 @@
     z-index: 10;
 }
 .user-dropdown:hover .dropdown-menu,
-.user-dropdown:focus-within .dropdown-menu { /* focus-within: mở được bằng phím Tab */
+.user-dropdown:focus-within .dropdown-menu {
     opacity: 1; visibility: visible; transform: none;
 }
 .dropdown-menu form { margin: 0; }
@@ -150,8 +133,6 @@
 .dropdown-item:hover { background: var(--ds-surface-alt); color: var(--ds-primary); }
 .logout-btn:hover { background: var(--ds-danger-bg); color: var(--ds-danger); }
 .logout-btn:hover i { color: var(--ds-danger); }
-
-/* ===== Nút ☰ (chỉ hiện trên màn hình nhỏ) ===== */
 .nav-toggle {
     display: none;
     width: 44px; height: 44px; border-radius: 10px;
@@ -161,7 +142,7 @@
 
 @media (max-width: 1200px) {
     .navbar { padding: 0 24px; }
-    .nav-link span { display: none; } /* tên mục vẫn có trong title */
+    .nav-link span { display: none; }
     .nav-link { padding: 10px; }
     .nav-link::after { left: 8px; right: 8px; }
 }

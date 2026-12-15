@@ -1,11 +1,3 @@
-{{--
-    Thanh tìm kiếm / lọc dùng chung cho các danh sách quản trị.
-    Tham số:
-      $action       URL gửi form (GET)
-      $placeholder  gợi ý ô tìm kiếm
-      $selects      [['name' => 'status', 'label' => 'Trạng thái', 'options' => ['value' => 'Nhãn']], ...]
-      $dates        (tuỳ chọn) [['name' => 'from', 'label' => 'Nhận phòng từ'], ...]
---}}
 @php
     $fieldStyle = 'padding:10px 12px;border:1px solid #E3E2DC;border-radius:10px;background:#fff;font-size:14px;color:#1C3557;box-sizing:border-box;';
     $hasFilter = collect(request()->except('page'))->filter(fn ($value) => filled($value))->isNotEmpty();

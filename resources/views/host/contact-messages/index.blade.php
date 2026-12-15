@@ -5,7 +5,6 @@
 @section('content')
 
 <style>
-    /* Tổng thể & Typography */
     .messages-container {
         font-family: inherit;
         max-width: 1200px;
@@ -14,7 +13,6 @@
         color: #23272E;
     }
 
-    /* Thanh tiêu đề chính */
     .page-header {
         margin-bottom: 1.5rem;
     }
@@ -25,7 +23,6 @@
         margin: 0;
     }
 
-    /* Khối thông báo thành công (Alert) */
     .alert-success {
         padding: 1rem;
         border-radius: 8px;
@@ -37,7 +34,6 @@
         border-left: 4px solid #1F6B3A;
     }
 
-    /* Thiết kế Bảng quản trị hiện đại */
     .table-responsive {
         width: 100%;
         overflow-x: auto;
@@ -75,14 +71,12 @@
         background-color: #FBFAF6;
     }
 
-    /* Cố định kích thước các cột chức năng */
     .col-id { width: 70px; font-weight: 600; color: #5A626E !important; }
     .col-name { font-weight: 600; color: #1C3557 !important; }
     .col-status { width: 120px; }
     .col-created { width: 160px; color: #5A626E; font-size: 0.9rem; }
     .col-actions { width: 160px; white-space: nowrap; }
 
-    /* Cách điệu nhẹ cho tag trạng thái */
     .status-badge {
         display: inline-block;
         padding: 4px 8px;
@@ -94,7 +88,6 @@
         color: #3F4651;
     }
 
-    /* Định dạng nhóm nút hành động */
     .action-group {
         display: flex;
         gap: 8px;
@@ -128,7 +121,6 @@
         background: #8A2722;
     }
 
-    /* Trạng thái dữ liệu trống */
     .empty-row {
         text-align: center !important;
         padding: 3rem !important;
@@ -136,7 +128,6 @@
         font-style: italic;
     }
 
-    /* Hộp bọc pagination gọn gàng */
     .pagination-wrapper {
         margin-top: 1rem;
     }
@@ -189,8 +180,8 @@
                                 </a>
 
                                 @if (auth()->user()->isHost())
-                                <form method="POST" 
-                                      action="{{ route('host.contact-messages.destroy', $message) }}" 
+                                <form method="POST"
+                                      action="{{ route('host.contact-messages.destroy', $message) }}"
                                       style="display:inline;"
                                       onsubmit="return confirm('Xóa tin nhắn này?')">
                                     @csrf

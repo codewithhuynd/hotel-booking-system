@@ -1,8 +1,3 @@
-{{--
-    UC08 bước 4-8 (phía khách): chi tiết một phiếu đặt phòng của chính khách.
-    QĐ04: hiển thị đủ mã, thông tin khách, phòng, thời gian lưu trú, chi phí và trạng thái.
-    Bước 8: tự kiểm tra thay đổi mới (partials/booking-live-update).
---}}
 @extends('layouts.guest')
 
 @section('title', 'Phiếu đặt phòng '.$booking->booking_code.' - Dolphins Luxury')
@@ -27,7 +22,6 @@
 
 <div class="max-w-5xl mx-auto px-4 md:px-8 py-8">
 
-    {{-- HEADER --}}
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
         <div>
             <div class="flex items-center gap-2 mb-2">
@@ -54,7 +48,6 @@
         </div>
     @endif
 
-    {{-- TRẠNG THÁI (bước 7) --}}
     <div class="luxury-card rounded-3xl p-6 mb-6 flex flex-col md:flex-row md:items-center gap-4">
         <span class="text-sm font-bold px-4 py-2 rounded-xl border self-start {{ $statusColor }}">
             {{ $booking->displayStatusLabel() }}
@@ -67,7 +60,6 @@
 
     <div class="grid gap-6 lg:grid-cols-2">
 
-        {{-- PHÒNG & LƯU TRÚ --}}
         <section class="luxury-card rounded-3xl p-6">
             <h2 class="text-sm uppercase tracking-wider text-navy font-bold mb-5">Phòng &amp; thời gian lưu trú</h2>
             <dl class="grid grid-cols-2 gap-5 text-sm">
@@ -108,7 +100,6 @@
             </dl>
         </section>
 
-        {{-- THÔNG TIN KHÁCH --}}
         <section class="luxury-card rounded-3xl p-6">
             <h2 class="text-sm uppercase tracking-wider text-navy font-bold mb-5">Thông tin khách hàng</h2>
             <dl class="grid gap-5 text-sm">
@@ -133,7 +124,6 @@
             </dl>
         </section>
 
-        {{-- CHI PHÍ --}}
         <section class="luxury-card rounded-3xl p-6">
             <h2 class="text-sm uppercase tracking-wider text-navy font-bold mb-5">Chi phí</h2>
             <div class="space-y-3 text-sm">
@@ -164,7 +154,6 @@
                         {{ $booking->status === 'checked_in' ? 'Xem hóa đơn tạm tính' : 'Xem / in hóa đơn' }}
                     </a>
                 @endif
-                {{-- UC10 - QĐ08: số khách đã trả và còn phải trả --}}
                 <div class="flex justify-between">
                     <span class="text-muted">Bạn đã thanh toán</span>
                     <strong class="text-ok">{{ number_format($booking->paidAmount()) }} VND</strong>
@@ -176,7 +165,6 @@
             </div>
         </section>
 
-        {{-- THANH TOÁN --}}
         <section class="luxury-card rounded-3xl p-6">
             <h2 class="text-sm uppercase tracking-wider text-navy font-bold mb-5">Thanh toán</h2>
             @forelse($booking->payments as $payment)
@@ -206,7 +194,6 @@
         </section>
     </div>
 
-    {{-- THÔNG TIN HUỶ --}}
     @if($booking->cancellation)
         <section class="luxury-card rounded-3xl p-6 mt-6 text-sm">
             <h2 class="text-sm uppercase tracking-wider text-red-700 font-bold mb-3">Thông tin huỷ</h2>
@@ -217,7 +204,6 @@
             @endif
             @php $cancellation = $booking->cancellation; @endphp
             @if((float) $cancellation->refund_amount > 0 || (float) $cancellation->forfeited_amount > 0)
-                {{-- UC12: khách theo dõi được số được hoàn / đã hoàn --}}
                 <p class="text-charcoal mt-2">
                     Hoàn tiền: <strong class="text-navy">{{ $cancellation->refundStatusLabel() }}</strong>
                     · được hoàn {{ number_format((float) $cancellation->refund_amount, 0, ',', '.') }} VND
@@ -228,7 +214,6 @@
                 </p>
             @endif
             @if($cancellation->awaitsGuestBankInfo() && $cancellation->refundedAmount() <= 0)
-                {{-- Phiếu do khách sạn / hệ thống huỷ: khách bổ sung tài khoản để nhận lại tiền --}}
                 <form method="POST" action="{{ route('guest.bookings.refund-bank', $booking) }}" class="mt-4 grid gap-3 sm:grid-cols-3">
                     @csrf
                     <p class="sm:col-span-3 text-wait">Vui lòng cung cấp tài khoản để khách sạn hoàn lại {{ number_format((float) $cancellation->refund_amount, 0, ',', '.') }} VND.</p>
@@ -248,7 +233,6 @@
         </section>
     @endif
 
-    {{-- ĐÁNH GIÁ --}}
     @if($booking->canBeReviewed() && $booking->room)
         @php
             $review = $booking->review;

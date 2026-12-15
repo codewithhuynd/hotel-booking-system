@@ -22,10 +22,6 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-/**
- * UC03 - Quản lý thông tin cá nhân: xem / sửa hồ sơ, đổi email, đổi mật khẩu.
- * Dùng chung cho khách và nhân viên (mỗi vai trò một giao diện).
- */
 class ProfileController extends Controller
 {
     public function edit()
@@ -37,20 +33,12 @@ class ProfileController extends Controller
         ]);
     }
 
-    /** Link xác nhận email mới có hiệu lực trong bao nhiêu phút. */
     private const EMAIL_CHANGE_EXPIRE_MINUTES = 60;
 
-    /**
-     * UC03 - Cập nhật thông tin cá nhân (họ tên, email, số điện thoại, ngày sinh).
-     * QĐ02: luôn sửa tài khoản ĐANG ĐĂNG NHẬP (Auth::user()), không nhận id từ form.
-     * QĐ05: chỉ lấy đúng các trường cho phép, gửi kèm "role" lên cũng bị bỏ qua.
-     */
     public function update(Request $request)
     {
-        /** @var User $user */
         $user = Auth::user();
 
-        // Chuẩn hoá giống lúc đăng ký: email chữ thường, số điện thoại bỏ dấu cách / chấm / gạch.
         $request->merge([
             'full_name' => trim((string) $request->input('full_name')),
             'email' => mb_strtolower(trim((string) $request->input('email'))),
@@ -58,15 +46,12 @@ class ProfileController extends Controller
         ]);
 
         $rules = [
-            'full_name' => ['required', 'string', 'min:2', 'max:100'], // A2 + QĐ03
-            // A5: khách bắt buộc có số điện thoại (giống lúc đăng ký) để khách sạn liên hệ về đơn đặt phòng.
+            'full_name' => ['required', 'string', 'min:2', 'max:100'],
             'phone' => [$user->isGuest() ? 'required' : 'nullable', 'string', 'max:20', 'regex:/^(0|\+84)[0-9]{9,10}$/'],
             'birthday' => ['nullable', 'date', 'before_or_equal:today'],
         ];
 
-        // Email chỉ khách tự đổi được; email nhân viên do chủ khách sạn quản lý (ô email ở trang host chỉ để xem).
         if ($user->isGuest()) {
-            // A3 + A4 + QĐ01 + QĐ04: đúng định dạng, nhận được thư, không trùng tài khoản KHÁC (bỏ qua chính mình).
             $rules['email'] = ['bail', 'required', 'email', 'max:255', new NotDisposableEmail, new EmailDomainAcceptsMail,
                 Rule::unique('users', 'email')->ignore($user->id)];
         }
@@ -87,7 +72,6 @@ class ProfileController extends Controller
         $newEmail = $validated['email'] ?? $user->email;
         $emailChanged = $newEmail !== $user->email;
 
-        // A6: lỗi khi lưu thì báo thất bại; UPDATE lỗi thì CSDL không ghi gì nên dữ liệu cũ giữ nguyên.
         try {
             $user->update([
                 'full_name' => $validated['full_name'],
@@ -95,8 +79,6 @@ class ProfileController extends Controller
                 'birthday' => $validated['birthday'] ?? null,
             ]);
 
-            // Email KHÔNG đổi ngay: lưu vào pending_email, chờ khách bấm link gửi tới email mới.
-            // Nhập lại đúng email hiện tại = huỷ yêu cầu đổi email đang chờ (nếu có).
             $user->forceFill(['pending_email' => $emailChanged ? $newEmail : null])->save();
         } catch (\Throwable $exception) {
             Log::error('Không cập nhật được hồ sơ.', ['user_id' => $user->id, 'exception' => $exception]);
@@ -114,7 +96,6 @@ class ProfileController extends Controller
             : back()->with('error', "Đã lưu thông tin nhưng chưa gửi được email xác nhận tới {$newEmail}. Email đăng nhập vẫn là {$user->email}. Vui lòng thử lại sau.");
     }
 
-    /** Gửi link xác nhận tới email mới. Link có chữ ký nên không sửa tay được, và chỉ khớp với đúng email đang chờ. */
     private function sendEmailChangeLink(User $user): bool
     {
         $confirmUrl = URL::temporarySignedRoute(
@@ -131,24 +112,21 @@ class ProfileController extends Controller
             return true;
         } catch (\Throwable $exception) {
             Log::warning('Không gửi được email xác nhận đổi email.', ['user_id' => $user->id, 'exception' => $exception]);
-            $user->forceFill(['pending_email' => null])->save(); // Không gửi được thì huỷ, tránh treo yêu cầu.
+            $user->forceFill(['pending_email' => null])->save();
 
             return false;
         }
     }
 
-    /** Khách bấm link trong mail gửi tới email mới -> đổi email chính thức. */
     public function confirmEmailChange(Request $request, User $user)
     {
         $email = (string) $request->query('email');
         $redirect = Auth::id() === $user->id ? redirect()->route('profile.edit') : redirect()->route('login');
 
-        // Link cũ (đã đổi xong, đã huỷ, hoặc đã yêu cầu email khác sau đó) thì không dùng được nữa.
         if ($user->pending_email === null || $user->pending_email !== $email) {
             return $redirect->with('error', 'Link xác nhận đổi email không còn hiệu lực.');
         }
 
-        // Trong lúc chờ xác nhận, email này có thể đã bị tài khoản khác đăng ký (QĐ01).
         if (User::where('email', $email)->whereKeyNot($user->id)->exists()) {
             $user->forceFill(['pending_email' => null])->save();
 
@@ -158,13 +136,12 @@ class ProfileController extends Controller
         $user->forceFill([
             'email' => $email,
             'pending_email' => null,
-            'email_verified_at' => now(), // Bấm được link trong hộp thư mới = email mới là thật.
+            'email_verified_at' => now(),
         ])->save();
 
         return $redirect->with(Auth::id() === $user->id ? 'success' : 'status', "Đã đổi email thành {$email}. Từ giờ hãy đăng nhập bằng email mới.");
     }
 
-    /** Huỷ yêu cầu đổi email đang chờ xác nhận. */
     public function cancelEmailChange()
     {
         Auth::user()->forceFill(['pending_email' => null])->save();
@@ -172,10 +149,6 @@ class ProfileController extends Controller
         return back()->with('success', 'Đã huỷ yêu cầu đổi email.');
     }
 
-    /**
-     * Tải ảnh đại diện mới (thay ảnh cũ nếu có).
-     * Chỉ nhận ảnh JPG / PNG / WEBP: không nhận SVG vì file SVG có thể chứa mã JavaScript độc hại.
-     */
     public function updateAvatar(Request $request)
     {
         $request->validate([
@@ -189,24 +162,22 @@ class ProfileController extends Controller
             'avatar.dimensions' => 'Ảnh đại diện phải có kích thước từ 64x64 đến 5000x5000 pixel.',
         ]);
 
-        /** @var User $user */
         $user = Auth::user();
         $oldPath = $user->avatar_path;
 
-        // store() tự đặt tên file ngẫu nhiên: không trùng, không lộ tên file gốc trên máy khách.
         $newPath = $request->file('avatar')->store('avatars', 'public');
 
         try {
             $user->forceFill(['avatar_path' => $newPath])->save();
         } catch (\Throwable $exception) {
-            Storage::disk('public')->delete($newPath); // Lưu CSDL lỗi thì bỏ file vừa tải, giữ ảnh cũ.
+            Storage::disk('public')->delete($newPath);
             Log::error('Không cập nhật được ảnh đại diện.', ['user_id' => $user->id, 'exception' => $exception]);
 
             return back()->with('error', 'Cập nhật ảnh đại diện thất bại. Vui lòng thử lại sau.');
         }
 
         if ($oldPath) {
-            Storage::disk('public')->delete($oldPath); // Xoá ảnh cũ sau khi đã lưu ảnh mới thành công.
+            Storage::disk('public')->delete($oldPath);
         }
 
         return back()->with('success', 'Đã cập nhật ảnh đại diện.');
@@ -214,7 +185,6 @@ class ProfileController extends Controller
 
     public function destroyAvatar()
     {
-        /** @var User $user */
         $user = Auth::user();
 
         if ($user->avatar_path) {
@@ -239,7 +209,6 @@ class ProfileController extends Controller
             'new_password.different' => 'Mật khẩu mới phải khác mật khẩu hiện tại.',
         ]);
 
-        /** @var User $user */
         $user = Auth::user();
 
         if (! Hash::check($request->current_password, $user->password)) {
@@ -293,7 +262,6 @@ class ProfileController extends Controller
             return redirect()->route('login')->with('error', 'Link xác nhận đã hết hạn hoặc đã được sử dụng.');
         }
 
-        /** @var User $user */
         $user = $changeRequest->user;
 
         $user->forceFill([
@@ -314,7 +282,6 @@ class ProfileController extends Controller
         try {
             Mail::to($user->email)->send(new PasswordChangedMail($user));
         } catch (\Throwable $exception) {
-            // Mật khẩu đã đổi xong; lỗi gửi mail thông báo không được làm hỏng luồng.
             Log::warning('Unable to send password changed email.', [
                 'user_id' => $user->id,
                 'exception' => $exception,

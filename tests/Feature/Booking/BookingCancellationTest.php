@@ -11,9 +11,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-/**
- * Huỷ booking và hoàn tiền cọc.
- */
 class BookingCancellationTest extends TestCase
 {
     use RefreshDatabase;
@@ -38,7 +35,6 @@ class BookingCancellationTest extends TestCase
         $this->assertFalse($cancellation->refund_completed);
         $this->assertSame('cancelled', $booking->fresh()->status);
 
-        // UC12: lễ tân / chủ khách sạn ghi nhận lần hoàn tiền, liên kết với giao dịch thu ban đầu.
         $this->actingAs($host)->post(route('host.refunds.store', $booking), [
             'source' => 'tx:'.$payment->transactions()->value('id'),
             'amount' => '300000',
@@ -76,7 +72,7 @@ class BookingCancellationTest extends TestCase
 
     public function test_early_guest_cancellation_still_requires_bank_info_for_refund(): void
     {
-        $booking = Booking::factory()->create(['status' => 'confirmed']); // nhận phòng sau 10 ngày
+        $booking = Booking::factory()->create(['status' => 'confirmed']);
         Payment::factory()->create(['booking_id' => $booking->id, 'status' => 'paid']);
 
         $this->actingAs($booking->user)

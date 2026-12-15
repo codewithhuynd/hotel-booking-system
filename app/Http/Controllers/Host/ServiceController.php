@@ -6,9 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\TitleDescriptionRequest;
 use App\Models\Service;
 
-/**
- * Host quản lý danh sách dịch vụ hiển thị ở trang chủ.
- */
 class ServiceController extends Controller
 {
     public function index()

@@ -9,9 +9,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Host duyệt, check-in, check-out booking.
- */
 class BookingLifecycleTest extends TestCase
 {
     use RefreshDatabase;
@@ -34,14 +31,12 @@ class BookingLifecycleTest extends TestCase
         $payment->update(['status' => 'paid', 'paid_at' => now()]);
         $booking->update(['status' => 'confirmed']);
 
-        // UC14: xác nhận phiếu online đã tự phân đúng phòng khách chọn. UC15: check-in kèm hồ sơ khách lưu trú.
         $this->assertNotNull($booking->fresh()->assigned_at);
         $this->assertSame(1, $booking->roomAssignments()->count());
         $this->actingAs($host)->post(route('host.check-in.store', $booking), $this->checkInData($booking))->assertSessionHas('success');
         $this->assertSame('checked_in', $booking->fresh()->status);
         $this->assertSame('occupied', $booking->room->fresh()->status);
 
-        // Khách trả nốt phần còn lại rồi mới được trả phòng -> hoàn tất luôn.
         Payment::factory()->create(['booking_id' => $booking->id, 'type' => 'final', 'deposit_amount' => $booking->remainingToPay(), 'status' => 'paid']);
 
         $this->post(route('host.bookings.check-out', $booking))->assertRedirect();
@@ -64,7 +59,7 @@ class BookingLifecycleTest extends TestCase
     public function test_host_cannot_check_in_before_check_in_date(): void
     {
         $host = User::factory()->create(['role' => 'host']);
-        $booking = Booking::factory()->create(['status' => 'confirmed']); // nhận phòng sau 10 ngày
+        $booking = Booking::factory()->create(['status' => 'confirmed']);
         Payment::factory()->create(['booking_id' => $booking->id, 'status' => 'paid']);
 
         $booking->update(['assigned_at' => now()]);

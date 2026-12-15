@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Lora:wght@600&display=swap">
     <style>
-        /* Thiết lập cơ bản */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -14,7 +13,7 @@
         }
         body {
             font-family: 'Be Vietnam Pro', system-ui, sans-serif;
-            background: #F9F7F2; /* Nền trắng ngà (phương án C) */
+            background: #F9F7F2;
             color: #23272E;
             padding: 40px 20px;
             display: flex;
@@ -22,27 +21,24 @@
             justify-content: center;
             min-height: 100vh;
         }
-        /* Hộp bọc chính màu trắng */
         .box {
             width: 100%;
             max-width: 600px;
-            background: #ffffff; 
+            background: #ffffff;
             padding: 35px;
             border-radius: 12px;
             border: 1px solid #E3E2DC;
             box-shadow: 0 12px 32px rgba(28, 53, 87, 0.08);
         }
-        /* Tiêu đề */
         h1 {
             font-family: inherit;
-            color: #1C3557; 
+            color: #1C3557;
             font-size: 26px;
             margin-bottom: 25px;
             text-align: center;
             border-bottom: 1px solid #E3E2DC;
             padding-bottom: 12px;
         }
-        /* Khu vực hiển thị thông tin phòng */
         .info-group {
             margin-bottom: 25px;
             background: #FBFAF6;
@@ -57,7 +53,6 @@
         .info-group p:last-child {
             margin-bottom: 0;
         }
-        /* Ô nhập liệu */
         label {
             display: block;
             font-weight: bold;
@@ -77,13 +72,11 @@
             background: #ffffff;
             outline: none;
         }
-        /* Đổi màu viền sang đỏ khi click vào ô nhập */
         input:focus,
         textarea:focus {
             border-color: #1C3557;
             box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
         }
-        /* Hộp báo lỗi dữ liệu */
         .error-box {
             background: #FBF0EE;
             border: 1px solid #F0C9C5;
@@ -99,7 +92,6 @@
             margin-bottom: 14px;
             line-height: 1.4;
         }
-        /* Thông báo hoàn tiền */
         .muted {
             background: #FBF0D9;
             border: 1px dashed #D4BC8A;
@@ -110,7 +102,6 @@
             font-size: 14px;
             line-height: 1.5;
         }
-        /* Nút bấm màu đỏ chủ đạo */
         button {
             width: 100%;
             padding: 14px;
@@ -124,7 +115,7 @@
             transition: background 0.2s;
         }
         button:hover {
-            background: #8A2722; /* Đỏ đậm hơn khi rê chuột vào */
+            background: #8A2722;
         }
     </style>
 </head>
@@ -157,7 +148,6 @@
         @enderror
 
         @php
-            // UC11 bước 4: số tiền hoàn / mất tính theo chính sách (QĐ07).
             $settlement = $booking->cancellationSettlement(false);
             $needsRefund = $settlement['refund'] > 0;
         @endphp

@@ -10,17 +10,8 @@ use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-/**
- * UC14 - Phân phòng: lễ tân chốt phòng cụ thể cho một đặt phòng.
- * QĐ08: chỉ gán phòng cho đặt phòng, KHÔNG đổi trạng thái phòng (phòng thành "Có khách" lúc check-in).
- */
 class RoomAssignmentService
 {
-    /**
-     * Bước 5: tất cả phòng kèm lý do không phù hợp (null = phù hợp), phòng phù hợp xếp trước.
-     *
-     * @return Collection<int, array{room: Room, problem: ?string}>
-     */
     public function candidates(Booking $booking): Collection
     {
         return Room::query()->orderBy('room_code')->get()
@@ -29,14 +20,8 @@ class RoomAssignmentService
             ->values();
     }
 
-    /**
-     * Bước 7-9: kiểm tra lại và lưu phân phòng.
-     *
-     * @throws RoomAssignmentRejectedException
-     */
     public function assign(Booking $booking, int $roomId, User $staff, ?string $note = null): RoomAssignment
     {
-        // Transaction: lỗi ở bất kỳ bước nào thì phân phòng cũ giữ nguyên (A9).
         return DB::transaction(function () use ($booking, $roomId, $staff, $note) {
             $booking = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
 
@@ -44,8 +29,6 @@ class RoomAssignmentService
                 throw new RoomAssignmentRejectedException($reason);
             }
 
-            // QĐ06: khoá dòng phòng được chọn -> hai lễ tân (hoặc một khách đặt online) cùng lúc
-            // nhắm vào phòng này phải xếp hàng; người sau kiểm tra trùng lịch sẽ thấy phiếu của người trước.
             $room = Room::query()->whereKey($roomId)->lockForUpdate()->first();
 
             if (! $room) {
@@ -62,7 +45,6 @@ class RoomAssignmentService
 
             $fromRoomId = $booking->room_id;
 
-            // Giá đã chốt lúc đặt; phòng mới cùng loại nên khách không phải trả thêm.
             $booking->update([
                 'room_id' => $room->id,
                 'assigned_at' => now(),

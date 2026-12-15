@@ -8,9 +8,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Khách tìm và lọc phòng.
- */
 class RoomSearchTest extends TestCase
 {
     use RefreshDatabase;
@@ -115,7 +112,6 @@ class RoomSearchTest extends TestCase
         $this->assertSame(0, Booking::count());
     }
 
-    /** Giá trị sắp xếp không hợp lệ trên URL phải bị bỏ qua, không gây lỗi 500. */
     public function test_room_list_ignores_invalid_sort_value(): void
     {
         Room::factory()->create();
@@ -124,7 +120,6 @@ class RoomSearchTest extends TestCase
         $this->get('/?sort_price=abc')->assertOk();
     }
 
-    /** Bộ lọc dùng chung: chọn sức chứa 4 nghĩa là từ 4 khách trở lên. */
     public function test_room_filter_capacity_four_means_four_or_more(): void
     {
         Room::factory()->create(['capacity' => 2]);

@@ -1,13 +1,3 @@
-{{--
-    UC08 bước 8 - "Cập nhật và hiển thị thông tin mới nhất khi có thay đổi".
-
-    Cứ 20 giây trang hỏi server phiên bản hiện tại của phiếu (Booking::liveVersion()).
-    Nếu khác lúc mở trang (khách sạn vừa duyệt, khách vừa gửi minh chứng cọc...) thì hiện
-    thanh thông báo kèm nút "Tải lại". Không tự tải lại để người dùng không mất dữ liệu đang nhập.
-    Tab bị ẩn thì tạm dừng hỏi cho đỡ tốn tài nguyên.
-
-    Tham số: $statusUrl (route ...bookings.status), $liveVersion (phiên bản lúc render trang).
---}}
 <div id="booking-live-banner" role="status" aria-live="polite"
      style="display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;
             background:#1C3557;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);
@@ -32,16 +22,15 @@
 
             try {
                 const response = await fetch(statusUrl, { headers: { 'Accept': 'application/json' } });
-                if (!response.ok) return; // Lỗi tạm thời: lần sau hỏi lại.
+                if (!response.ok) return;
 
                 const data = await response.json();
                 if (data.version !== initialVersion) {
                     statusText.textContent = ' (trạng thái: ' + data.status_label + ')';
                     banner.style.display = 'flex';
-                    clearInterval(timer); // Đã báo rồi, không cần hỏi tiếp.
+                    clearInterval(timer);
                 }
             } catch (e) {
-                // Mất mạng tạm thời: bỏ qua, lần sau hỏi lại.
             }
         }
 

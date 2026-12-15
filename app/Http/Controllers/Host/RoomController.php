@@ -12,10 +12,6 @@ use App\Models\RoomStatusLog;
 use App\Services\RoomStatusService;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Host quản lý phòng: thêm, sửa, xoá và mở lại phòng sau khi dọn / bảo trì.
- * Dữ liệu form được kiểm tra trong App\Http\Requests\RoomRequest.
- */
 class RoomController extends Controller
 {
     public function index()
@@ -49,16 +45,12 @@ class RoomController extends Controller
         $newStatus = $validated['status'];
         unset($validated['status']);
 
-        // UC13: đổi trạng thái qua cùng bộ luật với trang "Trạng thái phòng" (A3, A4, QĐ07)
-        // và được ghi lịch sử (QĐ08).
         if ($newStatus !== $room->status) {
             if ($problem = $room->statusChangeProblem($newStatus)) {
                 return back()->withInput()->withErrors(['status' => $problem]);
             }
         }
 
-        // Không hạ sức chứa xuống dưới số khách của phiếu còn hiệu lực: khách đã đặt sẽ không còn chỗ,
-        // và "loại phòng" (suy ra từ sức chứa) đổi theo làm lệch luật phân phòng UC14.
         if ((int) $validated['capacity'] < $room->capacity) {
             $tooBig = $room->bookings()
                 ->whereIn('status', BookingStatus::activeValues())
@@ -85,7 +77,6 @@ class RoomController extends Controller
             ->with('success', 'Đã cập nhật thông tin phòng.');
     }
 
-    /** Dọn xong hoặc bảo trì xong → mở phòng cho khách đặt lại (UC13, có ghi lịch sử). */
     public function markAvailable(Room $room, RoomStatusService $statuses)
     {
         if (! in_array($room->status, [RoomStatus::Cleaning->value, RoomStatus::Maintenance->value], true)) {
@@ -101,7 +92,6 @@ class RoomController extends Controller
         return redirect()->route('host.rooms.index')->with('success', 'Phòng đã sẵn sàng phục vụ.');
     }
 
-    /** Xoá mềm phòng (SoftDeletes). Không cho xoá khi còn booking chưa kết thúc. */
     public function destroy(Room $room)
     {
         $hasActiveBookings = $room->bookings()

@@ -5,7 +5,6 @@
 @section('content')
 
 <style>
-    /* Tổng thể & Typography */
     .edit-settings-container {
         font-family: inherit;
         max-width: 900px;
@@ -22,7 +21,6 @@
         margin-bottom: 1.5rem;
     }
 
-    /* Khối thẻ form (Card) */
     .edit-settings-container .card {
         background: white;
         padding: 2rem;
@@ -31,7 +29,6 @@
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
 
-    /* Phân vùng nhóm form */
     .form-section {
         margin-bottom: 2rem;
     }
@@ -48,7 +45,6 @@
         letter-spacing: 0.05em;
     }
 
-    /* Hệ thống lưới ô nhập liệu (Grid Form) */
     .form-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
@@ -65,7 +61,6 @@
         grid-column: 1 / -1;
     }
 
-    /* Thiết kế nhãn và ô nhập liệu */
     .form-group label {
         font-size: 0.85rem;
         font-weight: 600;
@@ -96,7 +91,6 @@
         box-shadow: 0 0 0 3px rgba(28, 53, 87, 0.1);
     }
 
-    /* Định dạng thông báo lỗi validation */
     .error-message {
         color: #A3302A;
         font-size: 0.85rem;
@@ -104,7 +98,6 @@
         font-weight: 500;
     }
 
-    /* Thiết kế khu vực Upload file & Thumbnail */
     .file-upload-wrapper {
         display: flex;
         flex-direction: column;
@@ -152,7 +145,6 @@
         border: 1px solid #CFCDC4;
     }
 
-    /* Hệ thống nút bấm chính chủ của bạn */
     .btn-submit {
         padding: 12px 24px;
         background: #1C3557;
@@ -186,7 +178,6 @@
             @csrf
             @method('PUT')
 
-            <!-- PHẦN 1: CẤU HÌNH BANNER CHÍNH (HERO) -->
             <div class="form-section">
                 <h2>Thiết lập Hero</h2>
 
@@ -241,7 +232,6 @@
                 </div>
             </div>
 
-            <!-- PHẦN 2: THÔNG TIN LIÊN HỆ -->
             <div class="form-section">
                 <h2>Thông tin liên hệ</h2>
 
@@ -292,7 +282,6 @@
                 </div>
             </div>
 
-            <!-- NÚT BẤM LƯU GỐC DUY NHẤT -->
             <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #F3F1EA;">
                 <button type="submit" class="btn-submit">
                     Lưu thay đổi

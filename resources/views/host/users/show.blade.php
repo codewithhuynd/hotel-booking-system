@@ -8,7 +8,6 @@
     font-family: inherit;
 ">
 
-    <!-- HEADER -->
     <div style="
         display:flex;
         justify-content:space-between;
@@ -67,7 +66,6 @@
 
     </div>
 
-    <!-- USER INFO CARD -->
     <div style="
         background:white;
         border-radius:30px;
@@ -77,7 +75,6 @@
         margin-bottom:30px;
     ">
 
-        <!-- TOP -->
         <div style="
             padding:32px;
             border-bottom:1px solid #F3F1EA;
@@ -171,7 +168,6 @@
 
         </div>
 
-        <!-- DETAILS -->
         <div style="
             padding:32px;
         ">
@@ -182,7 +178,6 @@
                 gap:24px;
             ">
 
-                <!-- NAME -->
                 <div style="
                     padding:24px;
                     border-radius:22px;
@@ -211,7 +206,6 @@
 
                 </div>
 
-                <!-- EMAIL -->
                 <div style="
                     padding:24px;
                     border-radius:22px;
@@ -241,7 +235,6 @@
 
                 </div>
 
-                <!-- PHONE -->
                 <div style="
                     padding:24px;
                     border-radius:22px;
@@ -276,7 +269,6 @@
 
     </div>
 
-    <!-- BOOKING HEADER -->
     <div style="
         display:flex;
         justify-content:space-between;
@@ -336,7 +328,6 @@
 
     @if($bookings->isEmpty())
 
-    <!-- EMPTY -->
     <div style="
         background:white;
         border:2px dashed #CFCDC4;
@@ -375,7 +366,6 @@
 
     @else
 
-    <!-- TABLE -->
     <div style="
         background:white;
         border-radius:30px;
@@ -480,7 +470,6 @@
                     onmouseover="this.style.background='#FBFAF6'"
                     onmouseout="this.style.background='white'">
 
-                        <!-- ID -->
                         <td style="
                             padding:22px;
                             color:#5A626E;
@@ -489,7 +478,6 @@
                             #{{ $booking->id }}
                         </td>
 
-                        <!-- ROOM -->
                         <td style="
                             padding:22px;
                             font-weight:700;
@@ -498,7 +486,6 @@
                             <i class="fa-solid fa-bed" aria-hidden="true"></i> {{ $booking->room->room_name ?? 'Không có dữ liệu' }}
                         </td>
 
-                        <!-- CHECKIN -->
                         <td style="
                             padding:22px;
                             color:#2C3139;
@@ -507,7 +494,6 @@
                             {{ $booking->check_in_date?->format('d/m/Y') }}
                         </td>
 
-                        <!-- CHECKOUT -->
                         <td style="
                             padding:22px;
                             color:#2C3139;
@@ -516,7 +502,6 @@
                             {{ $booking->check_out_date?->format('d/m/Y') }}
                         </td>
 
-                        <!-- STATUS -->
                         <td style="padding:22px;">
 
                             <span style="
@@ -544,7 +529,6 @@
 
                         </td>
 
-                        <!-- TOTAL -->
                         <td style="
                             padding:22px;
                             color:#1F6B3A;
@@ -554,7 +538,6 @@
                             {{ number_format($booking->total_price) }} VNĐ
                         </td>
 
-                        <!-- BOOKED -->
                         <td style="
                             padding:22px;
                             color:#5A626E;

@@ -6,19 +6,13 @@ use App\Models\PaymentTransaction;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/**
- * UC12 bước 7-9: kiểm tra thông tin lễ tân nhập khi ghi nhận hoàn tiền.
- * Giới hạn số tiền theo chính sách (QĐ03) và theo từng giao dịch (QĐ11) kiểm tra trong RefundService,
- * vì cần khoá dữ liệu để tránh hai người cùng hoàn một lúc.
- */
 class RecordRefundRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // Middleware "role:host,receptionist" ở routes đã kiểm tra quyền.
+        return true;
     }
 
-    /** Chuẩn hoá số tiền ("1.500.000" -> 1500000) và mã lệnh chuyển khoản (bỏ khoảng trắng, viết hoa). */
     protected function prepareForValidation(): void
     {
         $banking = $this->input('method') === PaymentTransaction::METHOD_BANKING;
@@ -36,10 +30,9 @@ class RecordRefundRequest extends FormRequest
         $banking = 'required_if:method,'.PaymentTransaction::METHOD_BANKING;
 
         return [
-            'source' => ['required', 'string', 'max:40'],                                          // QĐ09
-            'amount' => ['required', 'integer', 'min:1'],                                          // A6
-            'method' => ['required', Rule::in(array_keys(PaymentTransaction::methodOptions()))],  // QĐ07
-            // A8: chuyển khoản phải có tài khoản nhận tiền và mã lệnh chuyển để đối soát.
+            'source' => ['required', 'string', 'max:40'],
+            'amount' => ['required', 'integer', 'min:1'],
+            'method' => ['required', Rule::in(array_keys(PaymentTransaction::methodOptions()))],
             'bank_name' => ['nullable', $banking, 'string', 'max:255'],
             'bank_account_number' => ['nullable', $banking, 'string', 'max:30', 'regex:/^[0-9A-Za-z\-]+$/'],
             'bank_account_name' => ['nullable', $banking, 'string', 'max:255'],
@@ -48,11 +41,10 @@ class RecordRefundRequest extends FormRequest
                 $banking,
                 'string',
                 'max:100',
-                Rule::unique('refund_transactions', 'reference_code')->where('method', PaymentTransaction::METHOD_BANKING), // QĐ11
+                Rule::unique('refund_transactions', 'reference_code')->where('method', PaymentTransaction::METHOD_BANKING),
             ],
-            'note' => ['nullable', 'string', 'max:500'],                                           // QĐ10: lý do / ghi chú
+            'note' => ['nullable', 'string', 'max:500'],
             'idempotency_key' => ['required', 'string', 'max:64'],
-            // QĐ08 / A7: chỉ ghi nhận khi lễ tân xác nhận đã hoàn tiền thực tế thành công.
             'refund_done' => ['accepted'],
         ];
     }

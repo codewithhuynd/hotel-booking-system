@@ -6,21 +6,16 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('hotel_settings', function (Blueprint $table) {
 
             $table->id();
 
-            // HERO
             $table->string('hero_title')->nullable();
             $table->text('hero_description')->nullable();
             $table->string('hero_image')->nullable();
 
-            // CONTACT
             $table->string('hotline')->nullable();
             $table->string('email')->nullable();
 
@@ -40,9 +35,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('hotel_settings');

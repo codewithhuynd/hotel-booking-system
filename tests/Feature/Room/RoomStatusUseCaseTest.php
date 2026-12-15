@@ -10,10 +10,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Kiểm thử UC13 - Quản lý trạng thái phòng.
- * Tên test ghi rõ mục được kiểm tra: luồng chính, A1-A7, QĐ01-QĐ08.
- */
 class RoomStatusUseCaseTest extends TestCase
 {
     use RefreshDatabase;
@@ -52,18 +48,14 @@ class RoomStatusUseCaseTest extends TestCase
         ]);
     }
 
-    // ================= Luồng chính =================
-
     public function test_main_flow_receptionist_updates_room_status(): void
     {
-        // Bước 1-2
         $this->actingAs($this->receptionist)->get(route('host.room-status.index'))
             ->assertOk()
             ->assertSee('P101')
             ->assertSee('Phòng Hướng Biển')
             ->assertSee('Đang dọn');
 
-        // Bước 4
         $this->actingAs($this->receptionist)->get(route('host.room-status.show', $this->room))
             ->assertOk()
             ->assertSee('P101')
@@ -71,7 +63,6 @@ class RoomStatusUseCaseTest extends TestCase
             ->assertSee('Đang dọn')
             ->assertSee('Còn trống');
 
-        // Bước 5-9
         $this->travelTo(now()->setTime(10, 15));
         $this->change('available', ['note' => 'Dọn xong'])
             ->assertRedirect(route('host.room-status.show', $this->room))
@@ -82,7 +73,6 @@ class RoomStatusUseCaseTest extends TestCase
         $this->assertSame($this->receptionist->id, $room->status_changed_by);
         $this->assertTrue($room->status_changed_at->equalTo(now()));
 
-        // QĐ08
         $log = RoomStatusLog::sole();
         $this->assertSame(['cleaning', 'available', 'manual', 'Dọn xong', $this->receptionist->id],
             [$log->from_status, $log->to_status, $log->source, $log->note, $log->changed_by_user_id]);
@@ -105,8 +95,6 @@ class RoomStatusUseCaseTest extends TestCase
             ->assertSee('Có khách');
     }
 
-    // ================= A1 - A2 =================
-
     public function test_a1_must_login_and_be_staff(): void
     {
         $this->get(route('host.room-status.index'))->assertRedirect(route('login'));
@@ -127,12 +115,9 @@ class RoomStatusUseCaseTest extends TestCase
         $this->actingAs($this->receptionist)->get(route('host.room-status.index', ['q' => 'XYZ']))
             ->assertSee('Không tìm thấy phòng có mã hoặc tên &quot;XYZ&quot;. Phòng không tồn tại.', false);
 
-        // Gõ đúng mã phòng -> mở thẳng trang cập nhật
         $this->actingAs($this->receptionist)->get(route('host.room-status.index', ['q' => 'P101']))
             ->assertRedirect(route('host.room-status.show', $this->room));
     }
-
-    // ================= A3 - A5 =================
 
     public function test_a3_room_with_staying_guest_cannot_become_available_or_cleaning(): void
     {
@@ -146,7 +131,6 @@ class RoomStatusUseCaseTest extends TestCase
         $this->assertStringContainsString('Phòng đang có khách lưu trú (đặt phòng BK-STAY0001',
             session('errors')->first('status'));
 
-        // Bước 6 làm sẵn: các lựa chọn bị khoá kèm lý do
         $this->actingAs($this->receptionist)->get(route('host.room-status.show', $this->room))
             ->assertSee('Đang có khách lưu trú')
             ->assertSee('Không thể chuyển sang &quot;Còn trống&quot;', false);
@@ -211,8 +195,6 @@ class RoomStatusUseCaseTest extends TestCase
         $this->assertSame(0, RoomStatusLog::count());
     }
 
-    // ================= A6 - A7 =================
-
     public function test_a6_leaving_without_confirming_keeps_status(): void
     {
         $this->actingAs($this->receptionist)->get(route('host.room-status.show', $this->room))
@@ -234,8 +216,6 @@ class RoomStatusUseCaseTest extends TestCase
         $this->assertNull($this->room->fresh()->status_changed_at);
     }
 
-    // ================= QĐ03 / QĐ05 / QĐ06 =================
-
     public function test_qd05_cleaning_room_does_not_take_guests_today(): void
     {
         $today = today()->toDateString();
@@ -244,7 +224,6 @@ class RoomStatusUseCaseTest extends TestCase
         $this->assertNotNull($this->room->unavailableReason($today, $tomorrow));
         $this->assertFalse(Room::availableBetween($today, $tomorrow)->whereKey($this->room->id)->exists());
 
-        // Ngày sau thì phòng đã dọn xong -> vẫn nhận đặt trước.
         $this->assertNull($this->room->unavailableReason($tomorrow, today()->addDays(2)->toDateString()));
     }
 
@@ -269,8 +248,6 @@ class RoomStatusUseCaseTest extends TestCase
         $this->assertSame('confirmed', $booking->fresh()->status);
     }
 
-    // ================= QĐ08: mọi thay đổi đều được ghi lại =================
-
     public function test_qd08_check_in_and_check_out_are_logged(): void
     {
         $this->room->update(['status' => 'available']);
@@ -279,7 +256,7 @@ class RoomStatusUseCaseTest extends TestCase
         $booking = Booking::factory()->create([
             'room_id' => $this->room->id,
             'status' => 'confirmed',
-            'total_price' => 300000, // cọc 300k = trả đủ, để check-out được
+            'total_price' => 300000,
             'assigned_at' => now(),
             'check_in_date' => today()->toDateString(),
             'check_out_date' => today()->addDays(2)->toDateString(),

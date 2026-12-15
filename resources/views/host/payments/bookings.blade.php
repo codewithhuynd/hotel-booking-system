@@ -1,4 +1,3 @@
-{{-- UC10 bước 1-3: danh sách đặt phòng và trạng thái thanh toán; tìm theo mã / tên / SĐT để chọn phiếu cần thu tiền. --}}
 @extends('host.layouts.app')
 
 @section('title', 'Quản lý thanh toán')
@@ -78,7 +77,6 @@
                 @empty
                     <tr>
                         <td colspan="9" style="text-align:center;padding:36px;color:#5A626E;">
-                            {{-- A1: không tìm thấy đặt phòng --}}
                             <i class="fa-solid fa-magnifying-glass" style="display:block;font-size:22px;color:#5A626E;margin-bottom:8px;"></i>
                             {{ $notFoundMessage }}
                         </td>

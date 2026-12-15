@@ -1,4 +1,3 @@
-{{-- CSS dùng chung cho các trang nghiệp vụ của nhân viên: tiếp nhận đặt phòng (UC07), ghi nhận thanh toán (UC10). Bọc nội dung trong <div class="staff-page">. --}}
 <style>
     .staff-page{ font-family: inherit; max-width: 960px; margin: 0 auto; padding: 20px; color: #23272E; }
     .staff-page h1{ font-size: 1.75rem; font-weight: 700; margin: 0 0 4px; color: #1C3557; }

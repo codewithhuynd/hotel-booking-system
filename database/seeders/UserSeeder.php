@@ -10,11 +10,6 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        /*
-        |--------------------------------------------------------------------------
-        | HOST (chủ khách sạn — có thể tạo thêm host khác sau khi đăng nhập)
-        |--------------------------------------------------------------------------
-        */
 
         $host = User::create([
             'full_name' => 'Hotel Host',
@@ -25,12 +20,6 @@ class UserSeeder extends Seeder
             'role' => 'host',
         ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | LỄ TÂN (receptionist) — duyệt booking, check-in/out, xác nhận thanh toán
-        |--------------------------------------------------------------------------
-        */
-
         $receptionist = User::create([
             'full_name' => 'Le Tan Khach San',
             'email' => 'letan@gmail.com',
@@ -40,16 +29,8 @@ class UserSeeder extends Seeder
             'role' => 'receptionist',
         ]);
 
-        // Tài khoản nhân viên do hệ thống cấp: đánh dấu đã xác minh email để đăng nhập dùng thử được ngay (khu vực /host yêu cầu email đã xác minh).
-        // Không truyền email_verified_at vào create() vì cột này không nằm trong $fillable nên sẽ bị bỏ qua.
         $host->markEmailAsVerified();
         $receptionist->markEmailAsVerified();
-
-        /*
-        |--------------------------------------------------------------------------
-        | GUEST 1
-        |--------------------------------------------------------------------------
-        */
 
         User::create([
             'full_name' => 'Nguyen Van A',
@@ -59,12 +40,6 @@ class UserSeeder extends Seeder
             'birthday' => '2004-05-10',
             'role' => 'guest',
         ]);
-
-        /*
-        |--------------------------------------------------------------------------
-        | GUEST 2
-        |--------------------------------------------------------------------------
-        */
 
         User::create([
             'full_name' => 'Tran Thi B',

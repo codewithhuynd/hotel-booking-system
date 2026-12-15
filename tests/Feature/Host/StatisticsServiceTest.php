@@ -11,9 +11,6 @@ use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Thống kê doanh thu và công suất phòng.
- */
 class StatisticsServiceTest extends TestCase
 {
     use RefreshDatabase;
@@ -87,7 +84,6 @@ class StatisticsServiceTest extends TestCase
         ]);
     }
 
-    /** booking đang chờ duyệt / chờ cọc không được tính vào công suất phòng. */
     public function test_occupancy_ignores_unconfirmed_bookings(): void
     {
         $room = Room::factory()->create();

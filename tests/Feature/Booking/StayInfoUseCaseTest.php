@@ -12,11 +12,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-/**
- * Kiểm thử UC16 - Quản lý thông tin lưu trú của khách.
- * Tên test ghi rõ mục được kiểm tra: luồng chính, E1-E7, QĐ01-QĐ06.
- * Phiếu mẫu: khách "Nguyễn Văn An" đã check-in phòng P101 (sức chứa 3), CCCD 001090012345.
- */
 class StayInfoUseCaseTest extends TestCase
 {
     use RefreshDatabase;
@@ -55,7 +50,6 @@ class StayInfoUseCaseTest extends TestCase
         ]);
     }
 
-    /** Dữ liệu form hiện tại (lễ tân mở form rồi sửa vài ô). */
     private function form(array $primary = [], array $companions = []): array
     {
         return [
@@ -79,26 +73,20 @@ class StayInfoUseCaseTest extends TestCase
             ->put(route('host.stays.update', $this->booking), $data);
     }
 
-    // ================= Luồng chính =================
-
     public function test_main_flow_view_and_update_stay_info(): void
     {
-        // Bước 1-2
         $this->actingAs($this->receptionist)->get(route('host.stays.index'))
             ->assertOk()->assertSee('P101')->assertSee('BK-STAYINFO')->assertSee('Nguyễn Văn An');
 
-        // Bước 3-4
         $this->actingAs($this->receptionist)->get(route('host.stays.show', $this->booking))
             ->assertOk()
             ->assertSee('Nguyễn Văn An')
             ->assertSee('Người đứng tên')
             ->assertSee(today()->format('d/m/Y').' - '.today()->addDays(2)->format('d/m/Y'));
 
-        // Bước 5-6
         $this->actingAs($this->receptionist)->get(route('host.stays.edit', $this->booking))
             ->assertOk()->assertSee('Đang lưu ••••••••2345');
 
-        // Bước 7-10: sửa SĐT, email và thêm một người đi cùng (trẻ em, không giấy tờ)
         $this->save($this->form(['phone' => '0987 654 321', 'email' => 'an@example.com'], [
             ['full_name' => 'Nguyễn Bé Na', 'date_of_birth' => '2018-01-10', 'document_type' => '', 'document_number' => '', 'nationality' => 'Việt Nam'],
         ]))
@@ -111,7 +99,6 @@ class StayInfoUseCaseTest extends TestCase
         $child = StayGuest::where('is_primary', false)->sole();
         $this->assertSame(['Nguyễn Bé Na', null, null], [$child->full_name, $child->document_type, $child->document_number]);
 
-        // QĐ05
         $log = StayInfoLog::sole();
         $this->assertSame($this->receptionist->id, $log->changed_by_user_id);
         $this->actingAs($this->receptionist)->get(route('host.stays.show', $this->booking))
@@ -125,14 +112,12 @@ class StayInfoUseCaseTest extends TestCase
             'document_number' => 'B1234567', 'document_last4' => '4567', 'nationality' => 'Việt Nam', 'is_primary' => false,
         ]);
 
-        // Sửa tên người đi cùng, giữ số hộ chiếu cũ
         $this->save($this->form([], [
             ['id' => $companion->id, 'full_name' => 'Trần Thị Bích', 'date_of_birth' => '1992-02-02', 'document_type' => 'passport', 'document_number' => '', 'nationality' => 'Việt Nam'],
         ]))->assertSessionHas('success', fn ($m) => str_contains($m, 'Sửa 1 người đi cùng'));
 
         $this->assertSame(['Trần Thị Bích', 'B1234567'], [$companion->fresh()->full_name, $companion->fresh()->document_number]);
 
-        // Bỏ dòng người đi cùng khỏi form -> xoá
         $this->save($this->form())->assertSessionHas('success', fn ($m) => str_contains($m, 'Xoá 1 người đi cùng'));
         $this->assertNull($companion->fresh());
     }
@@ -142,8 +127,6 @@ class StayInfoUseCaseTest extends TestCase
         $this->save($this->form())->assertSessionHas('success', 'Không có thông tin nào thay đổi.');
         $this->assertSame(0, StayInfoLog::count());
     }
-
-    // ================= E1 / QĐ01 =================
 
     public function test_e1_qd01_must_login_and_be_staff(): void
     {
@@ -155,8 +138,6 @@ class StayInfoUseCaseTest extends TestCase
 
         $this->assertSame('0912345678', $this->primary->fresh()->phone);
     }
-
-    // ================= E2 / E3 / QĐ02 =================
 
     public function test_e2_stay_not_found(): void
     {
@@ -197,8 +178,6 @@ class StayInfoUseCaseTest extends TestCase
         $this->actingAs($this->receptionist)->get(route('host.stays.index'))->assertDontSee('<td>BK-STAYINFO</td>', false);
     }
 
-    // ================= E4 / E5 / QĐ03 =================
-
     public function test_e4_invalid_data(): void
     {
         $this->save($this->form(['document_number' => '123']))
@@ -227,7 +206,6 @@ class StayInfoUseCaseTest extends TestCase
             ['full_name' => 'Bé Na', 'date_of_birth' => '', 'document_type' => '', 'document_number' => '', 'nationality' => 'Việt Nam'],
         ]))->assertSessionHasErrors(['companions.0.date_of_birth' => 'Vui lòng nhập ngày sinh người đi cùng.']);
 
-        // Đổi loại giấy tờ mà không nhập số mới
         $this->save($this->form(['document_type' => 'passport']))
             ->assertSessionHasErrors(['primary.document_number' => 'Vui lòng nhập số giấy tờ tùy thân của người đứng tên (bắt buộc khi đổi loại giấy tờ).']);
 
@@ -243,8 +221,6 @@ class StayInfoUseCaseTest extends TestCase
 
         $this->assertSame(1, StayGuest::count());
     }
-
-    // ================= E6 / E7 =================
 
     public function test_e6_cancel_keeps_old_data(): void
     {
@@ -264,8 +240,6 @@ class StayInfoUseCaseTest extends TestCase
 
         $this->assertSame('0912345678', $this->primary->fresh()->phone);
     }
-
-    // ================= QĐ04 / QĐ06 =================
 
     public function test_qd04_cannot_change_booking_code_or_payments(): void
     {

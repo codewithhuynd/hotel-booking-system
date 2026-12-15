@@ -1,12 +1,6 @@
 <script>
     document.addEventListener('DOMContentLoaded', function() {
 
-        /*
-        |--------------------------------------------------------------------------
-        | ROOM IMAGE SLIDER
-        |--------------------------------------------------------------------------
-        */
-
         const sliders = {};
 
         window.changeSlide = function(roomId, direction) {
@@ -34,13 +28,6 @@
             slides[sliders[roomId]].style.display = 'block';
         };
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | AUTO SCROLL TO ROOMS AFTER SEARCH
-        |--------------------------------------------------------------------------
-        */
-
         if (window.location.search.length > 0) {
 
             const rooms = document.getElementById('rooms');
@@ -56,13 +43,6 @@
                 }, 200);
             }
         }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | ACTIVE NAVBAR LINK WHEN SCROLLING
-        |--------------------------------------------------------------------------
-        */
 
         const sections = document.querySelectorAll("section[id]");
         const navLinks = document.querySelectorAll(".nav-link");
@@ -90,13 +70,6 @@
             });
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | NAVBAR SCROLL EFFECT
-        |--------------------------------------------------------------------------
-        */
-
         const navbar = document.querySelector('.navbar');
 
         function updateNavbar() {
@@ -108,13 +81,6 @@
             }
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | MOBILE MENU
-        |--------------------------------------------------------------------------
-        */
-
         const menuToggle = document.getElementById('menuToggle');
         const navWrapper = document.querySelector('.nav-wrapper');
 
@@ -124,12 +90,6 @@
                 navWrapper.classList.toggle('active');
             });
 
-            /*
-            |--------------------------------------------------------------------------
-            | AUTO CLOSE MENU WHEN CLICK LINK
-            |--------------------------------------------------------------------------
-            */
-
             navLinks.forEach(link => {
 
                 link.addEventListener('click', () => {
@@ -138,13 +98,6 @@
             });
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | SCROLL EVENTS
-        |--------------------------------------------------------------------------
-        */
-
         window.addEventListener('scroll', () => {
 
             updateNavbar();
@@ -152,18 +105,10 @@
 
         });
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | INITIAL RUN
-        |--------------------------------------------------------------------------
-        */
-
         updateNavbar();
         updateActiveNav();
 
     });
-
 
     const mapModal = document.getElementById('mapModal');
 

@@ -93,7 +93,7 @@
     }
 
     thead th{
-        background:#1C3557; /* 🔵 xanh đậm giống trang trước */
+        background:#1C3557;
         color:white;
         font-size:13px;
         text-align:left;
@@ -157,7 +157,6 @@
 
     @include('host.payments.partials.tabs')
 
-    <!-- HEADER -->
     <div class="page-header">
 
         <div>
@@ -172,7 +171,6 @@
 
     </div>
 
-    <!-- ALERT -->
     @if(session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
@@ -196,7 +194,6 @@
         ],
     ])
 
-    <!-- TABLE -->
     <div class="table-wrapper">
 
         <table>

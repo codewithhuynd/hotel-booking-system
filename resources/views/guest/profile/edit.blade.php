@@ -4,7 +4,6 @@
 
 @push('scripts')
     <script>
-        // Chọn ảnh xong: hiện ảnh xem trước và nút "Lưu ảnh" (ảnh chỉ được lưu khi bấm nút).
         document.getElementById('avatar-input')?.addEventListener('change', function () {
             const file = this.files[0];
             if (!file) return;
@@ -23,11 +22,8 @@
 @endpush
 
 @section('content')
-<!-- CONTENT -->
 
 <div class="max-w-6xl mx-auto px-4 md:px-8">
-
-    <!-- HERO -->
 
     <div class="glass-card rounded-2xl p-8 md:p-10 mb-10 relative overflow-hidden">
 
@@ -35,14 +31,12 @@
 
         <div class="relative z-10 flex flex-col md:flex-row md:items-center gap-8">
 
-            <!-- ẢNH ĐẠI DIỆN -->
             <div class="flex flex-col items-center gap-3 shrink-0">
 
                 <div id="avatar-current" class="shadow-xl rounded-full">
                     @include('partials.user-avatar', ['user' => $user, 'size' => 112])
                 </div>
 
-                {{-- Xem trước ảnh vừa chọn, trước khi bấm Lưu ảnh --}}
                 <img id="avatar-preview" alt="Xem trước ảnh đại diện"
                      class="hidden w-28 h-28 rounded-full object-cover border border-line shadow-xl">
 
@@ -104,8 +98,6 @@
 
     </div>
 
-    <!-- SUCCESS -->
-
     @if(session('success'))
 
         <div class="mb-8 rounded-2xl border border-ok-line bg-ok-soft px-5 py-4 text-ok flex items-center gap-3">
@@ -129,8 +121,6 @@
         </div>
 
     @endif
-
-    <!-- ERRORS -->
 
     @if($errors->any())
 
@@ -158,11 +148,7 @@
 
     @endif
 
-    <!-- FORM GRID -->
-
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-
-        <!-- PROFILE -->
 
         <div class="glass-card rounded-2xl p-8">
 
@@ -272,7 +258,6 @@
 
             </form>
 
-            {{-- Đang có email mới chờ xác nhận (đặt ngoài form trên vì HTML không cho form lồng nhau). --}}
             @if($user->pending_email)
                 <div class="mt-6 rounded-2xl border border-gold bg-wait-soft px-5 py-4 text-sm text-wait">
                     <p>
@@ -288,8 +273,6 @@
             @endif
 
         </div>
-
-        <!-- PASSWORD -->
 
         <div class="glass-card rounded-2xl p-8">
 

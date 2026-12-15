@@ -1,4 +1,3 @@
-<!-- GIỚI THIỆU -->
 <section id="about" class="about-section">
 
     <div class="section-title">

@@ -10,11 +10,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
-/**
- * Kiểm thử UC03 - Quản lý thông tin cá nhân.
- * Tên test ghi rõ mục được kiểm tra: luồng chính, A1-A6, luồng đổi mật khẩu B1-B4, quy định QĐ01-QĐ07.
- * (Bước xác nhận đổi mật khẩu qua email được kiểm thử chi tiết ở tests/Feature/Auth/PasswordChangeTest.php.)
- */
 class ProfileUseCaseTest extends TestCase
 {
     use RefreshDatabase;
@@ -44,7 +39,6 @@ class ProfileUseCaseTest extends TestCase
             ], $overrides));
     }
 
-    /** Lấy link xác nhận trong mail đổi email vừa gửi. */
     private function sentConfirmUrl(): string
     {
         $url = null;
@@ -56,8 +50,6 @@ class ProfileUseCaseTest extends TestCase
 
         return $url;
     }
-
-    // ================= Luồng chính =================
 
     public function test_a1_guest_not_logged_in_is_sent_to_login(): void
     {
@@ -85,11 +77,8 @@ class ProfileUseCaseTest extends TestCase
         $this->assertSame('Trần Thị B', $this->guest->full_name);
         $this->assertSame('0912345678', $this->guest->phone);
 
-        // Bước 10: trang hồ sơ hiển thị thông tin mới.
         $this->get(route('profile.edit'))->assertSee('value="Trần Thị B"', false);
     }
-
-    // ================= Luồng thay thế =================
 
     public function test_a2_qd03_empty_name_is_rejected(): void
     {
@@ -146,8 +135,6 @@ class ProfileUseCaseTest extends TestCase
         $this->assertSame('Nguyễn Văn A', $this->guest->fresh()->full_name);
     }
 
-    // ================= Đổi email (A3, A4, QĐ01, QĐ04) =================
-
     public function test_changing_email_requires_confirmation_from_new_address(): void
     {
         Mail::fake();
@@ -155,7 +142,6 @@ class ProfileUseCaseTest extends TestCase
         $this->update(['email' => 'Moi@Example.com'])
             ->assertSessionHas('success');
 
-        // Chưa đổi ngay: email cũ vẫn dùng, email mới nằm chờ.
         $this->guest->refresh();
         $this->assertSame('khach@example.com', $this->guest->email);
         $this->assertSame('moi@example.com', $this->guest->pending_email);
@@ -163,7 +149,6 @@ class ProfileUseCaseTest extends TestCase
 
         $this->get(route('profile.edit'))->assertSee('Đang chờ xác nhận email mới');
 
-        // Bấm link trong mail -> đổi chính thức.
         $this->get($this->sentConfirmUrl())
             ->assertRedirect(route('profile.edit'))
             ->assertSessionHas('success');
@@ -173,7 +158,6 @@ class ProfileUseCaseTest extends TestCase
         $this->assertNull($this->guest->pending_email);
         $this->assertNotNull($this->guest->email_verified_at);
 
-        // Đăng nhập bằng email mới được, email cũ thì không.
         $this->post(route('logout'));
         $this->post(route('login'), ['email' => 'khach@example.com', 'password' => 'matkhau123'])->assertSessionHasErrors('email');
         $this->post(route('login'), ['email' => 'moi@example.com', 'password' => 'matkhau123'])->assertRedirect(route('home'));
@@ -185,10 +169,8 @@ class ProfileUseCaseTest extends TestCase
         $this->update(['email' => 'moi@example.com']);
         $url = $this->sentConfirmUrl();
 
-        // Sửa email trong link -> chữ ký sai.
         $this->get(str_replace('moi%40example.com', 'hacker%40example.com', $url))->assertForbidden();
 
-        // Quá 60 phút -> hết hạn.
         $this->travel(61)->minutes();
         $this->get($url)->assertForbidden();
 
@@ -219,7 +201,7 @@ class ProfileUseCaseTest extends TestCase
         $this->update(['email' => 'moi@example.com']);
         $url = $this->sentConfirmUrl();
 
-        User::factory()->create(['email' => 'moi@example.com']); // Người khác đăng ký trước.
+        User::factory()->create(['email' => 'moi@example.com']);
 
         $this->get($url)->assertSessionHas('error');
         $this->assertSame('khach@example.com', $this->guest->fresh()->email);
@@ -230,8 +212,6 @@ class ProfileUseCaseTest extends TestCase
         $this->update(['email' => 'abc@yopmail.com'])->assertSessionHasErrors('email');
         $this->assertNull($this->guest->fresh()->pending_email);
     }
-
-    // ================= QĐ02, QĐ05 =================
 
     public function test_qd02_qd05_cannot_change_role_or_another_users_data(): void
     {
@@ -261,8 +241,6 @@ class ProfileUseCaseTest extends TestCase
         $this->assertSame('letan@example.com', $receptionist->fresh()->email);
         $this->assertNull($receptionist->fresh()->pending_email);
     }
-
-    // ================= Luồng phụ: Đổi mật khẩu =================
 
     private function changePassword(array $data)
     {
@@ -333,7 +311,7 @@ class ProfileUseCaseTest extends TestCase
         $this->get(route('profile.change-password.confirm', ['token' => $token]));
 
         $password = $this->guest->fresh()->password;
-        $this->assertNotSame('matkhaumoi456', $password); // QĐ07: lưu dạng mã hoá.
+        $this->assertNotSame('matkhaumoi456', $password);
         $this->assertTrue(Hash::check('matkhaumoi456', $password));
     }
 }

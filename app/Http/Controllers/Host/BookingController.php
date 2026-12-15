@@ -19,24 +19,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-/**
- * Host quản lý booking: xem danh sách, duyệt, check-in, check-out, huỷ và hoàn tiền cọc.
- *
- * Vòng đời một booking (xem thêm App\Enums\BookingStatus):
- *   pending → (host duyệt) awaiting_deposit → (host xác nhận cọc) confirmed
- *           → (check-in) checked_in → (check-out) checked_out → completed
- *   Bất kỳ lúc nào trước khi check-in đều có thể chuyển sang cancelled.
- */
 class BookingController extends Controller
 {
-    /**
-     * UC08 (phía lễ tân) bước 1-3: tra cứu danh sách phiếu theo mã, tên / SĐT / email khách,
-     * phòng, trạng thái, ngày nhận phòng (QĐ03).
-     */
     public function index(Request $request, BookingExpiryService $expiryService)
     {
         $filters = $request->validate([
@@ -51,10 +38,8 @@ class BookingController extends Controller
         $keyword = trim((string) ($filters['q'] ?? ''));
 
         try {
-            // Áp dụng quy tắc tự huỷ khi mở danh sách (phòng khi scheduler chưa chạy), tối đa 1 lần / 5 phút.
             $expiryService->runThrottled();
 
-            // Nhập ĐÚNG một mã đặt phòng (QĐ01: mã là duy nhất) -> mở thẳng phiếu đó, khỏi phải bấm thêm.
             if ($this->looksLikeBookingCode($keyword)) {
                 $exact = Booking::where('booking_code', strtoupper($keyword))->first();
 
@@ -89,10 +74,8 @@ class BookingController extends Controller
                 ->paginate(15)
                 ->withQueryString();
 
-            // UC09 bước 2: số phiếu đang chờ xác nhận, hiện thành nút lọc nhanh.
             $pendingCount = Booking::where('status', BookingStatus::Pending->value)->count();
 
-            // Hai việc hệ thống không tự xử lý thay được -> hiện thành cảnh báo đầu trang.
             $attention = array_values(array_filter([
                 [
                     'title' => 'Khách ở quá hạn trả phòng',
@@ -111,7 +94,6 @@ class BookingController extends Controller
             return $this->loadFailed($request, $exception);
         }
 
-        // A3: thông báo rõ khi tra cứu không ra kết quả.
         $notFoundMessage = null;
 
         if ($bookings->isEmpty()) {
@@ -131,7 +113,6 @@ class BookingController extends Controller
         ]);
     }
 
-    /** UC08 bước 4-6: chi tiết phiếu (QĐ04: khách, phòng, thời gian lưu trú, chi phí, trạng thái). */
     public function show(Request $request, Booking $booking)
     {
         try {
@@ -149,7 +130,6 @@ class BookingController extends Controller
 
             $liveVersion = $booking->liveVersion();
 
-            // UC09 bước 5: kiểm tra sẵn để lễ tân thấy phiếu có xác nhận được không trước khi bấm.
             $confirmationProblems = $booking->hasStatus(BookingStatus::Pending) ? $booking->confirmationProblems() : [];
         } catch (\Throwable $exception) {
             return $this->loadFailed($request, $exception);
@@ -158,7 +138,6 @@ class BookingController extends Controller
         return view('host.bookings.show', compact('booking', 'liveVersion', 'confirmationProblems'));
     }
 
-    /** UC08 bước 8: trang chi tiết hỏi định kỳ để biết phiếu có thay đổi mới (vd. khách vừa gửi minh chứng cọc). */
     public function status(Booking $booking)
     {
         return response()->json([
@@ -168,13 +147,11 @@ class BookingController extends Controller
         ]);
     }
 
-    /** Chuỗi có dạng mã đặt phòng BK-XXXXXXXX (không phân biệt hoa thường)? */
     private function looksLikeBookingCode(string $keyword): bool
     {
         return (bool) preg_match('/^BK-[A-Z0-9]{4,}$/i', $keyword);
     }
 
-    /** A6 (UC08): lỗi khi truy vấn -> trang báo lỗi có nút "Thử lại", chi tiết lỗi chỉ ghi log. */
     private function loadFailed(Request $request, \Throwable $exception)
     {
         Log::error('Không tải được thông tin đặt phòng (quản trị).', ['user_id' => Auth::id(), 'url' => $request->fullUrl(), 'exception' => $exception]);
@@ -185,33 +162,20 @@ class BookingController extends Controller
         ], 503);
     }
 
-    /**
-     * UC09 - Xác nhận đặt phòng (lễ tân / chủ khách sạn).
-     *
-     * Bước 7: kiểm tra phiếu còn "Chờ xác nhận" (A1 / QĐ02), thông tin hợp lệ (A2),
-     *         phòng không trùng lịch (A3 / QĐ03), không bảo trì (A4).
-     * Bước 8-10: tạo khoản cọc với hạn chót (QĐ04, QĐ06), chuyển "Chờ đặt cọc" (QĐ05),
-     *            lưu thời điểm + nhân viên xác nhận (QĐ07).
-     * Bước 11: báo khách trong ứng dụng + email; email lỗi không làm hỏng việc xác nhận (A6).
-     */
     public function confirm(Booking $booking)
     {
-        // A1: kiểm tra nhanh trước khi mở transaction.
         if (! $booking->hasStatus(BookingStatus::Pending)) {
             return back()->with('error', $this->alreadyHandledMessage($booking));
         }
 
         try {
             $result = DB::transaction(function () use ($booking) {
-                // Khoá dòng phiếu rồi đọc lại: 2 lễ tân cùng bấm xác nhận / một người bấm huỷ cùng lúc
-                // thì người sau phải chờ người trước xong và sẽ thấy trạng thái mới (A1).
                 $locked = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
 
                 if (! $locked->hasStatus(BookingStatus::Pending)) {
                     return ['error' => $this->alreadyHandledMessage($locked)];
                 }
 
-                // Khoá luôn dòng phòng để không ai tạo phiếu trùng lịch chen vào lúc này (QĐ03).
                 Room::query()->whereKey($locked->room_id)->lockForUpdate()->first();
 
                 if ($problems = $locked->confirmationProblems()) {
@@ -219,14 +183,11 @@ class BookingController extends Controller
                 }
 
                 $locked->update([
-                    'status' => BookingStatus::AwaitingDeposit->value,   // QĐ05
-                    'confirmed_at' => now(),                              // QĐ07
-                    'confirmed_by_user_id' => Auth::id(),                 // QĐ07
+                    'status' => BookingStatus::AwaitingDeposit->value,
+                    'confirmed_at' => now(),
+                    'confirmed_by_user_id' => Auth::id(),
                 ]);
 
-                // UC14: khách đặt online đã chọn đúng một phòng cụ thể và phòng vừa được kiểm tra hợp lệ ở trên
-                // -> ghi nhận luôn là đã phân phòng, lễ tân không phải vào "Phân phòng" chọn lại cùng phòng đó.
-                // Muốn đổi sang phòng khác thì vẫn dùng trang Phân phòng như bình thường.
                 if (! $locked->assigned_at) {
                     $locked->update(['assigned_at' => now(), 'assigned_by_user_id' => Auth::id()]);
 
@@ -238,9 +199,6 @@ class BookingController extends Controller
                     ]);
                 }
 
-                // QĐ04: số tiền cọc = tỷ lệ khách sạn cấu hình, đã tính và "chụp" lại lúc khách đặt
-                // (đúng con số khách đã thấy khi đặt). QĐ06: hạn chót theo cấu hình (mặc định 24 giờ).
-                // QĐ08: khoản cọc ở trạng thái "Chưa thanh toán" - xác nhận KHÔNG có nghĩa là đã trả tiền.
                 $deposit = Payment::firstOrCreate(
                     [
                         'booking_id' => $locked->id,
@@ -258,7 +216,6 @@ class BookingController extends Controller
                 return ['booking' => $locked, 'deposit' => $deposit];
             });
         } catch (\Throwable $exception) {
-            // A7: transaction lỗi thì CSDL huỷ mọi thay đổi -> phiếu giữ nguyên "Chờ xác nhận".
             Log::error('Xác nhận đặt phòng thất bại.', ['booking_id' => $booking->id, 'staff_id' => Auth::id(), 'exception' => $exception]);
 
             return back()->with('error', 'Xác nhận đặt phòng thất bại do lỗi hệ thống. Phiếu vẫn giữ trạng thái "Chờ xác nhận", vui lòng thử lại.');
@@ -268,13 +225,11 @@ class BookingController extends Controller
             return back()->with('error', $result['error']);
         }
 
-        // A2 / A3 / A4: liệt kê các điểm cần kiểm tra, không xác nhận.
         if (isset($result['problems'])) {
             return back()->withErrors(['confirm' => $result['problems']])
                 ->with('error', 'Không thể xác nhận phiếu '.$booking->booking_code.'. Vui lòng kiểm tra:');
         }
 
-        /** @var Booking $confirmed */
         $confirmed = $result['booking'];
         $deposit = $result['deposit'];
         $deadline = $deposit->deposit_deadline?->format('H:i d/m/Y');
@@ -286,49 +241,34 @@ class BookingController extends Controller
                 'url' => route('guest.bookings.show', ['booking' => $confirmed->id]),
             ]);
 
-        // Bước 11 + A6: gửi email; lỗi gửi mail không làm hỏng việc xác nhận đã lưu.
         $mailSent = app(BookingConfirmationMailer::class)->send($confirmed, $deposit);
 
-        // Bước 10: báo kết quả cho lễ tân.
         return back()->with('success', 'Đã xác nhận phiếu '.$confirmed->booking_code.'. Trạng thái: Chờ đặt cọc. '
             .'Tiền cọc '.number_format((float) $deposit->deposit_amount, 0, ',', '.').' VND, hạn chót '.$deadline.'.'
             .($mailSent ? ' Đã gửi email thông báo cho khách.' : ' Lưu ý: chưa gửi được email cho khách, hãy liên hệ khách qua số '.$confirmed->contact_phone.'.'));
     }
 
-    /** A1: thông báo khi phiếu không còn ở trạng thái "Chờ xác nhận". */
     private function alreadyHandledMessage(Booking $booking): string
     {
         return 'Phiếu '.$booking->booking_code.' đã được xử lý trước đó (trạng thái hiện tại: '
             .$booking->displayStatusLabel().'), không thể xác nhận.';
     }
 
-    /**
-     * Khách trả phòng. Chỉ cho trả phòng khi khách đã thanh toán ĐỦ (tiền phòng + dịch vụ phát sinh):
-     * lễ tân thu nốt số còn lại ở trang ghi nhận thanh toán (UC10) trước, rồi mới check-out.
-     * Trả phòng xong thì đặt phòng hoàn tất luôn và phòng chuyển sang "Đang dọn".
-     *
-     * Trả phòng SỚM: ngày trả phòng trên phiếu được cắt về hôm nay (ngày gốc giữ ở original_check_out_date)
-     * để các đêm còn lại được mở bán lại. Tiền phòng không đổi: khách đã đặt và thanh toán cho cả kỳ ở.
-     */
     public function checkOut(Booking $booking)
     {
         $result = DB::transaction(function () use ($booking) {
-            // Khoá dòng phiếu: bấm 2 lần / 2 lễ tân cùng bấm thì người sau thấy phiếu đã hoàn tất.
             $booking = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
 
             if (! $booking->hasStatus(BookingStatus::CheckedIn)) {
                 return ['error' => 'Booking chưa check-in hoặc đã trả phòng.'];
             }
 
-            // Số còn lại tính từ sổ thu tiền (cọc + mọi lần khách đã trả thêm trong lúc lưu trú).
             $remaining = $booking->remainingToPay();
 
             if ($remaining > 0) {
                 return ['error' => 'Khách còn phải trả '.number_format($remaining, 0, ',', '.').' VND. Vui lòng thu tiền trước khi trả phòng.'];
             }
 
-            // Ngày trả mới = hôm nay, nhưng không sớm hơn ngày nhận phòng + 1: CSDL ràng buộc trả phòng > nhận phòng
-            // (check_dates), và khách trả ngay trong ngày nhận phòng thì đêm đầu vẫn được tính, không mở bán lại.
             $newCheckOut = today()->max($booking->check_in_date->copy()->addDay());
             $leavingEarly = $booking->check_out_date->gt($newCheckOut);
 
@@ -367,14 +307,8 @@ class BookingController extends Controller
             ->with('invoice_url', route('host.bookings.invoice', $booking));
     }
 
-    /**
-     * UC11 - Lễ tân / chủ khách sạn huỷ đặt phòng (QĐ03), kể cả từ chối yêu cầu đang chờ (UC09-A5).
-     * Khách sạn chủ động huỷ nên khách được hoàn TOÀN BỘ số đã chuyển (QĐ07);
-     * khách bổ sung tài khoản nhận tiền, nhân viên hoàn ở bước refund() (UC12).
-     */
     public function cancel(Request $request, Booking $booking, BookingCancellationService $cancellations)
     {
-        // A4 / A5 / QĐ04
         if ($blockReason = $booking->cancellationBlockReason()) {
             return back()->with('error', $blockReason);
         }
@@ -382,7 +316,7 @@ class BookingController extends Controller
         $wasPending = $booking->hasStatus(BookingStatus::Pending);
 
         $validated = $request->validate([
-            'reason' => ['required', 'string', 'max:1000'], // A6
+            'reason' => ['required', 'string', 'max:1000'],
         ], [
             'reason.required' => 'Vui lòng nhập lý do.',
             'reason.max' => 'Lý do không được vượt quá 1000 ký tự.',
@@ -393,7 +327,6 @@ class BookingController extends Controller
         } catch (CancellationRejectedException $exception) {
             return back()->with('error', $exception->getMessage());
         } catch (\Throwable $exception) {
-            // A8: transaction bị huỷ -> phiếu giữ nguyên trạng thái trước đó.
             Log::error('Nhân viên huỷ đặt phòng thất bại.', ['booking_id' => $booking->id, 'staff_id' => Auth::id(), 'exception' => $exception]);
 
             return back()->withInput()->with('error', 'Hủy đặt phòng thất bại do lỗi hệ thống. Đặt phòng vẫn giữ nguyên trạng thái, vui lòng thử lại.');
@@ -402,7 +335,6 @@ class BookingController extends Controller
         $refund = (float) $cancellation->refund_amount;
         $refundText = number_format($refund, 0, ',', '.').' VND';
 
-        // UC09-A5: huỷ một phiếu còn "Chờ xác nhận" chính là TỪ CHỐI yêu cầu đặt phòng (lý do đã lưu).
         if ($wasPending) {
             notifyUser($booking->user, 'Yêu cầu đặt phòng bị từ chối', 'Khách sạn đã từ chối yêu cầu đặt phòng #'.$booking->booking_code.'. Lý do: '.$validated['reason'], 'warning', [
                 'booking_id' => $booking->id,
@@ -420,7 +352,6 @@ class BookingController extends Controller
                 'url' => route('guest.bookings.index'),
             ]);
 
-        // Bước 10
         return back()->with('success', 'Đã hủy đặt phòng '.$booking->booking_code.'.'
             .($refund > 0 ? ' Khách đã thanh toán '.$refundText.', cần hoàn lại toàn bộ (xử lý tại mục Hoàn tiền).' : ''));
     }

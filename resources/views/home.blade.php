@@ -1,4 +1,3 @@
-{{-- resources/views/home.blade.php --}}
 
 <!DOCTYPE html>
 <html lang="vi">

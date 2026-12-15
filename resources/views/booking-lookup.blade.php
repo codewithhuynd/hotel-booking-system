@@ -1,7 +1,3 @@
-{{--
-    Tra cứu đặt phòng công khai (mã đặt phòng + SĐT), không cần tài khoản.
-    Xem App\Http\Controllers\BookingLookupController về các biện pháp bảo mật.
---}}
 @extends('layouts.guest')
 
 @section('title', 'Tra cứu đặt phòng - Dolphins Luxury')
@@ -22,7 +18,6 @@
         <p class="text-muted text-sm mt-2">Nhập mã đặt phòng (lễ tân đã gửi cho bạn) và số điện thoại bạn đã dùng khi đặt phòng.</p>
     </div>
 
-    {{-- FORM TRA CỨU --}}
     <form method="POST" action="{{ route('booking-lookup.search') }}" class="luxury-card rounded-3xl p-6 mb-8">
         @csrf
         <div class="grid md:grid-cols-[1fr_1fr_auto] gap-4 items-end">
@@ -56,7 +51,6 @@
             $needsDeposit = $booking->status === 'awaiting_deposit' && $deposit && ! $deposit->isPaid();
         @endphp
 
-        {{-- TRẠNG THÁI --}}
         <div class="luxury-card rounded-3xl p-6 mb-6">
             <div class="flex flex-col md:flex-row md:items-center gap-3 mb-3">
                 <h2 class="font-serif-luxury text-3xl text-navy font-semibold">{{ $booking->booking_code }}</h2>
@@ -68,7 +62,6 @@
         </div>
 
         <div class="grid gap-6 md:grid-cols-2">
-            {{-- LƯU TRÚ --}}
             <section class="luxury-card rounded-3xl p-6 text-sm">
                 <h3 class="text-sm uppercase tracking-wider text-navy font-bold mb-4">Thông tin lưu trú</h3>
                 <dl class="space-y-3">
@@ -80,7 +73,6 @@
                 </dl>
             </section>
 
-            {{-- THANH TOÁN --}}
             <section class="luxury-card rounded-3xl p-6 text-sm">
                 <h3 class="text-sm uppercase tracking-wider text-navy font-bold mb-4">Thanh toán</h3>
                 <dl class="space-y-3">
@@ -95,7 +87,6 @@
             </section>
         </div>
 
-        {{-- HƯỚNG DẪN ĐẶT CỌC --}}
         @if ($needsDeposit)
             <section class="luxury-card rounded-3xl p-6 mt-6 text-sm">
                 <h3 class="text-sm uppercase tracking-wider text-wait font-bold mb-3">Cách đặt cọc</h3>

@@ -36,6 +36,16 @@ Mở `http://localhost:8000`. Tài khoản demo sau khi seed:
 - Host: `host@gmail.com` / `12345678`
 - Guest: `guest1@gmail.com` / `12345678`
 
+## Dữ liệu demo
+
+Nạp thêm đơn đặt phòng mẫu ở đủ trạng thái, phương thức thanh toán, dịch vụ và đánh giá:
+
+```bash
+php artisan db:seed --class=DemoDataSeeder
+```
+
+Lệnh không xoá dữ liệu có sẵn, chỉ làm mới các đơn mã `BK-DEMO...`. Ngày nhận phòng tính theo hôm chạy lệnh nên hãy chạy lại vào đúng ngày demo.
+
 ## Lịch tự động
 
 Lệnh tự hết hạn payment cọc được lên lịch chạy mỗi 5 phút. Khi phát triển cục bộ, mở thêm một terminal và chạy:

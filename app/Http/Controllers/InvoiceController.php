@@ -8,20 +8,13 @@ use App\Models\HotelSetting;
 use App\Models\PaymentTransaction;
 use Illuminate\Support\Facades\Auth;
 
-/**
- * Hoá đơn lưu trú (trang in được bằng nút "In" của trình duyệt, không cần thư viện PDF):
- * tiền phòng + dịch vụ phát sinh, các lần thanh toán, số còn phải trả.
- * Khi khách đang ở thì là bản TẠM TÍNH; sau check-out là bản chính thức.
- */
 class InvoiceController extends Controller
 {
-    /** Nhân viên xem / in hoá đơn của mọi đặt phòng đã nhận phòng. */
     public function staff(Booking $booking)
     {
         return $this->render($booking, backUrl: route('host.bookings.show', $booking));
     }
 
-    /** Khách chỉ xem hoá đơn của chính mình. */
     public function guest(Booking $booking)
     {
         abort_if($booking->user_id !== Auth::id(), 403, 'Bạn không có quyền xem hoá đơn này.');

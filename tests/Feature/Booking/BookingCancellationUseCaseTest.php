@@ -11,11 +11,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Kiểm thử UC11 - Hủy đặt phòng (khách tự huỷ và lễ tân / chủ khách sạn huỷ).
- * Tên test ghi rõ mục được kiểm tra: luồng chính, A1-A8, QĐ01-QĐ09.
- * Phiếu mẫu: tổng 1.000.000, cọc 300.000, nhận phòng sau 10 ngày (BookingFactory).
- */
 class BookingCancellationUseCaseTest extends TestCase
 {
     use RefreshDatabase;
@@ -49,7 +44,6 @@ class BookingCancellationUseCaseTest extends TestCase
         ]);
     }
 
-    /** Khoản cọc 300.000 đã thanh toán (hook của Payment tự sinh giao dịch thu tiền). */
     private function paidDeposit(?Booking $booking = null): Payment
     {
         return Payment::factory()->create([
@@ -78,8 +72,6 @@ class BookingCancellationUseCaseTest extends TestCase
             ->post(route('host.bookings.cancel', $booking), array_merge(['reason' => 'Phòng gặp sự cố điện nước'], $data));
     }
 
-    // ================= Luồng chính =================
-
     public function test_main_flow_guest_cancels_unpaid_booking(): void
     {
         $this->booking->update(['status' => 'awaiting_deposit']);
@@ -89,8 +81,8 @@ class BookingCancellationUseCaseTest extends TestCase
             ->assertRedirect(route('guest.bookings.index'))
             ->assertSessionHas('success', fn ($m) => str_contains($m, 'Đã hủy đặt phòng BK-CANCEL01 thành công.'));
 
-        $this->assertSame('cancelled', $this->booking->fresh()->status); // QĐ05
-        $this->assertSame('expired', $deposit->fresh()->status); // khoản cọc chưa trả không cần trả nữa
+        $this->assertSame('cancelled', $this->booking->fresh()->status);
+        $this->assertSame('expired', $deposit->fresh()->status);
 
         $cancellation = $this->booking->fresh()->cancellation;
         $this->assertTrue($cancellation->refund_completed);
@@ -116,8 +108,6 @@ class BookingCancellationUseCaseTest extends TestCase
             ->assertSee('Bạn chưa thanh toán khoản nào nên không phát sinh hoàn tiền.')
             ->assertDontSee('name="bank_account_number"', false);
     }
-
-    // ================= A1 - A3 =================
 
     public function test_a1_must_login(): void
     {
@@ -154,8 +144,6 @@ class BookingCancellationUseCaseTest extends TestCase
         $this->assertSame('confirmed', $this->booking->fresh()->status);
     }
 
-    // ================= A4 - A5 (QĐ04) =================
-
     public function test_a4_already_cancelled(): void
     {
         $this->booking->update(['status' => 'cancelled']);
@@ -184,8 +172,6 @@ class BookingCancellationUseCaseTest extends TestCase
 
         $this->assertSame(0, BookingCancellation::count());
     }
-
-    // ================= A6 - A8 =================
 
     public function test_a6_reason_is_required(): void
     {
@@ -228,8 +214,6 @@ class BookingCancellationUseCaseTest extends TestCase
         $this->assertSame('unpaid', $deposit->fresh()->status);
         $this->assertSame(0, BookingCancellation::count());
     }
-
-    // ================= QĐ06 - QĐ07 =================
 
     public function test_qd06_stores_reason_time_and_actor(): void
     {
@@ -285,7 +269,6 @@ class BookingCancellationUseCaseTest extends TestCase
     {
         $this->booking->update(['check_in_date' => now()->addDay()->toDateString(), 'check_out_date' => now()->addDays(3)->toDateString()]);
         $this->paidDeposit();
-        // Khách trả thêm 200.000 ngoài cọc (ghi nhận ở UC10).
         PaymentTransaction::create([
             'transaction_code' => PaymentTransaction::generateCode(),
             'booking_id' => $this->booking->id,
@@ -306,7 +289,7 @@ class BookingCancellationUseCaseTest extends TestCase
 
     public function test_qd07_pending_transfer_proof_counts_as_paid(): void
     {
-        Payment::factory()->create(['booking_id' => $this->booking->id, 'status' => 'pending']); // đã gửi minh chứng, chưa duyệt
+        Payment::factory()->create(['booking_id' => $this->booking->id, 'status' => 'pending']);
 
         $this->guestCancel(self::BANK)->assertSessionHas('success');
 
@@ -326,13 +309,10 @@ class BookingCancellationUseCaseTest extends TestCase
         $this->assertSame(0.0, (float) $cancellation->forfeited_amount);
         $this->assertFalse($cancellation->refund_completed);
 
-        // Trang chi tiết hiển thị số tiền cần hoàn đã chốt.
         $this->actingAs($this->receptionist)->get(route('host.bookings.show', $this->booking))
             ->assertSee('Số tiền cần hoàn')
             ->assertSee('300.000 VND');
     }
-
-    // ================= QĐ09 =================
 
     public function test_qd09_room_is_released_after_cancel(): void
     {
@@ -346,8 +326,6 @@ class BookingCancellationUseCaseTest extends TestCase
 
         $this->assertNull($room->fresh()->unavailableReason($in, $out));
     }
-
-    // ================= Lễ tân: từ chối yêu cầu, phiếu tại quầy =================
 
     public function test_staff_cancel_pending_is_reject_request(): void
     {

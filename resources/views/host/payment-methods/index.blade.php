@@ -5,7 +5,6 @@
 @section('content')
 
 <style>
-    /* Tổng thể & Typography */
     .payment-container {
         font-family: inherit;
         max-width: 1200px;

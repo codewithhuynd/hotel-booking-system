@@ -1,4 +1,3 @@
-{{-- Phần thanh toán: thu tiền theo đặt phòng (UC10), từng khoản cọc / thanh toán cuối (duyệt minh chứng), hoàn tiền (UC12). --}}
 <div class="tabs" style="display:flex;gap:6px;border-bottom:1px solid #E3E2DC;margin-bottom:18px;">
     @foreach ([
         'host.payments.bookings' => ['Thu tiền theo đặt phòng', 'fa-cash-register'],

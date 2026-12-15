@@ -13,15 +13,10 @@ use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
-/**
- * Kiểm thử UC01 - Đăng ký tài khoản.
- * Mỗi test ghi rõ nó kiểm tra bước nào của luồng chính, luồng thay thế (A1-A5) hay quy định (QĐ01-QĐ03).
- */
 class RegistrationUseCaseTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** Dữ liệu hợp lệ; từng test ghi đè trường cần thử. */
     private function validData(array $overrides = []): array
     {
         return array_merge([
@@ -32,8 +27,6 @@ class RegistrationUseCaseTest extends TestCase
             'password_confirmation' => 'matkhau123',
         ], $overrides);
     }
-
-    // ---------- Luồng chính ----------
 
     public function test_register_page_shows_all_required_fields(): void
     {
@@ -59,14 +52,11 @@ class RegistrationUseCaseTest extends TestCase
         $this->assertSame('Nguyễn Văn A', $user->full_name);
         $this->assertSame('0901234567', $user->phone);
         $this->assertSame('guest', $user->role);
-        // Mật khẩu đã được mã hoá, không lưu dạng chữ thường.
         $this->assertNotSame('matkhau123', $user->password);
         $this->assertTrue(Hash::check('matkhau123', $user->password));
-        // Đăng ký thành công KHÔNG có nghĩa là email đã xác minh.
         $this->assertNull($user->email_verified_at);
         Notification::assertSentTo($user, VerifyEmail::class);
 
-        // Trang xác minh hiển thị thông báo thành công và nút gửi lại.
         $this->get(route('verification.notice'))
             ->assertOk()
             ->assertSee('Đăng ký thành công')
@@ -87,8 +77,6 @@ class RegistrationUseCaseTest extends TestCase
             ->assertSessionHasNoErrors();
         $this->assertDatabaseHas('users', ['email' => 'khach-2@example.com', 'phone' => '+84901234567']);
     }
-
-    // ---------- A1: thiếu hoặc sai thông tin ----------
 
     public function test_a1_missing_fields_are_rejected(): void
     {
@@ -115,8 +103,6 @@ class RegistrationUseCaseTest extends TestCase
         $this->assertSame(0, User::count());
     }
 
-    // ---------- A2 + QĐ01: email đã tồn tại ----------
-
     public function test_a2_duplicate_email_is_rejected_even_with_different_case_or_spaces(): void
     {
         User::factory()->create(['email' => 'khach-moi@example.com']);
@@ -141,8 +127,6 @@ class RegistrationUseCaseTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => 'khach-moi@example.com']);
     }
 
-    // ---------- A3: xác nhận mật khẩu không khớp ----------
-
     public function test_a3_password_confirmation_mismatch_is_rejected(): void
     {
         $this->from(route('register'))
@@ -152,8 +136,6 @@ class RegistrationUseCaseTest extends TestCase
 
         $this->assertSame(0, User::count());
     }
-
-    // ---------- QĐ02: mật khẩu >= 8 ký tự, có chữ và số ----------
 
     public function test_qd02_weak_passwords_are_rejected(): void
     {
@@ -175,8 +157,6 @@ class RegistrationUseCaseTest extends TestCase
         $this->assertSame(0, User::count());
     }
 
-    // ---------- A4: gửi email xác minh thất bại ----------
-
     public function test_a4_mail_failure_keeps_account_and_allows_resend(): void
     {
         Notification::shouldReceive('send')->once()->andThrow(new TransportException('SMTP connection refused'));
@@ -188,13 +168,10 @@ class RegistrationUseCaseTest extends TestCase
         $user = User::where('email', 'khach-moi@example.com')->firstOrFail();
         $this->assertAuthenticatedAs($user);
 
-        // Trang xác minh có nút "Gửi lại email xác minh".
         $this->get(route('verification.notice'))
             ->assertOk()
             ->assertSee(route('verification.send'), false);
     }
-
-    // ---------- A5: hệ thống không tạo được tài khoản ----------
 
     public function test_a5_database_error_shows_failure_and_creates_no_account(): void
     {
@@ -215,7 +192,7 @@ class RegistrationUseCaseTest extends TestCase
 
     public function test_a5_database_down_during_validation_shows_failure_instead_of_500(): void
     {
-        Schema::drop('users'); // Giả lập CSDL gặp sự cố ngay ở bước kiểm tra email trùng.
+        Schema::drop('users');
 
         $this->from(route('register'))
             ->post(route('register'), $this->validData())
@@ -239,8 +216,6 @@ class RegistrationUseCaseTest extends TestCase
 
         $this->assertGuest();
     }
-
-    // ---------- QĐ03: phải xác minh email trước khi đặt phòng ----------
 
     public function test_qd03_unverified_user_cannot_book_until_email_is_verified(): void
     {

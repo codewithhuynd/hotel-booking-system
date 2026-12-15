@@ -9,7 +9,6 @@
     max-width:760px;
 ;">
 
-    <!-- HEADER -->
     <div style="
         display:flex;
         justify-content:space-between;
@@ -68,7 +67,6 @@
 
     </div>
 
-    <!-- CARD -->
     <div style="
         background:white;
         border-radius:30px;
@@ -77,7 +75,6 @@
         box-shadow:0 20px 45px rgba(28, 53, 87,0.06);
     ">
 
-        <!-- TOP -->
         <div style="
             padding:28px 32px;
             border-bottom:1px solid #F3F1EA;
@@ -130,7 +127,6 @@
 
         </div>
 
-        <!-- FORM -->
         <form method="POST"
             action="{{ route('host.users.update', $user) }}"
             style="
@@ -146,7 +142,6 @@
                 </div>
             @endif
 
-            <!-- NAME -->
             <div style="margin-bottom:26px;">
 
                 <label style="
@@ -183,7 +178,6 @@
 
             </div>
 
-            <!-- PHONE -->
             <div style="margin-bottom:26px;">
 
                 <label style="
@@ -220,7 +214,6 @@
 
             </div>
 
-            <!-- BIRTHDAY -->
             <div style="margin-bottom:32px;">
 
                 <label style="
@@ -257,7 +250,6 @@
 
             </div>
 
-            <!-- ACTION -->
             <div style="
                 display:flex;
                 align-items:center;
@@ -267,7 +259,6 @@
                 border-top:1px solid #F3F1EA;
             ">
 
-                <!-- SAVE -->
                 <button
                     type="submit"
                     style="
@@ -289,7 +280,6 @@
 
                 </button>
 
-                <!-- CANCEL -->
                 <a href="{{ route('host.users.index') }}"
                     style="
                         display:inline-flex;

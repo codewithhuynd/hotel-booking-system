@@ -15,16 +15,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
-/**
- * UC10 - Quản lý thanh toán: lễ tân tra cứu đặt phòng và ghi nhận tiền khách trả
- * (tiền mặt tại quầy hoặc chuyển khoản), kể cả trả một phần.
- */
 class PaymentRecordController extends Controller
 {
-    /** Biểu thức SQL: tổng tiền đã trả (giao dịch thành công) của booking hiện tại. */
     private const PAID_SUM_SQL = "(select coalesce(sum(amount), 0) from payment_transactions where payment_transactions.booking_id = bookings.id and payment_transactions.status = 'success')";
 
-    /** Bước 1-3: danh sách đặt phòng kèm trạng thái thanh toán, tìm theo mã / tên / SĐT. */
     public function index(Request $request)
     {
         $filters = $request->validate([
@@ -34,8 +28,6 @@ class PaymentRecordController extends Controller
 
         $keyword = trim((string) ($filters['q'] ?? ''));
 
-        // Nhập đúng một mã đặt phòng -> mở thẳng trang thu tiền của phiếu đó (QĐ09: khách không có
-        // tài khoản chỉ cần đọc mã đặt phòng lễ tân đã đưa).
         if (preg_match('/^BK-[A-Z0-9]{4,}$/i', $keyword)) {
             if ($exact = Booking::where('booking_code', strtoupper($keyword))->first()) {
                 return redirect()->route('host.payments.record', $exact);
@@ -46,7 +38,7 @@ class PaymentRecordController extends Controller
             ->with(['user', 'room'])
             ->select('bookings.*')
             ->selectRaw(self::PAID_SUM_SQL.' as paid_sum')
-            ->where('status', '!=', BookingStatus::Pending->value) // chưa xác nhận thì chưa thu tiền
+            ->where('status', '!=', BookingStatus::Pending->value)
             ->when($keyword !== '', function (Builder $query) use ($keyword) {
                 $like = '%'.$keyword.'%';
 
@@ -65,7 +57,6 @@ class PaymentRecordController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        // A1: không tìm thấy đặt phòng.
         $notFoundMessage = null;
 
         if ($bookings->isEmpty()) {
@@ -77,7 +68,6 @@ class PaymentRecordController extends Controller
         return view('host.payments.bookings', compact('bookings', 'notFoundMessage'));
     }
 
-    /** Bước 4: thông tin đặt phòng, tổng tiền / đã trả / còn lại, form ghi nhận và lịch sử giao dịch. */
     public function show(Booking $booking)
     {
         $booking->load(['user', 'room', 'transactions' => fn ($query) => $query->with('recordedBy')->latest('recorded_at')->latest('id')]);
@@ -87,18 +77,10 @@ class PaymentRecordController extends Controller
             'paid' => $booking->paidAmount(),
             'remaining' => $booking->remainingToPay(),
             'blockReason' => $booking->paymentBlockReason(),
-            // Mỗi lần mở form có một khoá riêng (QĐ07); giữ khoá cũ khi quay lại sửa.
             'idempotencyKey' => old('idempotency_key', (string) Str::uuid()),
         ]);
     }
 
-    /**
-     * Một địa chỉ, 3 nút (input "action"):
-     *   - "review"  : bước 7, kiểm tra rồi hiện trang xác nhận. CHƯA ghi gì.
-     *   - "edit"    : quay lại form, giữ dữ liệu đã nhập.
-     *   - "confirm" : bước 8-11, lễ tân xác nhận đã nhận tiền -> ghi giao dịch.
-     * A5: lễ tân bấm "Huỷ" (chỉ là link quay lại) -> không có giao dịch nào được ghi.
-     */
     public function store(Request $request, Booking $booking, PaymentRecordingService $recorder)
     {
         $backToForm = redirect()->route('host.payments.record', $booking);
@@ -107,7 +89,6 @@ class PaymentRecordController extends Controller
             return $backToForm->withInput();
         }
 
-        // QĐ07: form đã được ghi nhận rồi (bấm 2 lần, F5) -> báo lại kết quả, không ghi thêm.
         $alreadyRecorded = PaymentTransaction::where('idempotency_key', (string) $request->input('idempotency_key'))
             ->where('booking_id', $booking->id)
             ->first();
@@ -117,7 +98,6 @@ class PaymentRecordController extends Controller
                 ->with('highlight', $alreadyRecorded->id);
         }
 
-        // Bước 7: kiểm tra số tiền và thông tin giao dịch (A2, A3, QĐ05, QĐ07...).
         $validated = app(RecordPaymentRequest::class)->validated();
 
         if ($request->input('action') !== 'confirm') {
@@ -129,13 +109,11 @@ class PaymentRecordController extends Controller
             ]);
         }
 
-        // Bước 9-10: ghi giao dịch.
         try {
             $transaction = $recorder->record($booking, $validated, Auth::id());
         } catch (PaymentRejectedException $exception) {
             return $backToForm->withInput()->withErrors(['booking' => $exception->getMessage()]);
         } catch (\Throwable $exception) {
-            // A6: transaction CSDL bị huỷ -> số đã trả / còn lại / trạng thái giữ nguyên như trước.
             Log::error('Ghi nhận thanh toán thất bại.', ['booking_id' => $booking->id, 'staff_id' => Auth::id(), 'exception' => $exception]);
 
             return $backToForm->withInput()
@@ -145,7 +123,6 @@ class PaymentRecordController extends Controller
         $booking->refresh();
         $remaining = $booking->remainingToPay();
 
-        // Bước 11: thông báo kết quả + làm nổi bật giao dịch vừa ghi trong lịch sử.
         notifyUser($booking->user, 'Khách sạn đã ghi nhận thanh toán', 'Đã ghi nhận '.number_format((float) $transaction->amount, 0, ',', '.')
             .' VND cho booking #'.$booking->booking_code.'. Còn lại: '.number_format($remaining, 0, ',', '.').' VND.', 'success', [
                 'booking_id' => $booking->id,

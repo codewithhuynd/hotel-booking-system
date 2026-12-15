@@ -16,8 +16,6 @@ class RoomImage extends Model
         'is_main' => 'boolean',
     ];
 
-    // ===== Quan hệ =====
-
     public function room()
     {
         return $this->belongsTo(Room::class);

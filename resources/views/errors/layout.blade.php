@@ -1,7 +1,3 @@
-{{--
-    Khung chung cho các trang lỗi (403, 419, 429, 500).
-    Dùng CSS viết sẵn, không phụ thuộc CDN hay CSDL, để vẫn hiển thị được kể cả khi hệ thống đang lỗi.
---}}
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -9,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('code') | Dolphins Hotel</title>
     <style>
-        /* Phương án C "Coastal Modern" — CSS viết sẵn, không phụ thuộc CDN. */
         * { box-sizing: border-box; }
         body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
                background: #F9F7F2; color: #23272E; font-family: "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif; padding: 24px; }

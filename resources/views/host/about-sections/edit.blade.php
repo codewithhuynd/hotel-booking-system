@@ -5,7 +5,6 @@
 @section('content')
 
 <style>
-    /* Tổng thể & Typography */
     .edit-section-container {
         font-family: inherit;
         max-width: 800px;
@@ -21,7 +20,6 @@
         margin-bottom: 1.5rem;
     }
 
-    /* Khối thẻ chứa form (Card) */
     .edit-section-container .card {
         background: white;
         padding: 2rem;
@@ -30,7 +28,6 @@
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
 
-    /* Khung nhóm ô nhập liệu */
     .form-group {
         display: flex;
         flex-direction: column;
@@ -45,7 +42,6 @@
         letter-spacing: 0.05em;
     }
 
-    /* Thiết kế ô nhập liệu hiện đại */
     .form-group input[type="text"],
     .form-group textarea {
         font-family: inherit;
@@ -66,7 +62,6 @@
         box-shadow: 0 0 0 3px rgba(28, 53, 87, 0.1);
     }
 
-    /* Định dạng thông báo lỗi */
     .error-message {
         color: #A3302A;
         font-size: 0.85rem;
@@ -74,7 +69,6 @@
         font-weight: 500;
     }
 
-    /* Nút bấm Lưu chỉnh sửa gốc của bạn */
     .btn-update {
         padding: 12px 24px;
         background: #1C3557;
@@ -108,9 +102,9 @@
 
             <div class="form-group">
                 <label>Tiêu đề</label>
-                <input 
-                    type="text" 
-                    name="title" 
+                <input
+                    type="text"
+                    name="title"
                     value="{{ old('title', $about_section->title) }}"
                 >
                 @error('title') <p class="error-message">{{ $message }}</p> @enderror
@@ -118,14 +112,13 @@
 
             <div class="form-group">
                 <label>Mô tả</label>
-                <textarea 
-                    name="description" 
+                <textarea
+                    name="description"
                     rows="5"
                 >{{ old('description', $about_section->description) }}</textarea>
                 @error('description') <p class="error-message">{{ $message }}</p> @enderror
             </div>
 
-            <!-- Chỉ giữ duy nhất nút Update gốc -->
             <div style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid #F3F1EA;">
                 <button type="submit" class="btn-update">
                     Cập nhật

@@ -7,9 +7,6 @@ use App\Models\Payment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Tự động huỷ booking: host không duyệt kịp, khách không đến (no-show).
- */
 class BookingExpiryTest extends TestCase
 {
     use RefreshDatabase;

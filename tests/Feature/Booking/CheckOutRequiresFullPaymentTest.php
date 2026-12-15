@@ -10,11 +10,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Trả phòng (check-out) chỉ được phép khi khách đã thanh toán ĐỦ.
- * Còn nợ -> chặn, báo số tiền còn thiếu và dẫn sang trang thu tiền (UC10).
- * Phiếu mẫu: tổng 1.000.000, cọc 300.000 đã trả, khách đang ở -> còn nợ 700.000.
- */
 class CheckOutRequiresFullPaymentTest extends TestCase
 {
     use RefreshDatabase;
@@ -39,7 +34,6 @@ class CheckOutRequiresFullPaymentTest extends TestCase
             'check_out_date' => today()->addDay()->toDateString(),
         ]);
 
-        // Cọc đã trả (hook của Payment tự ghi giao dịch thu 300.000).
         Payment::factory()->create(['booking_id' => $this->booking->id, 'type' => 'deposit', 'deposit_amount' => 300000, 'status' => 'paid']);
     }
 
@@ -56,7 +50,6 @@ class CheckOutRequiresFullPaymentTest extends TestCase
             ->assertRedirect(route('host.bookings.show', $this->booking))
             ->assertSessionHas('error', 'Khách còn phải trả 700.000 VND. Vui lòng thu tiền trước khi trả phòng.');
 
-        // Không có gì thay đổi: khách vẫn đang ở, phòng vẫn "Có khách", không phát sinh khoản nợ sau trả phòng.
         $this->assertSame('checked_in', $this->booking->fresh()->status);
         $this->assertSame('occupied', $this->booking->room->fresh()->status);
         $this->assertSame(0, Payment::where('type', 'final')->count());
@@ -96,7 +89,6 @@ class CheckOutRequiresFullPaymentTest extends TestCase
         $this->assertSame(0, Payment::where('type', 'final')->count());
     }
 
-    /** Lễ tân thu tiền qua trang ghi nhận thanh toán (UC10). */
     private function collect(int $amount): void
     {
         $this->actingAs($this->receptionist)->post(route('host.payments.record.store', $this->booking), [

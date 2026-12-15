@@ -1,4 +1,3 @@
-{{-- Phiên làm việc hết hạn (để form mở quá lâu rồi mới bấm Đăng nhập / Gửi). --}}
 @extends('errors.layout')
 
 @section('code', '419')

@@ -56,7 +56,6 @@ class ForgotPasswordController extends Controller
         $validated = $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
-            // Cùng quy tắc với đăng ký và đổi mật khẩu: tối thiểu 8 ký tự, có cả chữ và số.
             'password' => ['required', 'min:8', 'confirmed', 'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/'],
         ], [
             'password.required' => 'Vui lòng nhập mật khẩu mới.',

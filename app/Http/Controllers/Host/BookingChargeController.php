@@ -10,15 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Dịch vụ phát sinh trong thời gian lưu trú (minibar, giặt ủi, phụ thu...).
- *
- * Quy tắc:
- *   - Chỉ thêm / xoá khi khách ĐANG LƯU TRÚ (đã check-in, chưa check-out).
- *   - Thành tiền = số lượng × đơn giá, tính ở server.
- *   - Tổng dịch vụ cộng vào số khách phải trả -> phải thu đủ mới check-out được.
- *   - Không xoá dòng đã được khách thanh toán (tránh khách trả dư mà không ai biết).
- */
 class BookingChargeController extends Controller
 {
     public function store(Request $request, Booking $booking)
@@ -27,7 +18,6 @@ class BookingChargeController extends Controller
             return back()->with('error', 'Chỉ thêm dịch vụ phát sinh khi khách đang lưu trú.');
         }
 
-        // Lễ tân hay gõ "150.000" -> 150000.
         $request->merge(['unit_price' => preg_replace('/[\s.,]/', '', (string) $request->input('unit_price'))]);
 
         $validated = $request->validateWithBag('charge', [
@@ -50,7 +40,6 @@ class BookingChargeController extends Controller
         ]);
 
         $charge = DB::transaction(function () use ($booking, $validated) {
-            // Khoá phiếu: không để check-out chen vào giữa lúc đang thêm dịch vụ.
             $booking = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
 
             if (! $booking->hasStatus(BookingStatus::CheckedIn)) {
@@ -91,7 +80,6 @@ class BookingChargeController extends Controller
         $error = DB::transaction(function () use ($booking, $charge) {
             $booking = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
 
-            // Xoá dòng này mà số khách đã trả vượt tổng mới -> dòng này đã được thanh toán.
             if ($booking->paidAmount() > $booking->grandTotal() - (float) $charge->amount) {
                 return 'Dịch vụ "'.$charge->description.'" đã được khách thanh toán, không thể xoá.';
             }

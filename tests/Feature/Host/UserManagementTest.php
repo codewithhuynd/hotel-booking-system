@@ -7,9 +7,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Host quản lý tài khoản người dùng.
- */
 class UserManagementTest extends TestCase
 {
     use RefreshDatabase;
@@ -79,7 +76,6 @@ class UserManagementTest extends TestCase
         $this->actingAs($host)
             ->get(route('host.users.index'))
             ->assertOk()
-            // Link "Xem" dùng cùng URL nên kiểm tra theo thuộc tính action của form xoá.
             ->assertSee('action="'.route('host.users.destroy', $freeGuest).'"', false)
             ->assertDontSee('action="'.route('host.users.destroy', $booking->user_id).'"', false)
             ->assertDontSee('action="'.route('host.users.destroy', $host).'"', false);

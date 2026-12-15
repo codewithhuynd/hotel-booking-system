@@ -1,7 +1,3 @@
-{{--
-    UC13 bước 4-9: thông tin phòng (mã, tên, loại, trạng thái hiện tại), khách đang ở, lịch đặt sắp tới,
-    chọn trạng thái mới (trạng thái không hợp lệ bị khoá kèm lý do) và lịch sử thay đổi (QĐ08).
---}}
 @extends('host.layouts.app')
 
 @section('title', 'Trạng thái phòng '.$room->room_code)
@@ -39,7 +35,6 @@
         </div>
     @endif
 
-    {{-- Bước 4 --}}
     <div class="card">
         <h2>Thông tin phòng</h2>
         <div class="summary-row"><span>Mã phòng</span><strong>{{ $room->room_code }}</strong></div>
@@ -55,7 +50,6 @@
         </strong></div>
     </div>
 
-    {{-- Tình trạng lưu trú và lịch đặt (căn cứ kiểm tra ở bước 6) --}}
     <div class="card">
         <h2>Lưu trú &amp; lịch đặt phòng</h2>
         @if ($currentStay)
@@ -88,7 +82,6 @@
         @endif
     </div>
 
-    {{-- Bước 5-7 --}}
     <form method="POST" action="{{ route('host.room-status.update', $room) }}" class="card" id="status-form">
         @csrf
         <h2>Cập nhật trạng thái</h2>
@@ -104,7 +97,6 @@
                     @if ($option['current'])
                         <span class="muted">(trạng thái hiện tại)</span>
                     @elseif ($option['problem'])
-                        {{-- A3 / A4 / QĐ07: cảnh báo trước, không cho chọn --}}
                         <div class="muted" style="color:#7A5A12;">{{ $option['problem'] }}</div>
                     @endif
                 </span>
@@ -117,7 +109,6 @@
         </div>
 
         <div class="actions">
-            {{-- Bước 7; A6: bấm "Hủy" trên hộp xác nhận hoặc nút Hủy -> trạng thái giữ nguyên --}}
             <button type="submit" class="btn btn-primary" onclick="return confirmStatus()">Cập nhật trạng thái</button>
             <a href="{{ route('host.room-status.index') }}" class="btn btn-light">Hủy</a>
         </div>
@@ -134,7 +125,6 @@
         }
     </script>
 
-    {{-- QĐ08 --}}
     <div class="card">
         <h2>Lịch sử thay đổi trạng thái</h2>
         @if ($room->statusLogs->isEmpty())

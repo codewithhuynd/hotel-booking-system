@@ -10,33 +10,17 @@ use App\Models\Payment;
 use App\Models\PaymentTransaction;
 use Illuminate\Support\Facades\DB;
 
-/**
- * UC10 bước 9-10: ghi nhận một lần khách trả tiền và cập nhật trạng thái liên quan.
- *
- * Sau khi ghi giao dịch:
- *   - Booking "Chờ đặt cọc" và đã trả >= tiền cọc  -> khoản cọc "Đã thanh toán", booking "Đã xác nhận".
- *   - Booking "Đã check-out" và đã trả đủ           -> khoản cuối "Đã thanh toán", booking "Hoàn tất".
- */
 class PaymentRecordingService
 {
-    /**
-     * @param  array{amount: float|int|string, method: string, reference_code?: ?string, note?: ?string, idempotency_key: string}  $data
-     *
-     * @throws PaymentRejectedException Booking không nhận thêm tiền (A2...) hoặc số tiền vượt mức còn lại (QĐ05).
-     */
     public function record(Booking $booking, array $data, ?int $staffId): PaymentTransaction
     {
-        // Transaction: lỗi ở bất kỳ bước nào thì mọi thay đổi bị huỷ, dữ liệu giữ nguyên như trước (A6).
         return DB::transaction(function () use ($booking, $data, $staffId) {
-            // QĐ07: form này đã được gửi rồi (bấm 2 lần / tải lại trang) -> trả về giao dịch cũ, không ghi thêm.
             $existing = PaymentTransaction::where('idempotency_key', $data['idempotency_key'])->first();
 
             if ($existing) {
                 return $existing;
             }
 
-            // Khoá dòng booking: 2 lễ tân cùng ghi nhận cho một booking thì làm lần lượt,
-            // người sau tính "còn lại" theo số liệu mới nhất -> không thu vượt tổng tiền.
             $booking = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
 
             if ($reason = $booking->paymentBlockReason()) {
@@ -46,7 +30,6 @@ class PaymentRecordingService
             $amount = round((float) $data['amount'], 2);
             $remaining = $booking->remainingToPay();
 
-            // QĐ05: lớn hơn 0 và không vượt quá số còn phải trả (kiểm tra lại sau khi khoá).
             if ($amount <= 0 || $amount > $remaining) {
                 throw new PaymentRejectedException('Số tiền thanh toán phải lớn hơn 0 và không vượt quá số tiền còn lại ('
                     .number_format($remaining, 0, ',', '.').' VND).');
@@ -71,7 +54,6 @@ class PaymentRecordingService
         });
     }
 
-    /** Khoản phải trả hiện tại mà giao dịch này góp vào: cọc khi đang chờ cọc, khoản cuối sau check-out. */
     private function currentObligation(Booking $booking): ?Payment
     {
         return match ($booking->status) {
@@ -81,7 +63,6 @@ class PaymentRecordingService
         };
     }
 
-    /** Bước 10: cập nhật khoản phải trả và trạng thái booking theo tổng tiền đã trả. */
     private function applyToBooking(Booking $booking, string $method): void
     {
         $paid = $booking->paidAmount();

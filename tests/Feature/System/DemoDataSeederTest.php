@@ -38,13 +38,11 @@ class DemoDataSeederTest extends TestCase
             $this->assertTrue(Booking::where('status', $status->value)->exists(), $status->value);
         }
 
-        // Có đơn check-in được ngay, đơn chưa phân phòng, đơn check-out được ngay.
         $confirmed = Booking::where('status', 'confirmed')->get();
         $this->assertTrue($confirmed->contains(fn (Booking $booking) => $booking->checkInProblems() === []));
         $this->assertTrue($confirmed->contains(fn (Booking $booking) => $booking->assigned_at === null));
         $this->assertTrue(Booking::where('status', 'checked_in')->get()->contains(fn (Booking $booking) => $booking->remainingToPay() <= 0));
 
-        // Mọi đơn chờ xác nhận đều xác nhận được; đơn hoàn tất đã trả đủ.
         $this->assertTrue(Booking::where('status', 'pending')->get()->every(fn (Booking $booking) => $booking->confirmationProblems() === []));
         $this->assertTrue(Booking::where('status', 'completed')->get()->every(fn (Booking $booking) => $booking->remainingToPay() <= 0));
 
@@ -74,7 +72,6 @@ class DemoDataSeederTest extends TestCase
         $this->assertSame($before, [Booking::count(), PaymentMethod::count(), User::count(), Room::where('status', 'occupied')->count()]);
         $this->assertSame('confirmed', $real->fresh()->status);
 
-        // Đơn mẫu không bao giờ trùng lịch với đơn thật.
         $this->assertSame(1, $room->bookings()->overlapping($real->check_in_date->toDateString(), $real->check_out_date->toDateString())->count());
     }
 }

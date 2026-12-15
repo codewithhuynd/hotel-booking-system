@@ -4,10 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * UC09 - QĐ07: lưu THỜI ĐIỂM xác nhận và NHÂN VIÊN thực hiện xác nhận phiếu đặt phòng.
- * nullOnDelete: lỡ xoá tài khoản nhân viên thì phiếu vẫn còn (chỉ mất tên người xác nhận).
- */
 return new class extends Migration
 {
     public function up(): void

@@ -1,4 +1,3 @@
-{{-- Không tìm thấy trang / dữ liệu (vd. UC10-A1: mở link một đặt phòng không tồn tại). --}}
 @extends('errors.layout')
 
 @section('code', '404')

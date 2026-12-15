@@ -13,11 +13,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-/**
- * Kiểm thử UC15 - Check-in (Nhận phòng).
- * Tên test ghi rõ mục được kiểm tra: luồng chính, A1-A10, QĐ01-QĐ10.
- * Phiếu mẫu: đã xác nhận, đã phân phòng P101, cọc 300.000 đã trả, nhận phòng hôm nay.
- */
 class CheckInUseCaseTest extends TestCase
 {
     use RefreshDatabase;
@@ -65,15 +60,11 @@ class CheckInUseCaseTest extends TestCase
         $this->assertSame(0, StayGuest::count());
     }
 
-    // ================= Luồng chính =================
-
     public function test_main_flow_check_in(): void
     {
-        // Bước 1-3
         $this->actingAs($this->receptionist)->get(route('host.check-in.index'))
             ->assertOk()->assertSee('BK-CHECKIN1')->assertSee('Sẵn sàng check-in');
 
-        // Bước 4-7
         $this->actingAs($this->receptionist)->get(route('host.check-in.show', $this->booking))
             ->assertOk()
             ->assertSee('Nguyễn Văn An')
@@ -81,13 +72,11 @@ class CheckInUseCaseTest extends TestCase
             ->assertSee(today()->format('d/m/Y'))
             ->assertSee('Tôi đã kiểm tra giấy tờ tùy thân bản gốc');
 
-        // Bước 8-12
         $this->travelTo(now()->setTime(14, 5));
-        $this->submit(['full_name' => 'NGUYỄN  VĂN AN']) // khác hoa thường / khoảng trắng vẫn coi là khớp
+        $this->submit(['full_name' => 'NGUYỄN  VĂN AN'])
             ->assertRedirect(route('host.bookings.show', $this->booking))
             ->assertSessionHas('success', 'Check-in thành công: khách NGUYỄN VĂN AN đã nhận phòng P101 lúc '.now()->format('H:i d/m/Y').'.');
 
-        // QĐ09 / QĐ10
         $booking = $this->booking->fresh();
         $this->assertSame('checked_in', $booking->status);
         $this->assertSame('Đang lưu trú', $booking->displayStatusLabel());
@@ -96,7 +85,6 @@ class CheckInUseCaseTest extends TestCase
         $this->assertSame('occupied', $this->room->fresh()->status);
         $this->assertSame('check_in', RoomStatusLog::sole()->source);
 
-        // QĐ05
         $guest = StayGuest::sole();
         $this->assertSame(['NGUYỄN VĂN AN', '1990-05-20', 'cccd', '001090012345', 'Việt Nam', '2345', $this->receptionist->id],
             [$guest->full_name, $guest->date_of_birth->toDateString(), $guest->document_type, $guest->document_number,
@@ -119,8 +107,6 @@ class CheckInUseCaseTest extends TestCase
 
         $this->assertArrayNotHasKey('document_number', StayGuest::sole()->toArray());
     }
-
-    // ================= A1 - A4 =================
 
     public function test_a1_qd01_must_login_and_be_staff(): void
     {
@@ -169,8 +155,6 @@ class CheckInUseCaseTest extends TestCase
         $this->assertNothingChanged();
     }
 
-    // ================= A5 - A6 =================
-
     public function test_a5_qd04_documents_must_be_checked(): void
     {
         $this->submit(['document_verified' => null])->assertSessionHasErrors([
@@ -192,7 +176,6 @@ class CheckInUseCaseTest extends TestCase
         ]);
         $this->assertNothingChanged();
 
-        // Người khác nhận phòng thay, lễ tân đã xác minh -> cho check-in
         $this->submit(['full_name' => 'Trần Thị Bình', 'name_mismatch_confirmed' => '1'])->assertSessionHas('success');
         $this->assertSame('Trần Thị Bình', StayGuest::sole()->full_name);
     }
@@ -206,8 +189,6 @@ class CheckInUseCaseTest extends TestCase
         $this->submit(['nationality' => 'Hàn Quốc', 'document_type' => 'passport', 'document_number' => 'm1234567'])->assertSessionHas('success');
         $this->assertSame('M1234567', StayGuest::sole()->document_number);
     }
-
-    // ================= A7 - A8 =================
 
     public function test_a7_qd07_room_not_ready(): void
     {
@@ -245,13 +226,10 @@ class CheckInUseCaseTest extends TestCase
         $this->booking->update(['check_in_date' => today()->addDay()->toDateString(), 'check_out_date' => today()->addDays(3)->toDateString()]);
         $this->submit()->assertSessionHasErrors(['booking' => 'Chưa đến ngày nhận phòng ('.today()->addDay()->format('d/m/Y').').']);
 
-        // Đến muộn 1 ngày nhưng chưa qua ngày trả phòng -> vẫn check-in được
         $this->booking->update(['check_in_date' => today()->subDay()->toDateString(), 'check_out_date' => today()->addDay()->toDateString()]);
         $this->actingAs($this->receptionist)->get(route('host.check-in.index'))->assertSee('Đến muộn');
         $this->submit()->assertSessionHas('success');
     }
-
-    // ================= A9 - A10 =================
 
     public function test_a9_leaving_without_confirming_keeps_everything(): void
     {
@@ -272,8 +250,6 @@ class CheckInUseCaseTest extends TestCase
         $this->assertNothingChanged();
         $this->assertNull($this->booking->fresh()->checked_in_at);
     }
-
-    // ================= Phạm vi =================
 
     public function test_walk_in_guest_without_account_can_check_in(): void
     {

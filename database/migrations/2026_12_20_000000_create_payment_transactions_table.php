@@ -6,31 +6,19 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
-/**
- * UC10 - Quản lý thanh toán.
- *
- * Bảng "payments" (có sẵn) = các KHOẢN PHẢI TRẢ của booking (cọc, phần còn lại).
- * Bảng mới "payment_transactions" = từng LẦN khách thực sự trả tiền (sổ thu tiền).
- *   -> Khách trả nhiều lần, trả một phần (A7) đều ghi được; tổng đã trả = cộng các giao dịch.
- *
- * QĐ06: lưu số tiền, phương thức, thời gian, trạng thái và lễ tân ghi nhận.
- * QĐ07: chống ghi trùng bằng
- *   - idempotency_key: mỗi lần mở form có một khoá riêng; bấm gửi 2 lần chỉ ghi 1 giao dịch;
- *   - (method, reference_code): một mã giao dịch ngân hàng chỉ ghi nhận được một lần.
- */
 return new class extends Migration
 {
     public function up(): void
     {
         Schema::create('payment_transactions', function (Blueprint $table) {
             $table->id();
-            $table->string('transaction_code', 20)->unique();          // Mã giao dịch nội bộ TT-XXXXXXXX
-            $table->foreignId('booking_id')->constrained()->cascadeOnDelete(); // QĐ01
-            $table->foreignId('payment_id')->nullable()->constrained()->nullOnDelete(); // khoản phải trả liên quan (nếu có)
+            $table->string('transaction_code', 20)->unique();
+            $table->foreignId('booking_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('payment_id')->nullable()->constrained()->nullOnDelete();
             $table->decimal('amount', 12, 2);
-            $table->string('method', 20);                               // cash | banking (QĐ02)
-            $table->string('reference_code', 100)->nullable();          // mã giao dịch ngân hàng (chuyển khoản)
-            $table->string('status', 20)->default('success');           // success | refunded
+            $table->string('method', 20);
+            $table->string('reference_code', 100)->nullable();
+            $table->string('status', 20)->default('success');
             $table->text('note')->nullable();
             $table->string('idempotency_key', 64)->nullable()->unique();
             $table->foreignId('recorded_by_user_id')->nullable()->constrained('users')->nullOnDelete();
@@ -40,7 +28,6 @@ return new class extends Migration
             $table->unique(['method', 'reference_code']);
         });
 
-        // Chép các khoản ĐÃ thanh toán / ĐÃ hoàn trước đây sang sổ giao dịch, để tổng đã trả của booking cũ vẫn đúng.
         $paidPayments = DB::table('payments')->whereIn('status', ['paid', 'refunded'])->get();
 
         foreach ($paidPayments as $payment) {

@@ -10,10 +10,6 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Kiểm thử UC08 - Quản lý đặt phòng (khách theo dõi phiếu của mình, lễ tân tra cứu mọi phiếu).
- * Tên test ghi rõ mục được kiểm tra: luồng chính, A1-A6, QĐ01-QĐ05.
- */
 class BookingManagementUseCaseTest extends TestCase
 {
     use RefreshDatabase;
@@ -50,8 +46,6 @@ class BookingManagementUseCaseTest extends TestCase
         ]);
     }
 
-    // ================= Phía khách hàng =================
-
     public function test_a1_guest_must_log_in(): void
     {
         $this->get(route('guest.bookings.index'))->assertRedirect(route('login'));
@@ -68,7 +62,7 @@ class BookingManagementUseCaseTest extends TestCase
             ->assertSee('BK-ABCD1234')
             ->assertSee('Phòng Hoa Sen')
             ->assertSee('Chờ đặt cọc')
-            ->assertSee(route('guest.bookings.show', $this->booking)) // bước 4: nút xem chi tiết
+            ->assertSee(route('guest.bookings.show', $this->booking))
             ->assertDontSee($other->booking_code);
     }
 
@@ -97,7 +91,7 @@ class BookingManagementUseCaseTest extends TestCase
             ->assertSee('1,800,000 VND')
             ->assertSee('Tiền đặt cọc (30%)')
             ->assertSee('540,000 VND')
-            ->assertSee('1,260,000 VND')   // còn lại
+            ->assertSee('1,260,000 VND')
             ->assertSee('Chờ đặt cọc')
             ->assertSee('Vui lòng thanh toán tiền cọc');
     }
@@ -131,10 +125,8 @@ class BookingManagementUseCaseTest extends TestCase
             ->assertJson(['status' => 'awaiting_deposit', 'status_label' => 'Chờ đặt cọc'])
             ->json('version');
 
-        // Không có gì thay đổi -> cùng phiên bản (trang không báo nhầm).
         $this->assertSame($before, $this->getJson(route('guest.bookings.status', $this->booking))->json('version'));
 
-        // Lễ tân xác nhận khoản cọc -> phiếu đổi trạng thái -> phiên bản đổi.
         $deposit = Payment::factory()->create(['booking_id' => $this->booking->id, 'type' => 'deposit', 'status' => 'pending', 'deposit_amount' => 540000]);
         $this->actingAs($this->receptionist)->post(route('host.payments.confirm', $deposit), $this->confirmDepositData($deposit));
 
@@ -155,7 +147,7 @@ class BookingManagementUseCaseTest extends TestCase
             ->assertSee('Không thể tải thông tin đặt phòng')
             ->assertSee('Thử lại')
             ->assertSee(route('guest.bookings.index'), false)
-            ->assertDontSee('Mất kết nối CSDL'); // chi tiết lỗi kỹ thuật không lộ ra ngoài
+            ->assertDontSee('Mất kết nối CSDL');
     }
 
     public function test_a6_guest_detail_load_error_shows_retry(): void
@@ -168,8 +160,6 @@ class BookingManagementUseCaseTest extends TestCase
             ->assertSee(route('guest.bookings.show', $this->booking), false);
     }
 
-    // ================= Phía lễ tân =================
-
     public function test_qd03_receptionist_sees_all_bookings_with_correct_status_labels(): void
     {
         Booking::factory()->create(['booking_code' => 'BK-CHECKIN1', 'status' => 'checked_in']);
@@ -181,7 +171,7 @@ class BookingManagementUseCaseTest extends TestCase
             ->assertSee('BK-CHECKIN1')
             ->assertSee('BK-WALKIN01')
             ->assertSee('Khách Vãng Lai')
-            ->assertSee('Chờ đặt cọc')    // QĐ05: trước đây hiện sai thành "Đang chờ"
+            ->assertSee('Chờ đặt cọc')
             ->assertSee('Đang lưu trú')
             ->assertSee('10/03/2099')
             ->assertSee('1,800,000 VND');
@@ -222,7 +212,7 @@ class BookingManagementUseCaseTest extends TestCase
             ->assertSee('Lê Văn C')
             ->assertSee('Phòng Hoa Sen')
             ->assertSee('3 đêm')
-            ->assertSee('Còn phải trả')->assertSee('1.800.000 VND') // chưa có giao dịch nào
+            ->assertSee('Còn phải trả')->assertSee('1.800.000 VND')
             ->assertSee('Chờ đặt cọc')
             ->assertSee(json_encode(route('host.bookings.status', $this->booking)), false);
 

@@ -8,20 +8,13 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
-/**
- * UC10 bước 5-8: kiểm tra thông tin lễ tân nhập khi ghi nhận thanh toán.
- */
 class RecordPaymentRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // Middleware "role:host,receptionist" ở routes đã kiểm tra quyền.
+        return true;
     }
 
-    /**
-     * Chuẩn hoá số tiền: lễ tân hay gõ "1.500.000" hoặc "1,500,000" -> 1500000.
-     * Mã giao dịch ngân hàng bỏ khoảng trắng, viết hoa để so trùng chính xác (QĐ07).
-     */
     protected function prepareForValidation(): void
     {
         $amount = preg_replace('/[\s.,]/', '', (string) $this->input('amount'));
@@ -38,10 +31,8 @@ class RecordPaymentRequest extends FormRequest
         $remaining = $this->booking()->remainingToPay();
 
         return [
-            'method' => ['required', Rule::in(array_keys(PaymentTransaction::methodOptions()))], // QĐ02
-            // QĐ05: > 0 và <= số còn phải trả.
+            'method' => ['required', Rule::in(array_keys(PaymentTransaction::methodOptions()))],
             'amount' => ['required', 'integer', 'min:1', 'max:'.max((int) floor($remaining), 0)],
-            // QĐ04 + QĐ07: chuyển khoản phải có mã giao dịch ngân hàng, và mã này chưa từng được ghi nhận.
             'reference_code' => [
                 'nullable',
                 'required_if:method,'.PaymentTransaction::METHOD_BANKING,
@@ -51,12 +42,10 @@ class RecordPaymentRequest extends FormRequest
             ],
             'note' => ['nullable', 'string', 'max:500'],
             'idempotency_key' => ['required', 'string', 'max:64'],
-            // QĐ03 / QĐ04 / A4: chỉ ghi nhận khi lễ tân xác nhận đã nhận tiền / đã thấy tiền vào tài khoản.
             'received_confirmed' => ['accepted_if:action,confirm'],
         ];
     }
 
-    /** A2: đặt phòng đã trả đủ / chưa xác nhận / đã huỷ thì không nhận thanh toán. */
     public function after(): array
     {
         return [

@@ -5,7 +5,6 @@
 @section('content')
 
 <style>
-    /* Tổng thể & Typography */
     .form-container {
         font-family: inherit;
         max-width: 500px;
@@ -22,7 +21,6 @@
         text-align: center;
     }
 
-    /* Khối thông báo lỗi (Validation Errors) */
     .error-alert {
         background-color: #FBF0EE;
         border: 1px solid #FBE7E5;
@@ -46,7 +44,6 @@
         margin-bottom: 0.25rem;
     }
 
-    /* Khối thẻ chứa Form (Card) */
     .form-card {
         background: white;
         padding: 2rem;
@@ -55,7 +52,6 @@
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
     }
 
-    /* Thành phần Form Group */
     .form-group {
         display: flex;
         flex-direction: column;
@@ -68,7 +64,6 @@
         color: #3F4651;
     }
 
-    /* Định dạng trường nhập liệu (Input) */
     .form-control {
         width: 100%;
         padding: 11px 14px;
@@ -89,7 +84,6 @@
         color: #5A626E;
     }
 
-    /* Nút Submit hành động */
     .btn-submit {
         width: 100%;
         padding: 12px 24px;
@@ -107,7 +101,6 @@
         background: #142844;
     }
 
-    /* Liên kết điều hướng phụ ở chân trang (Footer links) */
     .form-footer-nav {
         display: flex;
         justify-content: space-between;
@@ -144,7 +137,6 @@
 
     <h1>Tạo tài khoản nhân viên</h1>
 
-    <!-- Thông báo lỗi kiểm định dữ liệu -->
     @if ($errors->any())
         <div class="error-alert">
             <div class="error-alert-title">Vui lòng kiểm tra lại thông tin:</div>
@@ -160,33 +152,30 @@
         <form method="POST" action="{{ route('host.register-host.store') }}">
             @csrf
 
-            <!-- Họ và tên -->
             <div class="form-group">
                 <label for="full_name">Họ và tên</label>
-                <input 
-                    type="text" 
-                    name="full_name" 
+                <input
+                    type="text"
+                    name="full_name"
                     id="full_name"
                     class="form-control"
-                    placeholder="Nhập họ và tên" 
+                    placeholder="Nhập họ và tên"
                     value="{{ old('full_name') }}"
                 >
             </div>
 
-            <!-- Email -->
             <div class="form-group">
                 <label for="email">Địa chỉ Email</label>
-                <input 
-                    type="email" 
-                    name="email" 
+                <input
+                    type="email"
+                    name="email"
                     id="email"
                     class="form-control"
-                    placeholder="name@example.com" 
+                    placeholder="name@example.com"
                     value="{{ old('email') }}"
                 >
             </div>
 
-            <!-- Vai trò: lễ tân hoặc chủ khách sạn -->
             <div class="form-group">
                 <label for="role">Vai trò</label>
                 <select name="role" id="role" class="form-control">
@@ -198,20 +187,17 @@
                 </select>
             </div>
 
-            <!-- Không có ô mật khẩu: nhân viên tự đặt mật khẩu qua link trong email mời. -->
             <p class="invite-note">
                 Nhân viên sẽ nhận <strong>email mời</strong> và tự đặt mật khẩu của mình.
                 Link có hiệu lực <strong>72 giờ</strong>; hết hạn thì bấm "Gửi lại lời mời" ở trang Người dùng.
             </p>
 
-            <!-- Nút gửi form -->
             <button type="submit" class="btn-submit">
                 Gửi lời mời
             </button>
         </form>
     </div>
 
-    <!-- Thanh điều hướng chân trang -->
     <div class="form-footer-nav">
         <a href="{{ route('host.dashboard') }}" class="form-link">
             ← Về Host Dashboard

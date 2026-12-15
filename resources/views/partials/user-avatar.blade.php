@@ -1,8 +1,3 @@
-{{--
-    Ảnh đại diện tròn. Chưa có ảnh thì hiện chữ cái đầu của tên.
-    Dùng: @include('partials.user-avatar', ['user' => $user, 'size' => 40])
-    Viết style trực tiếp để dùng được ở cả trang dùng Tailwind lẫn trang dùng CSS thường.
---}}
 @php($size = $size ?? 40)
 @if($user->avatarUrl())
     <img src="{{ $user->avatarUrl() }}" alt="Ảnh đại diện của {{ $user->full_name }}"

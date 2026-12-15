@@ -12,7 +12,6 @@
 
 <div style="max-width:1100px;margin:0 auto;padding:20px;font-family: inherit;color:#23272E;">
 
-    <!-- HEADER -->
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
         <div>
             <p style="font-size:12px;color:#1F6B3A;font-weight:700;letter-spacing:1px;margin-bottom:6px;">Bảng quản trị</p>
@@ -51,7 +50,6 @@
         ],
     ])
 
-    <!-- TABLE -->
     <div style="background:#fff;border:1px solid #E3E2DC;border-radius:12px;overflow-x:auto;">
         <table style="width:100%;border-collapse:collapse;min-width:900px;">
             <thead>

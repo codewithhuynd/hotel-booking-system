@@ -9,9 +9,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Khách đánh giá phòng, host ẩn/hiện đánh giá.
- */
 class ReviewTest extends TestCase
 {
     use RefreshDatabase;

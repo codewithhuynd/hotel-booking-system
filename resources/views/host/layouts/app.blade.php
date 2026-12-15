@@ -1,8 +1,3 @@
-{{--
-    Layout khu quản trị / lễ tân — phương án C "Coastal Modern".
-    CSS: resources/css/admin.css (token màu dùng chung ở public/css/tokens.css). Sau khi sửa CSS chạy: npm run build
-    Màn hình < 1024px: sidebar thành menu trượt, mở bằng nút ☰ trên thanh trên cùng.
---}}
 <!DOCTYPE html>
 <html lang="vi">
 
@@ -28,9 +23,6 @@
         $user = auth()->user();
         $isHost = $user->isHost();
 
-        // Nhóm menu. Mục có 'host' => true chỉ hiện cho chủ khách sạn;
-        // quyền thật sự vẫn do middleware "role" ở routes kiểm tra.
-        // 'active' là mẫu tên route để tô sáng mục đang mở.
         $navGroups = [
             'Tổng quan' => [
                 ['route' => 'host.dashboard', 'active' => ['host.dashboard'], 'icon' => 'fa-chart-line', 'label' => 'Thống kê', 'host' => true],
@@ -64,10 +56,8 @@
             ],
         ];
 
-        // "Tiếp nhận đặt phòng" là trang con của bookings.*: không tô sáng cả hai mục cùng lúc.
         $isCreateBooking = request()->routeIs('host.bookings.create', 'host.bookings.store');
 
-        // Bỏ mục không dành cho vai trò hiện tại, đánh dấu mục đang mở; bỏ nhóm rỗng.
         foreach ($navGroups as $groupTitle => $items) {
             $visible = [];
             foreach ($items as $item) {
@@ -166,7 +156,6 @@
             const overlay = document.getElementById('admin-overlay');
             if (!shell || !btn) return;
 
-            // Menu dài: cuộn sẵn tới mục đang mở.
             document.querySelector('.admin-nav a.is-active')?.scrollIntoView({ block: 'nearest' });
 
             function setOpen(open) {

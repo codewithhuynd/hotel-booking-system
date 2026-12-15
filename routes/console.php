@@ -11,5 +11,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('payments:expire-deposits')->everyFiveMinutes();
 Schedule::command('bookings:expire')->hourly();
-// Xoá tài khoản khách đăng ký quá 24 giờ mà chưa xác minh email (điều kiện nằm trong User::prunable()).
 Schedule::command('model:prune', ['--model' => [User::class]])->hourly();

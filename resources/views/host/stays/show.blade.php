@@ -1,7 +1,3 @@
-{{--
-    UC16 bước 4: thông tin đặt phòng, khách lưu trú (người đứng tên + người đi cùng), phòng đang ở,
-    thời gian lưu trú và lịch sử cập nhật. QĐ06: số giấy tờ chỉ hiện 4 số cuối.
---}}
 @extends('host.layouts.app')
 
 @section('title', 'Lưu trú '.$booking->booking_code)
@@ -65,7 +61,6 @@
         </div>
     </div>
 
-    {{-- QĐ05 --}}
     <div class="card">
         <h2>Lịch sử cập nhật</h2>
         @if ($booking->stayInfoLogs->isEmpty())

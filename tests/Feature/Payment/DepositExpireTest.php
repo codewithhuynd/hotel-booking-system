@@ -9,9 +9,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Khoản cọc quá hạn tự hết hạn và huỷ booking.
- */
 class DepositExpireTest extends TestCase
 {
     use RefreshDatabase;

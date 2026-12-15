@@ -10,9 +10,6 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-/**
- * Host quản lý phòng: trạng thái, form sửa, ảnh phòng.
- */
 class RoomManagementTest extends TestCase
 {
     use RefreshDatabase;
@@ -32,7 +29,6 @@ class RoomManagementTest extends TestCase
         }
     }
 
-    /** Form sửa phòng phải chọn sẵn trạng thái hiện tại, không tự chuyển phòng sang bảo trì. */
     public function test_room_edit_form_preselects_current_status(): void
     {
         $host = User::factory()->create(['role' => 'host']);
@@ -44,7 +40,6 @@ class RoomManagementTest extends TestCase
             ->assertSee('value="available" selected', false);
     }
 
-    /** Trạng thái phòng chỉ nhận các giá trị trong RoomStatus (form cũ có giá trị "booked" không hợp lệ). */
     public function test_room_status_must_be_valid(): void
     {
         $host = User::factory()->create(['role' => 'host']);

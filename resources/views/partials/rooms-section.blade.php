@@ -1,11 +1,9 @@
-<!-- ROOMS -->
 <section class="rooms-section" id="rooms">
 
     <div class="section-title">
         <div>
             <h2>Phòng</h2>
         </div>
-        {{-- Chỉ hiện nút "Xem tất cả" nếu không có bộ lọc nào được áp dụng --}}
         @if (!request()->anyFilled(['keyword', 'price', 'capacity', 'status', 'sort_price', 'sort_time']))
         <a href="{{ route('rooms.index') }}" class="btn btn-white">
             Xem tất cả

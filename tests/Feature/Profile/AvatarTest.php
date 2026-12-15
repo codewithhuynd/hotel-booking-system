@@ -8,9 +8,6 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-/**
- * Ảnh đại diện của khách: tải lên, đổi, xoá, hiển thị và kiểm tra file hợp lệ.
- */
 class AvatarTest extends TestCase
 {
     use RefreshDatabase;
@@ -21,7 +18,7 @@ class AvatarTest extends TestCase
     {
         parent::setUp();
 
-        Storage::fake('public'); // Ghi file vào ổ giả, không đụng thư mục storage thật.
+        Storage::fake('public');
         $this->guest = User::factory()->create(['full_name' => 'Đức Huy']);
     }
 
@@ -40,13 +37,13 @@ class AvatarTest extends TestCase
 
         $path = $this->guest->fresh()->avatar_path;
         $this->assertStringStartsWith('avatars/', $path);
-        $this->assertStringNotContainsString('anh-cua-toi', $path); // Tên file ngẫu nhiên, không lộ tên gốc.
+        $this->assertStringNotContainsString('anh-cua-toi', $path);
         Storage::disk('public')->assertExists($path);
 
         $url = asset('storage/'.$path);
         $this->get(route('profile.edit'))->assertSee($url, false)->assertSee('Xoá ảnh');
-        $this->get(route('rooms.index'))->assertSee($url, false);  // Navbar các trang khách
-        $this->get(route('home'))->assertSee($url, false);         // Navbar trang chủ
+        $this->get(route('rooms.index'))->assertSee($url, false);
+        $this->get(route('home'))->assertSee($url, false);
     }
 
     public function test_replacing_avatar_deletes_old_file(): void
@@ -72,7 +69,6 @@ class AvatarTest extends TestCase
         $this->assertNull($this->guest->fresh()->avatar_path);
         Storage::disk('public')->assertMissing($path);
 
-        // Chưa có ảnh: hiện chữ cái đầu, cắt đúng chữ có dấu "Đ".
         $this->get(route('profile.edit'))->assertSee('Đ')->assertDontSee('Xoá ảnh');
     }
 

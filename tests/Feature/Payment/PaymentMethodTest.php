@@ -7,14 +7,10 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Host quản lý phương thức thanh toán.
- */
 class PaymentMethodTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** loại phương thức thanh toán phải nằm trong danh sách hỗ trợ. */
     public function test_payment_method_type_must_be_supported(): void
     {
         $host = User::factory()->create(['role' => 'host']);
@@ -26,7 +22,6 @@ class PaymentMethodTest extends TestCase
         $this->assertSame(0, PaymentMethod::count());
     }
 
-    /** có thể tạo nhiều phương thức cùng loại (nhiều tài khoản ngân hàng). */
     public function test_host_can_create_two_bank_accounts(): void
     {
         $host = User::factory()->create(['role' => 'host']);

@@ -1,7 +1,3 @@
-{{--
-    UC10 bước 7-8: hệ thống đã kiểm tra số tiền; lễ tân kiểm tra lại và XÁC NHẬN đã nhận tiền
-    (QĐ03 tiền mặt / QĐ04 chuyển khoản). Chưa ghi gì vào CSDL ở trang này.
---}}
 @extends('host.layouts.app')
 
 @section('title', 'Xác nhận thanh toán '.$booking->booking_code)
@@ -29,7 +25,6 @@
         <div class="summary-row"><span>Đã trả trước đó</span><strong>{{ number_format($paid, 0, ',', '.') }} VND</strong></div>
         <div class="summary-row"><span>Còn lại sau giao dịch này</span><strong style="color:{{ $remainingAfter > 0 ? '#8A2722' : '#1F6B3A' }};">{{ number_format($remainingAfter, 0, ',', '.') }} VND</strong></div>
         @if ($remainingAfter > 0)
-            {{-- A7: thanh toán một phần --}}
             <div class="alert alert-warning" style="margin:12px 0 0;">Khách thanh toán <strong>một phần</strong>; hệ thống sẽ ghi nhận số đã trả và cập nhật số còn lại.</div>
         @endif
         @if (! empty($data['note']))
@@ -43,7 +38,6 @@
             <input type="hidden" name="{{ $field }}" value="{{ $data[$field] ?? '' }}">
         @endforeach
 
-        {{-- QĐ03 / QĐ04 / A4 --}}
         <label class="check" style="font-weight:600;">
             <input type="checkbox" name="received_confirmed" value="1">
             @if ($isCash)
@@ -55,7 +49,6 @@
         <div class="hint">Nếu khách chưa chuyển khoản hoặc giao dịch chưa thành công, đừng tích ô này, hãy bấm "Huỷ".</div>
 
         <div class="actions">
-            {{-- A5: huỷ thao tác, không ghi giao dịch --}}
             <a href="{{ route('host.payments.record', $booking) }}" class="btn btn-light">Huỷ</a>
             <button type="submit" name="action" value="edit" class="btn btn-light"><i class="fa-solid fa-pen"></i> Sửa</button>
             <button type="submit" name="action" value="confirm" class="btn btn-success"><i class="fa-solid fa-check"></i> Ghi nhận thanh toán</button>

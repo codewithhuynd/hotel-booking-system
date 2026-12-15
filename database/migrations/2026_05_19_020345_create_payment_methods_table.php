@@ -14,23 +14,16 @@ return new class extends Migration
 
             $table->string('name');
 
-            // bank_transfer
-            // momo
-            // vnpay
-            // cash
             $table->string('type')->unique();
 
-            // BANK
             $table->string('bank_name')->nullable();
 
             $table->string('account_name')->nullable();
 
             $table->string('account_number')->nullable();
 
-            // MOMO
             $table->string('phone_number')->nullable();
 
-            // QR IMAGE
             $table->string('qr_image')->nullable();
 
             $table->text('description')->nullable();
