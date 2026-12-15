@@ -176,7 +176,7 @@
                         </td>
                         <td class="col-status">
                             <span class="status-badge">
-                                {{ strtoupper($message->status) }}
+                                {{ $message->statusLabel() }}
                             </span>
                         </td>
                         <td class="col-created">

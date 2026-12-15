@@ -174,7 +174,7 @@
             <div class="meta-row" style="grid-column: span 2;">
                 <span class="meta-label">Trạng thái</span>
                 <span class="status-badge">
-                    {{ strtoupper($contactMessage->status) }}
+                    {{ $contactMessage->statusLabel() }}
                 </span>
             </div>
         </div>

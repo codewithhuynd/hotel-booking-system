@@ -29,7 +29,7 @@
 
     <!-- HERO -->
 
-    <div class="glass-card rounded-[34px] p-8 md:p-10 mb-10 relative overflow-hidden">
+    <div class="glass-card rounded-2xl p-8 md:p-10 mb-10 relative overflow-hidden">
 
         <div class="absolute top-0 right-0 w-72 h-72 bg-navy-soft blur-3xl rounded-full"></div>
 
@@ -83,7 +83,7 @@
 
                 </div>
 
-                <h1 class="font-serif text-4xl md:text-5xl font-semibold mb-3">
+                <h1 class="font-serif text-3xl md:text-4xl font-semibold mb-3">
 
                     Xin chào,
                     {{ $user->full_name }}
@@ -164,7 +164,7 @@
 
         <!-- PROFILE -->
 
-        <div class="glass-card rounded-[30px] p-8">
+        <div class="glass-card rounded-2xl p-8">
 
             <div class="flex items-center gap-3 mb-8">
 
@@ -291,7 +291,7 @@
 
         <!-- PASSWORD -->
 
-        <div class="glass-card rounded-[30px] p-8">
+        <div class="glass-card rounded-2xl p-8">
 
             <div class="flex items-center gap-3 mb-8">
 

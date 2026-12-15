@@ -16,6 +16,16 @@ class ContactMessage extends Model
         'replied_at',
     ];
 
+    /** Nhãn tiếng Việt của trạng thái tin nhắn. */
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            'read' => 'Đã đọc',
+            'replied' => 'Đã trả lời',
+            default => 'Chưa đọc',
+        };
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

@@ -255,6 +255,12 @@ class Room extends Model
         return RoomStatus::tryFrom((string) $this->status)?->label() ?? 'Không xác định';
     }
 
+    /** Màu chữ của trạng thái trên trang khách: xanh = còn trống, vàng đậm = chưa vào ở ngay được. */
+    public function statusTextClass(): string
+    {
+        return $this->status === RoomStatus::Available->value ? 'text-ok' : 'text-wait';
+    }
+
     /** QĐ04: đặt phòng đang lưu trú (đã check-in) tại phòng này, nếu có. */
     public function currentStay(): ?Booking
     {

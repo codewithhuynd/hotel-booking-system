@@ -34,8 +34,8 @@
                     </div>
 
                     <div class="location-item">
-                        <i class="fa-solid fa-water"></i>
-                        <span>View biển cực đẹp</span>
+                        <i class="fa-solid fa-city"></i>
+                        <span>Ngay trung tâm thành phố</span>
                     </div>
 
                 </div>

@@ -76,7 +76,7 @@
                 <form method="POST" action="{{ route('verification.send') }}">
                     @csrf
                     <button type="submit"
-                        class="w-full rounded-xl bg-gold hover:bg-gold-dark transition text-navy font-semibold py-3">
+                        class="w-full rounded-xl bg-navy hover:bg-navy-dark transition text-white font-semibold py-3">
                         Gửi lại email xác thực
                     </button>
                 </form>

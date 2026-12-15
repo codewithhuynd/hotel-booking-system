@@ -632,7 +632,7 @@
             @foreach($booking->payments as $payment)
                 <div style="border:1px solid #E3E2DC; border-radius:8px; padding:16px; margin-bottom:16px; background-color:#FBFAF6;">
                     <h3 style="margin-top:0; margin-bottom:12px; font-size:0.85rem; letter-spacing:0.05em; color:#5A626E;">
-                        {{ strtoupper($payment->type) }} PAYMENT
+                        {{ $payment->displayTypeLabel() }}
                     </h3>
 
                     <div class="grid">

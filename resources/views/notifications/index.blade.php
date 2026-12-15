@@ -68,7 +68,7 @@
 
     <div class="glass-box p-12 text-center">
 
-        <i class="fa-solid fa-bell-slash text-5xl text-muted mb-5"></i>
+        <i class="fa-solid fa-bell-slash text-4xl text-muted mb-5"></i>
 
         <h3 class="text-2xl font-bold mb-3">
             Chưa Có Thông Báo

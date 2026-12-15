@@ -36,11 +36,11 @@ a {
 
     backdrop-filter: blur(18px);
 
-    border-radius: 32px;
+    border-radius: 16px;
 }
 
 .page-title {
-    font-size: 42px;
+    font-size: 36px;
     font-weight: 800;
     font-family: var(--ds-font-heading);
 }
@@ -70,7 +70,7 @@ a {
 
     padding: 0 22px;
 
-    border-radius: 16px;
+    border-radius: 12px;
 
     display: flex;
     align-items: center;
@@ -99,7 +99,7 @@ a {
 
     overflow: hidden;
 
-    border-radius: 28px;
+    border-radius: 16px;
 
     padding: 24px;
 
@@ -142,7 +142,7 @@ a {
     width: 64px;
     height: 64px;
 
-    border-radius: 22px;
+    border-radius: 12px;
 
     display: flex;
     align-items: center;
@@ -172,7 +172,7 @@ a {
 
     padding: 0 18px;
 
-    border-radius: 14px;
+    border-radius: 12px;
 
     background:
         rgba(255, 255, 255, 1);

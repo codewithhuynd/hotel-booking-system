@@ -60,7 +60,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
 
                             <span class="bg-navy-soft text-navy text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest">
-                                {{ strtoupper($payment->type) }}
+                                {{ $payment->displayTypeLabel() }}
                             </span>
 
                             @if($payment->deposit_deadline)
@@ -118,7 +118,7 @@
                                 </div>
 
                                 <div class="font-bold capitalize">
-                                    {{ $payment->status }}
+                                    {{ $payment->displayStatusLabel() }}
                                 </div>
                             </div>
                         </div>

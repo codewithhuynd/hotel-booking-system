@@ -13,7 +13,7 @@
 
     <!-- HEADER -->
 
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
 
         <div>
 
@@ -27,7 +27,7 @@
 
             </div>
 
-            <h1 class="font-serif-luxury text-4xl md:text-5xl text-navy font-semibold">
+            <h1 class="font-serif-luxury text-3xl md:text-4xl text-navy font-semibold">
                 Danh Sách Phòng Nghỉ
             </h1>
 
@@ -38,8 +38,8 @@
     <!-- SEARCH (form dùng chung với trang chủ) -->
 
     @include('partials.search-box', [
-        'boxClass' => 'luxury-card rounded-[32px] p-6 md:p-8 mb-8',
-        'headClass' => 'mb-8',
+        'boxClass' => 'luxury-card search-compact rounded-2xl p-5 md:p-6 mb-8',
+        'headClass' => 'mb-4',
         'titleClass' => 'search-title',
     ])
 
@@ -88,7 +88,7 @@
 
         @forelse($rooms as $room)
 
-        <div class="luxury-card rounded-3xl overflow-hidden p-5 flex flex-col justify-between group">
+        <div class="luxury-card rounded-2xl overflow-hidden p-5 flex flex-col justify-between group">
 
             <div>
 
@@ -126,8 +126,8 @@
 
                         {{-- Đã chọn ngày: mọi phòng trong danh sách đều trống cả khoảng ngày đó (QĐ05).
                              Chưa chọn ngày: hiện tình trạng lúc này bằng tiếng Việt. --}}
-                        <span class="text-xs font-semibold px-3 py-1.5 rounded-full border border-ok-line text-ok bg-ok-soft">
-                            {{ $checkIn ? 'Còn trống' : \App\Enums\RoomStatus::tryFrom($room->status)?->label() }}
+                        <span class="text-xs font-semibold px-3 py-1.5 rounded-full border {{ $checkIn || $room->status === 'available' ? 'border-ok-line text-ok bg-ok-soft' : 'border-gold text-wait bg-wait-soft' }}">
+                            {{ $checkIn ? 'Còn trống' : $room->statusLabel() }}
                         </span>
 
                     </div>

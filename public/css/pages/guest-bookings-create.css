@@ -67,7 +67,7 @@ body {
     box-shadow:
         0 24px 60px rgba(28, 53, 87, 0.04);
 
-    border-radius: 34px;
+    border-radius: 16px;
 }
 
 /* ===============================
@@ -149,7 +149,7 @@ body {
 
     padding: 14px 16px;
 
-    border-radius: 18px;
+    border-radius: 12px;
 
     background:
         rgba(248, 250, 252, 0.9);
@@ -191,7 +191,7 @@ body {
 }
 
 .form-title {
-    font-size: 52px;
+    font-size: 36px;
 
     line-height: 1;
 
@@ -229,7 +229,7 @@ body {
 
     padding: 0 18px;
 
-    border-radius: 20px;
+    border-radius: 12px;
 
     border:
         1px solid rgba(148, 163, 184, 0.25);
@@ -274,7 +274,7 @@ textarea.glass-input {
 
     padding: 24px;
 
-    border-radius: 28px;
+    border-radius: 16px;
 
     background:
         linear-gradient(135deg,
@@ -286,7 +286,9 @@ textarea.glass-input {
 }
 
 .estimate-total {
-    font-size: 38px;
+    font-size: 30px;
+
+    white-space: nowrap;
 
     font-weight: 800;
 
@@ -339,7 +341,7 @@ textarea.glass-input {
 
     border: none;
 
-    border-radius: 22px;
+    border-radius: 12px;
 
     padding: 0 34px;
 
@@ -392,7 +394,7 @@ textarea.glass-input {
     }
 
     .form-title {
-        font-size: 38px;
+        font-size: 30px;
     }
 }
 
@@ -404,5 +406,5 @@ textarea.glass-input {
 
 @media (max-width: 480px) {
     .form-card { padding: 22px 18px; }
-    .form-title { font-size: 32px; }
+    .form-title { font-size: 28px; }
 }

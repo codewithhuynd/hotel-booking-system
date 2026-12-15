@@ -18,7 +18,7 @@
             <span class="h-px w-6 bg-navy"></span>
             <span class="text-xs uppercase tracking-[0.25em] text-gold-text font-semibold">Không cần tài khoản</span>
         </div>
-        <h1 class="font-serif-luxury text-4xl md:text-5xl text-navy font-semibold">Tra cứu đặt phòng</h1>
+        <h1 class="font-serif-luxury text-3xl md:text-4xl text-navy font-semibold">Tra cứu đặt phòng</h1>
         <p class="text-muted text-sm mt-2">Nhập mã đặt phòng (lễ tân đã gửi cho bạn) và số điện thoại bạn đã dùng khi đặt phòng.</p>
     </div>
 

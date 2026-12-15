@@ -17,7 +17,7 @@
 
         <!-- SLIDER -->
 
-        <div class="slider-container">
+        <div class="slider-container {{ $room->images->isEmpty() ? 'no-image' : '' }}">
 
             @foreach($room->images as $index => $img)
 
@@ -35,8 +35,8 @@
             <div class="slider-content">
 
                 <div class="room-badge">
-                    <i class="fa-solid fa-star"></i>
-                    Luxury Premium Room
+                    <i class="fa-solid fa-user-group"></i>
+                    Phòng dành cho {{ $room->capacity }} khách
                 </div>
 
                 <h1 class="slider-title font-serif-luxury">
@@ -44,7 +44,7 @@
                 </h1>
 
                 <div class="slider-price">
-                    {{ number_format($room->price) }} VND / đêm
+                    {{ number_format($room->price) }} VND<small> / đêm</small>
                 </div>
 
             </div>
@@ -108,7 +108,7 @@
                     </div>
 
                     <div class="info-value">
-                        {{ $room->statusLabel() }}
+                        <span class="{{ $room->statusTextClass() }}">{{ $room->statusLabel() }}</span>
                     </div>
 
                 </div>
@@ -173,7 +173,7 @@
         $reviewAverage = $reviewTotal > 0 ? round((float) $reviewStats->average, 1) : null;
     @endphp
 
-    <section id="reviews" class="mt-10 rounded-[28px] border border-line bg-white p-6 md:p-10 backdrop-blur">
+    <section id="reviews" class="mt-10 rounded-2xl border border-line bg-white p-6 md:p-10 backdrop-blur">
 
         <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
 

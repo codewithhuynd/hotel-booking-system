@@ -142,7 +142,7 @@
 
                     <!-- Nút đăng nhập phong cách quý tộc -->
                     <button type="submit" 
-                            class="w-full bg-gradient-to-r from-gold to-gold-dark text-navy font-semibold tracking-widest uppercase text-xs py-4 px-6 rounded-sm shadow-lg hover:from-gold hover:to-gold-dark focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 focus:ring-offset-ivory transform active:scale-[0.98] transition-all duration-300">
+                            class="w-full bg-navy text-white font-semibold text-sm py-3.5 px-6 rounded-xl hover:bg-navy-dark focus:outline-none focus:ring-2 focus:ring-navy focus:ring-offset-2 focus:ring-offset-ivory transform active:scale-[0.98] transition-all duration-300">
                         Đăng Nhập
                     </button>
                 </form>

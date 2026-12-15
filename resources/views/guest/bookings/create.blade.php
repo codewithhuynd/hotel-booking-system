@@ -50,10 +50,10 @@
 
                     <div class="section-tag">
                         <span></span>
-                        Resort bạn đã chọn
+                        Phòng bạn đã chọn
                     </div>
 
-                    <h2 class="font-serif-luxury text-4xl text-charcoal font-bold mb-3">
+                    <h2 class="font-serif-luxury text-3xl text-charcoal font-bold mb-3">
                         {{ $room->room_name }}
                     </h2>
 
@@ -77,20 +77,8 @@
                                 Trạng thái
                             </span>
 
-                            <strong class="text-ok">
-                                {{ \App\Enums\RoomStatus::tryFrom($room->status)?->label() }}
-                            </strong>
-
-                        </div>
-
-                        <div class="meta-box">
-
-                            <span class="text-muted text-sm">
-                                Loại phòng
-                            </span>
-
-                            <strong class="text-slate-800">
-                                Luxury Resort
+                            <strong class="{{ $room->statusTextClass() }}">
+                                {{ $room->statusLabel() }}
                             </strong>
 
                         </div>

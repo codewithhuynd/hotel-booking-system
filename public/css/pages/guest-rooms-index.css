@@ -84,7 +84,7 @@ a {
 
     overflow: hidden;
 
-    border-radius: 24px;
+    border-radius: 16px;
 
     margin-bottom: 20px;
 }
@@ -207,7 +207,7 @@ a {
 
     padding: 0 18px;
 
-    border-radius: 18px;
+    border-radius: 12px;
 
     background:
         rgba(255, 255, 255, 1);
@@ -242,7 +242,7 @@ a {
 
     border: none;
 
-    border-radius: 18px;
+    border-radius: 12px;
 
     display: flex;
     align-items: center;
@@ -297,4 +297,21 @@ a {
 .room-image-empty i {
     font-size: 40px;
     color: #8FA89A;
+}
+
+/* Khung tìm kiếm gọn: máy tính 5 cột (nút ở cột cuối), điện thoại 2 cột — để thấy ngay danh sách phòng. */
+.search-compact .search-subtitle { display: none; }
+.search-compact .search-title { font-size: 22px; }
+.search-compact .search-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.search-compact .field label { margin-bottom: 6px; gap: 6px; }
+.search-compact .field input,
+.search-compact .field select { height: 44px; padding: 0 12px; min-width: 0; }
+.search-compact .search-btn { height: 44px; }
+.search-compact .search-btn-wrap { grid-column: 1 / -1; }
+.search-compact .search-btn-wrap label { display: none; }
+.search-compact:hover { transform: none; }
+
+@media (min-width: 1024px) {
+    .search-compact .search-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) 150px; }
+    .search-compact .search-btn-wrap { grid-column: 4 / -1; grid-row: 2; justify-content: flex-end; }
 }

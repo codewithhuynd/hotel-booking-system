@@ -235,7 +235,7 @@
                 <label>Phương thức</label>
                 <div class="value">
                     <code style="background: #F3F1EA; padding: 2px 6px; border-radius: 4px; font-size: 0.85rem;">
-                        {{ strtoupper($payment->payment_method) }}
+                        {{ $payment->displayMethodLabel() }}
                     </code>
                 </div>
             </div>

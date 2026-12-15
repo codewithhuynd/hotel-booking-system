@@ -43,7 +43,7 @@
                        class="w-full rounded-lg border border-line bg-white px-4 py-3 text-navy outline-none transition focus:border-gold">
             </div>
             <button type="submit"
-                    class="w-full rounded-lg bg-gold py-3 font-semibold text-navy transition hover:bg-gold-dark">
+                    class="w-full rounded-xl bg-navy py-3 font-semibold text-white transition hover:bg-navy-dark">
                 Cập nhật mật khẩu
             </button>
         </form>

@@ -25,7 +25,7 @@
 
             </div>
 
-            <h1 class="font-serif-luxury text-4xl md:text-5xl text-navy font-semibold">
+            <h1 class="font-serif-luxury text-3xl md:text-4xl text-navy font-semibold">
                 Đơn Đặt Phòng Của Tôi
             </h1>
 
@@ -145,7 +145,7 @@
                         Tổng chi phí
                     </span>
 
-                    <p class="text-right text-xl md:text-2xl font-black text-ok tracking-tight">
+                    <p class="whitespace-nowrap text-right text-lg md:text-2xl font-black text-ok tracking-tight">
                         {{ number_format($booking->total_price) }} VND
                     </p>
                 </div>
@@ -159,7 +159,7 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
 
                 @if($booking->status === 'pending')
-                <span>Chờ host xác nhận đơn đặt phòng của bạn.</span>
+                <span>Chờ khách sạn xác nhận đơn đặt phòng của bạn.</span>
 
                 @elseif($booking->status === 'awaiting_deposit')
                 <span class="text-wait">Vui lòng tiến hành thanh toán tiền cọc để giữ chỗ.</span>
@@ -168,7 +168,7 @@
                 <span class="text-ok">Đơn đặt phòng đã được xác nhận chính thức.</span>
 
                 @elseif($booking->status === 'checked_in')
-                <span class="text-navy">Chúc bạn có một kỳ nghỉ tuyệt vời tại Resort.</span>
+                <span class="text-navy">Chúc bạn có một kỳ nghỉ tuyệt vời tại khách sạn.</span>
 
                 @elseif($booking->status === 'checked_out')
                 <span class="text-gold-text">Đã hoàn tất thủ tục trả phòng nghỉ dưỡng.</span>
@@ -248,7 +248,7 @@
                 @elseif($deposit->status === 'pending')
 
                 <p class="text-xs text-wait font-semibold">
-                    Đang chờ quản trị viên Resort xác nhận giao dịch thanh toán cọc.
+                    Đang chờ khách sạn xác nhận giao dịch thanh toán cọc.
                 </p>
 
                 @elseif($deposit->status === 'paid')
@@ -382,7 +382,7 @@
                             class="w-full max-w-2xl
 max-h-[90vh]
 overflow-y-auto
-rounded-[32px]
+rounded-2xl
 border border-white/30
 bg-gradient-to-br from-slate-100 to-white
 shadow-[0_25px_80px_rgba(0,0,0,0.45)]

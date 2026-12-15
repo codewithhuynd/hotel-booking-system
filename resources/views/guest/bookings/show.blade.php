@@ -34,7 +34,7 @@
                 <span class="h-px w-6 bg-navy"></span>
                 <span class="text-xs uppercase tracking-[0.25em] text-gold-text font-semibold">Phiếu đặt phòng</span>
             </div>
-            <h1 class="font-serif-luxury text-4xl md:text-5xl text-navy font-semibold">{{ $booking->booking_code }}</h1>
+            <h1 class="font-serif-luxury text-3xl md:text-4xl text-navy font-semibold">{{ $booking->booking_code }}</h1>
         </div>
         <a href="{{ route('guest.bookings.index') }}"
            class="text-sm font-semibold px-4 py-2 rounded-xl border border-line text-charcoal hover:bg-sand">
